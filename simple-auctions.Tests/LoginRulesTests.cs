@@ -7,12 +7,24 @@ public class LoginRulesTests
     [Fact]
     public void TM_AUTH_04_EmptyEmail_ReturnsError()
     {
-        // Arrange
+        // Given
         string email = "";
         string password = "Test1234!";
-        // Act
+        // When
         string? error = LoginRules.Validate(email, password);
-        // Assert
-        Assert.NotNull(error);
+        // Then
+        Assert.Equal("Email and password are required.", error);
+    }
+
+    [Fact]
+    public void TM_AUTH_05_EmptyPassword_ReturnsError()
+    {
+        // Given
+        string email = "testlogin@example.test";
+        string password = "";
+        // When
+        string? error = LoginRules.Validate(email, password);
+        // Then
+        Assert.Equal("Email and password are required.", error);
     }
 }
