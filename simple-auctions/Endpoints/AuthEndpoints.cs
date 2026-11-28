@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using SimpleAuctions.DTOs;
 using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
+using SimpleAuctions.Rules;
 
 namespace SimpleAuctions.Endpoints;
 
@@ -13,9 +14,9 @@ public static class AuthEndpoints
         group.MapPost("", async (LoginDto data, HttpContext context, UserRepository repository,
             IPasswordHasher<User> hasher) =>
         {
-            if (string.IsNullOrWhiteSpace(data.Email) || string.IsNullOrEmpty(data.Password)
-                || data.Email.Length > 254 || data.Password.Length > 128)
-                return Results.BadRequest(new { message = "Email and password are required." });
+            string? error = LoginRules.Validate(data.Email, data.Password);
+            if (error is not null)
+                return Results.BadRequest(new { message = error });
             var user = await repository.GetByEmail(data.Email.Trim().ToLowerInvariant());
             if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, data.Password)
                 == PasswordVerificationResult.Failed)
