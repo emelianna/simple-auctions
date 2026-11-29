@@ -37,16 +37,16 @@ public class BidRepositoryIntegrationTests
     [Fact]
     public async Task TM_BID_02_GetByAuction_ReturnsBidsHighestFirst()
     {
-        // Arrange
+        // Setup
         await Sql("DELETE FROM bids; DELETE FROM auctions; DELETE FROM users;");
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
         var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Testspel', '2026-12-31', {userId});");
         await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
 
-        // Act
+        // When
         var bids = await repository.GetByAuction((int)auctionId);
 
-        // Assert
+        // Then
         Assert.Equal(3, bids.Count);
         Assert.Equal(300m, bids[0].Amount);
         Assert.Equal(200m, bids[1].Amount);
@@ -56,15 +56,15 @@ public class BidRepositoryIntegrationTests
     [Fact]
     public async Task TM_BID_03_GetByAuction_NoBids_ReturnsEmptyList()
     {
-        // Arrange
+        // Setup
         await Sql("DELETE FROM bids; DELETE FROM auctions; DELETE FROM users;");
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
         var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Spel utan bud', '2026-12-31', {userId});");
 
-        // Act
+        // When
         var bids = await repository.GetByAuction((int)auctionId);
 
-        // Assert
+        // Then
         Assert.Empty(bids);
     }
 }
