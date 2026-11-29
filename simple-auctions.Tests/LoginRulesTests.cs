@@ -27,4 +27,16 @@ public class LoginRulesTests
         // Then
         Assert.Equal("Email and password are required.", error);
     }
+
+    [Fact]
+    public void TM_AUTH_06_WhiteSpacePassword_ReturnsError()
+    {
+        // Given
+        string email = "testlogin@example.test";
+        string password = "     ";
+        // When
+        string? error = LoginRules.Validate(email, password);
+        // Then
+        Assert.Equal("Email and password are required.", error);
+    }
 }
