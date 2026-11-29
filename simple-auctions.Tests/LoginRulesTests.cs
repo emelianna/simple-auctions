@@ -67,4 +67,32 @@ public class LoginRulesTests
         // Then
         Assert.Equal("Email and password are required.", error);
     }
+
+    [Fact]
+    public void TM_AUTH_09_PasswordAtMaxLength_ReturnsNull()
+    {
+        // Given
+        string email = "testlogin@example.test";
+        string password = new string('a', 128);
+        // Guard: test data is exactly 128 characters.
+        Assert.Equal(128, password.Length);
+        // When
+        string? error = LoginRules.Validate(email, password);
+        // Then
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void TM_AUTH_09_PasswordAboveMaxLength_ReturnsError()
+    {
+        // Given
+        string email = "testlogin@example.test";
+        string password = new string('a', 129);
+        // Guard: test data is exactly 129 characters.
+        Assert.Equal(129, password.Length);
+        // When
+        string? error = LoginRules.Validate(email, password);
+        // Then
+        Assert.Equal("Email and password are required.", error);
+    }
 }
