@@ -8,6 +8,7 @@ using Xunit;
 using Microsoft.AspNetCore.Mvc.ActionConstraints;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SimpleAuctions.Tests.UnitTests.Endpoints;
 public class GetActionByIdTest
@@ -48,34 +49,7 @@ public class GetActionByIdTest
         Assert.Equal(2, json.GetProperty("bids").GetArrayLength());
     }
 
-    [Fact] //TM-AUC-03
-    public async Task GetAuctionById_ReturnsNullPriceAndNoWinner_WhenActiveAuctionNoBids()
-    {
-        //Given
-        var auctionRepo = Substitute.For<IAuctionRepository>();
-        var bidRepo = Substitute.For<IBidRepository>();
-        var auction = new Auction(6, "SteamController v2", DateTimeOffset.UtcNow.AddDays(1), 2);
-        var bids = new List<Bid>();
-
-        auctionRepo.GetById(6).Returns(auction);
-        bidRepo.GetByAuction(6).Returns(bids);
-        //When 
-        IResult result = await AuctionEndpoints.GetActionByIdAsync(6, auctionRepo, bidRepo);
-        //Then
-        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
-        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
-
-        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
-        var json = JsonSerializer.SerializeToElement(valueResult.Value);
-
-        Assert.False(json.GetProperty("ended").GetBoolean());
-        Assert.Equal(JsonValueKind.Null, json.GetProperty("currentPrice").ValueKind);
-        Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
-        Assert.Equal(0, json.GetProperty("bids").GetArrayLength());
-
-    }
-
-    [Fact]
+    [Fact] //TM-AUC-02
     public async Task GetAuctionById_ReturnsOk_WhenAuctionExist()
     {
         //Given
@@ -104,6 +78,33 @@ public class GetActionByIdTest
         Assert.Equal(1, json.GetProperty("bids").GetArrayLength());
     }
 
+    [Fact] //TM-AUC-03
+    public async Task GetAuctionById_ReturnsNullPriceAndNoWinner_WhenActiveAuctionNoBids()
+    {
+        //Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(6, "SteamController v2", DateTimeOffset.UtcNow.AddDays(1), 2);
+        var bids = new List<Bid>();
+
+        auctionRepo.GetById(6).Returns(auction);
+        bidRepo.GetByAuction(6).Returns(bids);
+        //When 
+        IResult result = await AuctionEndpoints.GetActionByIdAsync(6, auctionRepo, bidRepo);
+        //Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+
+        Assert.False(json.GetProperty("ended").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("currentPrice").ValueKind);
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
+        Assert.Equal(0, json.GetProperty("bids").GetArrayLength());
+
+    }
+
     [Theory]
     [InlineData(7)]    //TM-AUC-04: id that does not exist
     [InlineData(0)]    //TM-AUC-05: boundary below lowest valid id (1)
@@ -120,6 +121,32 @@ public class GetActionByIdTest
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status404NotFound, statusResult.StatusCode);
         await bidRepo.DidNotReceive().GetByAuction(Arg.Any<int>());
+    }
+
+    [Fact] //TM-AUC-08
+    public async Task GetAuctionById_ReturnsEndedWithNoWinner_WhenEndedAuctionHasNoBids()
+    {
+        //Given
+        var auctionRepo =  Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(8, "Unsold object", DateTimeOffset.UtcNow.AddHours(-1), 2);
+        var bids = new List<Bid>();
+
+        auctionRepo.GetById(8).Returns(auction);
+        bidRepo.GetByAuction(8).Returns(bids);
+        //When
+        IResult result = await AuctionEndpoints.GetActionByIdAsync(8, auctionRepo, bidRepo);
+        //Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+
+        Assert.True(json.GetProperty("ended").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("currentPrice").ValueKind);
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
+        Assert.Equal(0, json.GetProperty("bids").GetArrayLength());
     }
 
 }
