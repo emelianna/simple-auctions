@@ -12,6 +12,8 @@ namespace SimpleAuctions.Tests.Endpoints;
 
 public class AuthEndpointsTests
 {
+    private const string ExpectedError = "A valid email and password are required.";
+
     private static string CreateEmail(int length)
     {
         const string domain = "@example.test";
@@ -40,6 +42,11 @@ public class AuthEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
         await repository.DidNotReceive().GetByEmail(Arg.Any<string>());
+
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        Assert.Equal(ExpectedError, json.GetProperty("message").GetString());
     }
 
     [Theory]
@@ -67,6 +74,10 @@ public class AuthEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
         await repository.DidNotReceive().GetByEmail(Arg.Any<string>());
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        Assert.Equal(ExpectedError, json.GetProperty("message").GetString());
     }
 
     [Theory]
