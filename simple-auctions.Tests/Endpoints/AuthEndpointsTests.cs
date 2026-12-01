@@ -38,7 +38,6 @@ public class AuthEndpointsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
-
         await repository.DidNotReceive().GetByEmail(Arg.Any<string>());
     }
 
@@ -66,7 +65,36 @@ public class AuthEndpointsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
-
         await repository.DidNotReceive().GetByEmail(Arg.Any<string>());
+    }
+
+    [Theory]
+    [InlineData("TM-AUTH-07", 254, 12)]
+    [InlineData("TM-AUTH-09", 22, 128)]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultatet")]
+    public async Task InputAtMaxLength_PassesValidation(
+    string tmId,
+    int emailLength,
+    int passwordLength)
+    {
+        // Setup
+        var context = new DefaultHttpContext();
+        var repository = Substitute.For<IUserRepository>();
+        var hasher = Substitute.For<IPasswordHasher<User>>();
+        // Given
+        var data = new LoginDto(CreateEmail(emailLength),
+            new string('a', passwordLength));
+        // Guard: checking test data length
+        Assert.Equal(emailLength, data.Email.Length);
+        Assert.Equal(passwordLength, data.Password.Length);
+        // When
+        IResult result = await AuthEndpoints.LoginUserAsync(data, context, repository, hasher);
+        // Then
+        // No user in the fake -> 401. The important part:
+        // The credentials pass the validation (not status code 400)
+        // and the repository is called.
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
+        await repository.Received(1).GetByEmail(data.Email);
     }
 }
