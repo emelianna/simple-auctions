@@ -8,7 +8,7 @@ public static class LoginRules
             || string.IsNullOrWhiteSpace(password)
             || email.Length > 254
             || password.Length > 128)
-            return "Email and password are required.";
+            return "A valid email and password are required.";
         return null;
     }
 }
