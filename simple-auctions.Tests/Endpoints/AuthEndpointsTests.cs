@@ -21,7 +21,7 @@ public class AuthEndpointsTests
     [InlineData("TM-AUTH-04", "", "Test1234!")]
     [InlineData("TM-AUTH-05", "testlogin@example.test", "")]
     [InlineData("TM-AUTH-06", "testlogin@example.test", "     ")]
-    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultatet")]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public async Task EmptyOrWhiteSpaceInput_ReturnsBadRequest(
         string tmId,
         string email,
@@ -44,7 +44,7 @@ public class AuthEndpointsTests
     [Theory]
     [InlineData("TM-AUTH-08", 255, 12)]
     [InlineData("TM-AUTH-09", 22, 129)]
-    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultatet")]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public async Task TooLongInput_ReturnsBadRequest(
         string tmId,
         int emailLength,
@@ -71,7 +71,7 @@ public class AuthEndpointsTests
     [Theory]
     [InlineData("TM-AUTH-07", 254, 12)]
     [InlineData("TM-AUTH-09", 22, 128)]
-    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultatet")]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public async Task InputAtMaxLength_PassesValidation(
     string tmId,
     int emailLength,
@@ -117,5 +117,24 @@ public class AuthEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
         hasher.Received(1).VerifyHashedPassword(user, user.PasswordHash, "FelLosenord1!");
+    }
+
+    [Fact]
+    public async Task TM_AUTH_03_UnknownEmail_ReturnsUnauthorized()
+    {
+        // Setup
+        var context = new DefaultHttpContext();
+        var repository = Substitute.For<IUserRepository>();
+        var hasher = Substitute.For<IPasswordHasher<User>>();
+        // Given
+        repository.GetByEmail("finnsinte@example.test").Returns((User?)null);
+        var data = new LoginDto("finnsinte@example.test", "Test1234!");
+        // When
+        IResult result = await AuthEndpoints.LoginUserAsync(data, context, repository, hasher);
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
+        // Unknown email is not hashed (|| short-circuits). Known and accepted timing difference.
+        hasher.DidNotReceive().VerifyHashedPassword(Arg.Any<User>(), Arg.Any<string>(), Arg.Any<string>());
     }
 }
