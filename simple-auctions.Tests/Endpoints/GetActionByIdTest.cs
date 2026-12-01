@@ -7,6 +7,7 @@ using NSubstitute;
 using Xunit;
 using Microsoft.AspNetCore.Mvc.ActionConstraints;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace SimpleAuctions.Tests.UnitTests.Endpoints;
 public class GetActionByIdTest
@@ -15,7 +16,7 @@ public class GetActionByIdTest
     //Auction(int Id, string Name, DateTimeOffset EndTime, int SellerId);
     //Bid(int Id, decimal Amount, DateTimeOffset Time, int BuyerId, int AuctionId);
     //DateTimeOffset format: new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero)
-    //DateTimeOffset format utc.now: DateTimeOffset.UtcNow.AddHours(-1)  <= Sweden (+1).
+    //DateTimeOffset format utc.now: DateTimeOffset.UtcNow.AddHours(-1)  <= (0 means now), (-1 means one hour ago(ended), (1) means on 1 hour).
 
     [Fact]  //TM-AUC-01
     public async Task GetAuctionById_ReturnsEndedWithWinnerWithExistBids()
@@ -45,6 +46,33 @@ public class GetActionByIdTest
         Assert.Equal(320m, json.GetProperty("currentPrice").GetDecimal());
         Assert.Equal(4, json.GetProperty("winnerId").GetInt32());
         Assert.Equal(2, json.GetProperty("bids").GetArrayLength());
+    }
+
+    [Fact] //TM-AUC-03
+    public async Task GetAuctionById_ReturnsNullPriceAndNoWinner_WhenActiveAuctionNoBids()
+    {
+        //Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(6, "SteamController v2", DateTimeOffset.UtcNow.AddDays(1), 2);
+        var bids = new List<Bid>();
+
+        auctionRepo.GetById(6).Returns(auction);
+        bidRepo.GetByAuction(6).Returns(bids);
+        //When 
+        IResult result = await AuctionEndpoints.GetActionByIdAsync(6, auctionRepo, bidRepo);
+        //Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+
+        Assert.False(json.GetProperty("ended").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("currentPrice").ValueKind);
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
+        Assert.Equal(0, json.GetProperty("bids").GetArrayLength());
+
     }
 
     [Fact]
