@@ -97,4 +97,25 @@ public class AuthEndpointsTests
         Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
         await repository.Received(1).GetByEmail(data.Email);
     }
+
+    [Fact]
+    public async Task TM_AUTH_02_WrongPassword_ReturnsUnauthorized()
+    {
+        // Setup
+        var context = new DefaultHttpContext();
+        var repository = Substitute.For<IUserRepository>();
+        var hasher = Substitute.For<IPasswordHasher<User>>();
+        // Given
+        var user = new User(1, "testlogin@example.test", "fake-hash");
+        repository.GetByEmail("testlogin@example.test").Returns(user);
+        hasher.VerifyHashedPassword(user, user.PasswordHash, "FelLosenord1!")
+            .Returns(PasswordVerificationResult.Failed);
+        var data = new LoginDto("testlogin@example.test", "FelLosenord1!");
+        // When
+        IResult result = await AuthEndpoints.LoginUserAsync(data, context, repository, hasher);
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
+        hasher.Received(1).VerifyHashedPassword(user, user.PasswordHash, "FelLosenord1!");
+    }
 }
