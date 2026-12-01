@@ -105,15 +105,21 @@ public class GetActionByIdTest
     }
 
     [Theory]
-    [InlineData(7)]    //TM-AUC-04: id that does not exist
-    [InlineData(0)]    //TM-AUC-05: boundary below lowest valid id (1)
-    [InlineData(-1)]   //TM-AUC-06: negative id
+    [InlineData("TM-AUC-04", 7)] 
+    [InlineData("TM-AUC-05",0)]  
+    [InlineData("TM-AUC-06", -1)] 
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultat")]
     
-    public async Task GetAuctionById_ReturnsNotFound_WhenAuctionDoesNotExist(int invalidId)
+    public async Task GetAuctionById_ReturnsNotFound_WhenAuctionDoesNotExist(string tmId , int invalidId)
     {
         //Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(1, "SteamController v2", DateTimeOffset.UtcNow.AddDays(1), 2);
+        var bids = new List<Bid>();
+
+        auctionRepo.GetById(1).Returns(auction);
+        bidRepo.GetByAuction(1).Returns(bids);
         //When
         IResult result = await AuctionEndpoints.GetActionByIdAsync(invalidId, auctionRepo, bidRepo);
         //Then
