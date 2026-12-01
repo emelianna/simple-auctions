@@ -45,4 +45,23 @@ public class GetActionByIdTest
         Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
         Assert.Equal(1, json.GetProperty("bids").GetArrayLength());
     }
+
+    [Theory]
+    [InlineData(7)]    //TM-AUC-04: id that does not exist
+    [InlineData(0)]    //TM-AUC-05: boundary below lowest valid id (1)
+    [InlineData(-1)]   //TM-AUC-06: negative id
+    
+    public async Task GetAuctionById_ReturnsNotFound_WhenAuctionDoesNotExist(int invalidId)
+    {
+        //Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        //When
+        IResult result = await AuctionEndpoints.GetActionByIdAsync(invalidId, auctionRepo, bidRepo);
+        //Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status404NotFound, statusResult.StatusCode);
+        await bidRepo.DidNotReceive().GetByAuction(Arg.Any<int>());
+    }
+
 }
