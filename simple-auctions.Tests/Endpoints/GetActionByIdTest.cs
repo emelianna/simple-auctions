@@ -15,17 +15,47 @@ public class GetActionByIdTest
     //Auction(int Id, string Name, DateTimeOffset EndTime, int SellerId);
     //Bid(int Id, decimal Amount, DateTimeOffset Time, int BuyerId, int AuctionId);
     //DateTimeOffset format: new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero)
+    //DateTimeOffset format utc.now: DateTimeOffset.UtcNow.AddHours(-1)  <= Sweden (+1).
 
-    
+    [Fact]  //TM-AUC-01
+    public async Task GetAuctionById_ReturnsEndedWithWinnerWithExistBids()
+    {
+        //Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(3, "Oljemåleri", DateTimeOffset.UtcNow.AddHours(-1), 1);
+        var bids = new List<Bid>
+        {
+            new(2, 320m, DateTimeOffset.UtcNow.AddHours(-2), 4, 3),
+            new(1, 300m, DateTimeOffset.UtcNow.AddHours(-3), 5, 3)
+        };
+
+        auctionRepo.GetById(3).Returns(auction);
+        bidRepo.GetByAuction(3).Returns(bids);
+        //When
+        IResult result = await AuctionEndpoints.GetActionByIdAsync(3, auctionRepo, bidRepo);
+        //Then 
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+
+        Assert.True(json.GetProperty("ended").GetBoolean());
+        Assert.Equal(320m, json.GetProperty("currentPrice").GetDecimal());
+        Assert.Equal(4, json.GetProperty("winnerId").GetInt32());
+        Assert.Equal(2, json.GetProperty("bids").GetArrayLength());
+    }
+
     [Fact]
     public async Task GetAuctionById_ReturnsOk_WhenAuctionExist()
     {
         //Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var bidRepo = Substitute.For<IBidRepository>();
-        var auction = new Auction(1, "TestObj num1", new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), 1);
+        var auction = new Auction(1, "TestObj num1", DateTimeOffset.UtcNow.AddDays(1), 1);
         var bids = new List<Bid>
-            {new (1, 200m,new DateTimeOffset(2026, 12, 13, 13, 0, 0, TimeSpan.Zero), 2, 1 ),};
+            {new (1, 200m, DateTimeOffset.UtcNow.AddHours(-1), 2, 1 ),};
 
         auctionRepo.GetById(1).Returns(auction);
         bidRepo.GetByAuction(1).Returns(bids);
