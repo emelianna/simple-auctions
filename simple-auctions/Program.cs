@@ -4,9 +4,9 @@ using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddScoped<UserRepository>();
-builder.Services.AddScoped<AuctionRepository>();
-builder.Services.AddScoped<BidRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IAuctionRepository, AuctionRepository>();
+builder.Services.AddScoped<IBidRepository, BidRepository>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
