@@ -4,6 +4,8 @@ namespace SimpleAuctions.Tests;
 
 public class LoginRulesTests
 {
+    private const string ExpectedError = "A valid email and password are required.";
+
     [Fact]
     public void TM_AUTH_04_EmptyEmail_ReturnsError()
     {
@@ -13,7 +15,7 @@ public class LoginRulesTests
         // When
         string? error = LoginRules.Validate(email, password);
         // Then
-        Assert.Equal("Email and password are required.", error);
+        Assert.Equal(ExpectedError, error);
     }
 
     [Fact]
@@ -25,7 +27,7 @@ public class LoginRulesTests
         // When
         string? error = LoginRules.Validate(email, password);
         // Then
-        Assert.Equal("Email and password are required.", error);
+        Assert.Equal(ExpectedError, error);
     }
 
     [Fact]
@@ -37,7 +39,7 @@ public class LoginRulesTests
         // When
         string? error = LoginRules.Validate(email, password);
         // Then
-        Assert.Equal("Email and password are required.", error);
+        Assert.Equal(ExpectedError, error);
     }
 
     [Fact]
@@ -65,7 +67,7 @@ public class LoginRulesTests
         // When
         string? error = LoginRules.Validate(email, password);
         // Then
-        Assert.Equal("Email and password are required.", error);
+        Assert.Equal(ExpectedError, error);
     }
 
     [Fact]
@@ -93,6 +95,6 @@ public class LoginRulesTests
         // When
         string? error = LoginRules.Validate(email, password);
         // Then
-        Assert.Equal("Email and password are required.", error);
+        Assert.Equal(ExpectedError, error);
     }
 }
