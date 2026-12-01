@@ -137,4 +137,27 @@ public class AuthEndpointsTests
         // Unknown email is not hashed (|| short-circuits). Known and accepted timing difference.
         hasher.DidNotReceive().VerifyHashedPassword(Arg.Any<User>(), Arg.Any<string>(), Arg.Any<string>());
     }
+
+    [Fact]
+    public async Task TM_AUTH_01_ValidCredentials_ReturnsOkAndSetsSession()
+    {
+        // Setup
+        var context = new DefaultHttpContext();
+        var repository = Substitute.For<IUserRepository>();
+        var hasher = Substitute.For<IPasswordHasher<User>>();
+        var session = Substitute.For<ISession>();
+        context.Session = session;
+        // Given
+        var user = new User(1, "testlogin@example.test", "fake-hash");
+        repository.GetByEmail("testlogin@example.test").Returns(user);
+        hasher.VerifyHashedPassword(user, user.PasswordHash, "Test1234!")
+            .Returns(PasswordVerificationResult.Success);
+        var data = new LoginDto("testlogin@example.test", "Test1234!");
+        // When
+        IResult result = await AuthEndpoints.LoginUserAsync(data, context, repository, hasher);
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
+        session.Received(1).Set("UserId", Arg.Any<byte[]>());
+    }
 }
