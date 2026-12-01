@@ -1,6 +1,6 @@
 using SimpleAuctions.Rules;
 
-namespace SimpleAuctions.Tests;
+namespace SimpleAuctions.Tests.Rules;
 
 public class LoginRulesTests
 {
