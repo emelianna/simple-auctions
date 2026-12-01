@@ -8,6 +8,264 @@
   },
   "item": [
     {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "1. Skapa användare",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"email\", \"bid\" + Date.now() + \"@example.test\");",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{email}}\", \"password\": \"Hemligt123\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/users",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Logga in",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{email}}\", \"password\": \"Hemligt123\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Skapa auktion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"auctionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Testspel\", \"endTime\": \"2030-01-01T12:00:00Z\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auctions",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "auctions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Bud 100.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 100 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auctions/{{auctionId}}/bids",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "auctions",
+                "{{auctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Bud 200.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 200 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auctions/{{auctionId}}/bids",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "auctions",
+                "{{auctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Bud 300.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 300 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auctions/{{auctionId}}/bids",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "auctions",
+                "{{auctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Skapa auktion utan bud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"emptyAuctionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Testspel utan bud\", \"endTime\": \"2030-01-01T12:00:00Z\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auctions",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "auctions"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "TM-BID-01 Auction not found",
       "event": [
         {
@@ -81,7 +339,16 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TM-BID-02: Status is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"TM-BID-02: Bids sorted highest first\", function () {\n    const bids = pm.response.json();\n    pm.expect(bids[0].amount).to.eql(300);\n    pm.expect(bids[1].amount).to.eql(200);\n    pm.expect(bids[2].amount).to.eql(100);\n});"
+              "pm.test(\"TM-BID-02: Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-BID-02: Bids sorted highest first\", function () {",
+              "    const bids = pm.response.json();",
+              "    pm.expect(bids[0].amount).to.eql(300);",
+              "    pm.expect(bids[1].amount).to.eql(200);",
+              "    pm.expect(bids[2].amount).to.eql(100);",
+              "});"
             ]
           }
         }
@@ -90,7 +357,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/auctions/1/bids",
+          "raw": "http://localhost:5000/api/auctions/{{auctionId}}/bids",
           "protocol": "http",
           "host": [
             "localhost"
@@ -99,7 +366,7 @@
           "path": [
             "api",
             "auctions",
-            "1",
+            "{{auctionId}}",
             "bids"
           ]
         }
@@ -114,7 +381,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TM-BID-03: Status is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"TM-BID-03: Bid list is empty\", function () {\n    const bids = pm.response.json();\n    pm.expect(bids).to.be.an(\"array\").that.is.empty;\n});"
+              "pm.test(\"TM-BID-03: Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-BID-03: Bid list is empty\", function () {",
+              "    const bids = pm.response.json();",
+              "    pm.expect(bids).to.be.an(\"array\").that.is.empty;",
+              "});"
             ]
           }
         }
@@ -123,7 +397,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/auctions/2/bids",
+          "raw": "http://localhost:5000/api/auctions/{{emptyAuctionId}}/bids",
           "protocol": "http",
           "host": [
             "localhost"
@@ -132,12 +406,26 @@
           "path": [
             "api",
             "auctions",
-            "2",
+            "{{emptyAuctionId}}",
             "bids"
           ]
         }
       },
       "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "auctionId",
+      "value": ""
+    },
+    {
+      "key": "emptyAuctionId",
+      "value": ""
     }
   ]
 }
