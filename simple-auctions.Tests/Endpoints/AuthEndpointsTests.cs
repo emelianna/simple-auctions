@@ -6,6 +6,7 @@ using SimpleAuctions.Repositories;
 using NSubstitute;
 using Microsoft.AspNetCore.Identity;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 
 namespace SimpleAuctions.Tests.Endpoints;
 
@@ -159,5 +160,12 @@ public class AuthEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
         session.Received(1).Set("UserId", Arg.Any<byte[]>());
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        var userJson = json.GetProperty("user");
+        Assert.Equal(user.Id, userJson.GetProperty("Id").GetInt32());
+        Assert.Equal(user.Email, userJson.GetProperty("Email").GetString());
+        Assert.False(userJson.TryGetProperty("PasswordHash", out _));
     }
 }
