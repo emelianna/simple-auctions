@@ -36,4 +36,26 @@ public class UserEndpointsTests
 
         await repository.Received(1).Create("test1@example.com", "hash");
     }
+   
+    [Theory]
+    [InlineData("test3example.com", "Hemligt123")] // TM-USER-03
+    [InlineData("test6@example.com", "")]          // TM-USER-07
+    [InlineData("", "Hemligt123")]                 // TM-USER-13
+    [InlineData("test13@example.com", null)]       // TM-USER-14
+    public async Task CreateUser_InvalidInput_ReturnsBadRequest(string email, string? password)
+    {
+        //setup
+        var repository = Substitute.For<IUserRepository>();
+        var hasher = Substitute.For<IPasswordHasher<User>>();
+        var data = new CreateUserDto(email, password!);
+
+        //when
+        var result = await UserEndpoints.CreateUserAsync(data, repository, hasher);
+
+        //then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(400, statusResult.StatusCode);
+
+        await repository.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<string>());
+    }
 }
