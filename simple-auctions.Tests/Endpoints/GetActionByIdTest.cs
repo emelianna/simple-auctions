@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http;
-using SimpleAuctions.DTOs;
 using SimpleAuctions.Endpoints;
 using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
