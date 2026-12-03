@@ -12,14 +12,7 @@ public static class AuthEndpoints
     {
         var group = app.MapGroup("/api/auth/login");
         group.MapPost("", LoginUserAsync);
-        group.MapGet("", async (HttpContext context, IUserRepository repository) =>
-        {
-            int? id = context.Session.GetInt32("UserId");
-            if (id is null) return Results.Unauthorized();
-            var user = await repository.GetById(id.Value);
-            return user is null ? Results.Unauthorized()
-                : Results.Ok(new { authenticated = true, user = new UserResponseDto(user.Id, user.Email) });
-        });
+        group.MapGet("", CheckCurrentLoginAsync);
         group.MapDelete("", (HttpContext context) =>
         {
             context.Session.Clear();
@@ -44,5 +37,16 @@ public static class AuthEndpoints
         context.Session.Clear();
         context.Session.SetInt32("UserId", user.Id);
         return Results.Ok(new { user = new UserResponseDto(user.Id, user.Email) });
+    }
+
+    public static async Task<IResult> CheckCurrentLoginAsync(
+        HttpContext context,
+        IUserRepository repository)
+    {
+        int? id = context.Session.GetInt32("UserId");
+        if (id is null) return Results.Unauthorized();
+        var user = await repository.GetById(id.Value);
+        return user is null ? Results.Unauthorized()
+            : Results.Ok(new { authenticated = true, user = new UserResponseDto(user.Id, user.Email) });
     }
 }
