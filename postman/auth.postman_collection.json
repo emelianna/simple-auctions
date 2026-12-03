@@ -1,0 +1,151 @@
+{
+  "info": {
+    "_postman_id": "fc1f29fc-8cce-42d7-aa36-1f06dec49323",
+    "name": "Simple Auctions - Auth",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60310064",
+    "_collection_link": "https://go.postman.co/collection/60310064-fc1f29fc-8cce-42d7-aa36-1f06dec49323?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "1. Create user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.cookies.jar().clear(pm.collectionVariables.get(\"BASE_URL\"), function () {});",
+                  "pm.collectionVariables.set(\"email\", \"auth\" + Date.now() + \"@example.test\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{email}}\",\r\n    \"password\": \"Test1234!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/users",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "TM-AUTH-01 Valid login returns user and session",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-01: Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUTH-01: The right user is returned\", function () {",
+              "    pm.expect(pm.response.json().user.email).to.eql(pm.collectionVariables.get(\"email\"));",
+              "});",
+              "",
+              "pm.test(\"TM-AUTH-01: The session cookie is set\", function () {",
+              "    pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"SimpleAuctions.Session=\");",
+              "});",
+              "",
+              "pm.test(\"TM-AUTH-01: The body does not contain password hash\", function () {",
+              "    pm.expect(pm.response.json().user).to.not.have.property(\"passwordHash\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"{{email}}\",\r\n    \"password\": \"Test1234!\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUTH-10 Missing body returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Known bug, see Trello card \"BUGG: Anrop utan body ger 500 i stället för 400\"",
+              "pm.test(\"TM-AUTH-10: Missing body returns 400 (known bug: currently 500)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "email",
+      "value": ""
+    }
+  ]
+}
