@@ -20,12 +20,13 @@ public static class AuthEndpoints
             return user is null ? Results.Unauthorized()
                 : Results.Ok(new { authenticated = true, user = new UserResponseDto(user.Id, user.Email) });
         });
-        group.MapDelete("", (HttpContext context) =>
-        {
-            context.Session.Clear();
-            context.Response.Cookies.Delete("SimpleAuctions.Session");
-            return Results.NoContent();
-        });
+        group.MapDelete("", Logout);
+    }
+    public static IResult Logout(HttpContext context)
+    {
+        context.Session.Clear();
+        context.Response.Cookies.Delete("SimpleAuctions.Session");
+        return Results.NoContent();
     }
 
     public static async Task<IResult> LoginUserAsync(

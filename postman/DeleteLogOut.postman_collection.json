@@ -1,0 +1,162 @@
+{
+  "info": {
+    "_postman_id": "e7b7c862-0eff-4cee-817e-c52c2c05a48a",
+    "name": "DeleteLogOut",
+    "description": "Core tests for DELETE /api/auth/login (TM-AUTH-19 to TM-AUTH-22) using the active buyer session and savedCookie created by the shared Setup folder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01-TM-AUTH-19-LogoutWhenLoggedIn",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auth/login",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-19: Status code is 204 No Content\", () => {",
+              "  pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"TM-AUTH-19: Response body is empty\", () => {",
+              "  pm.expect(pm.response.text()).to.eql(\"\");",
+              "});",
+              "",
+              "pm.test(\"TM-AUTH-19: Set-Cookie clears SimpleAuctions.Session\", () => {",
+              "  const setCookie = pm.response.headers.get(\"Set-Cookie\") || \"\";",
+              "  pm.expect(setCookie).to.include(\"SimpleAuctions.Session=\");",
+              "  pm.expect(setCookie.toLowerCase()).to.include(\"expires=thu, 01 jan 1970\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02-TM-AUTH-20-VerifySessionClearedAfterLogout",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auth/login",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-20: GET /api/auth/login returns 401 after logout\", () => {",
+              "  pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03-TM-AUTH-21-LogoutWhenNotLoggedIn",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auth/login",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-21: Logout when not logged in is idempotent (204 No Content)\", () => {",
+              "  pm.response.to.have.status(204);",
+              "  pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04-TM-AUTH-22-OldCookieRejectedAfterLogout",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "{{savedCookie}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{Url}}/api/auth/login",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-22: Replaying old session cookie after logout returns 401\", () => {",
+              "  pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "Url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    }
+  ]
+}
