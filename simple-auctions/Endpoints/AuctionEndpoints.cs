@@ -9,7 +9,7 @@ public static class AuctionEndpoints
     {
         var group = app.MapGroup("/api/auctions");
         group.MapGet("", async (IAuctionRepository repository) => Results.Ok(await repository.GetAll()));
-        group.MapGet("/{id:int}", GetActionByIdAsync);
+        group.MapGet("/{id:int}", GetAuctionByIdAsync);
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
             int? sellerId = context.Session.GetInt32("UserId");
@@ -21,7 +21,7 @@ public static class AuctionEndpoints
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
     }
-    public static async Task<IResult> GetActionByIdAsync(int id, IAuctionRepository auctions, IBidRepository bids)
+    public static async Task<IResult> GetAuctionByIdAsync(int id, IAuctionRepository auctions, IBidRepository bids)
     {
         var auction = await auctions.GetById(id);
         if (auction is null) return Results.NotFound();
