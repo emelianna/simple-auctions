@@ -5,7 +5,7 @@
   <Folder Name="/simple-auctions/">
     <Project Path="simple-auctions/SimpleAuctions.csproj" />
   </Folder>
-  <Folder Name="/simple-auctions.IntegrationTest/">
+  <Folder Name="/simple-auctions.IntegrationTests/">
     <Project Path="simple-auctions.IntegrationTests/simple-auctions.IntegrationTests.csproj" />
   </Folder>
 </Solution>

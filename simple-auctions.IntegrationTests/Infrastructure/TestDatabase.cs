@@ -1,8 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using MySqlConnector;
 
-namespace MySqlConnector;
-
+namespace SimpleAuctions.IntegrationTests.Infrastructure;
 public class TestDatabase
 {
     public string ConnectionString {get;}
@@ -12,7 +11,7 @@ public class TestDatabase
         ConnectionString = Environment.GetEnvironmentVariable(
             "SIMPLE_AUCTIONS_TEST_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
-                "Missing test datanase connection string.");
+                "Missing test database connection string.");
 
         var settings = new MySqlConnectionStringBuilder(ConnectionString);
 
@@ -20,7 +19,7 @@ public class TestDatabase
             settings.UserID != "auctionuser_test")
         {
             throw new InvalidOperationException(
-                "Integration test must user simple_auctions_test and auctionuser_test");
+                "Integration test must use simple_auctions_test and auctionuser_test");
         }
     }
 
@@ -29,7 +28,7 @@ public class TestDatabase
         return new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings: simple_auctions"] = ConnectionString
+                ["ConnectionStrings:AuctionDatabase"] = ConnectionString
             })
             .Build();
     }
