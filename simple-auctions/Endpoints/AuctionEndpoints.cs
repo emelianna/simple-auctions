@@ -9,21 +9,7 @@ public static class AuctionEndpoints
     {
         var group = app.MapGroup("/api/auctions");
         group.MapGet("", async (IAuctionRepository repository) => Results.Ok(await repository.GetAll()));
-        group.MapGet("/{id:int}", async (int id, IAuctionRepository auctions, IBidRepository bids) =>
-        {
-            var auction = await auctions.GetById(id);
-            if (auction is null) return Results.NotFound();
-            var history = await bids.GetByAuction(id);
-            bool ended = DateTimeOffset.UtcNow >= auction.EndTime;
-            var highest = history.FirstOrDefault();
-            return Results.Ok(new
-            {
-                auction.Id, auction.Name, auction.EndTime, auction.SellerId,
-                ended, currentPrice = highest?.Amount,
-                winnerId = ended ? highest?.BuyerId : null,
-                bids = history
-            });
-        });
+        group.MapGet("/{id:int}", GetAuctionByIdAsync);
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
             int? sellerId = context.Session.GetInt32("UserId");
@@ -33,6 +19,21 @@ public static class AuctionEndpoints
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
             var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
+        });
+    }
+    public static async Task<IResult> GetAuctionByIdAsync(int id, IAuctionRepository auctions, IBidRepository bids)
+    {
+        var auction = await auctions.GetById(id);
+        if (auction is null) return Results.NotFound();
+        var history = await bids.GetByAuction(id);
+        bool ended = DateTimeOffset.UtcNow >= auction.EndTime;
+        var highest = history.FirstOrDefault();
+        return Results.Ok(new
+        {
+            auction.Id, auction.Name, auction.EndTime, auction.SellerId,
+            ended, currentPrice = highest?.Amount,
+            winnerId = ended ? highest?.BuyerId : null,
+            bids = history
         });
     }
 }
