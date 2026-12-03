@@ -13,12 +13,14 @@ public static class AuthEndpoints
         var group = app.MapGroup("/api/auth/login");
         group.MapPost("", LoginUserAsync);
         group.MapGet("", CheckCurrentLoginAsync);
-        group.MapDelete("", (HttpContext context) =>
-        {
-            context.Session.Clear();
-            context.Response.Cookies.Delete("SimpleAuctions.Session");
-            return Results.NoContent();
-        });
+        group.MapDelete("", Logout);
+    }
+
+    public static IResult Logout(HttpContext context)
+    {
+        context.Session.Clear();
+        context.Response.Cookies.Delete("SimpleAuctions.Session");
+        return Results.NoContent();
     }
 
     public static async Task<IResult> LoginUserAsync(

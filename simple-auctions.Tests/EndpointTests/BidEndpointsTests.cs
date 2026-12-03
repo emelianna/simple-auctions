@@ -1,0 +1,53 @@
+using Microsoft.AspNetCore.Http;
+using NSubstitute;
+using SimpleAuctions.Endpoints;
+using SimpleAuctions.Repositories;
+using SimpleAuctions.Models;
+
+namespace SimpleAuctions.Tests.Endpoints;
+
+public class BidEndpointsTests
+{
+    [Theory]
+    [InlineData(999)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task TM_BID_01_AuctionDoesNotExist_ReturnsNotFound(int id)
+    {
+        // Setup
+        var auctions = Substitute.For<IAuctionRepository>();
+        var bids = Substitute.For<IBidRepository>();
+
+        // When
+        var result = await BidEndpoints.GetBidsAsync(id, auctions, bids);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(404, statusResult.StatusCode);
+        await bids.DidNotReceive().GetByAuction(Arg.Any<int>());
+    }
+
+    [Fact]
+    public async Task AuctionExists_ReturnsOkWithBids()
+    {
+        // Setup
+        var auctions = Substitute.For<IAuctionRepository>();
+        var bids = Substitute.For<IBidRepository>();
+        var expectedBids = new List<Bid>
+        {
+            new Bid(2, 200m, DateTimeOffset.UtcNow, 5, 1),
+            new Bid(1, 100m, DateTimeOffset.UtcNow, 4, 1)
+        };
+        auctions.GetById(1).Returns(new Auction(1, "Test", DateTimeOffset.UtcNow.AddDays(1), 3));
+        bids.GetByAuction(1).Returns(expectedBids);
+
+        // When
+        var result = await BidEndpoints.GetBidsAsync(1, auctions, bids);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(200, statusResult.StatusCode);
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        Assert.Equal(expectedBids, valueResult.Value);
+    }
+}
