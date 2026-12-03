@@ -3,16 +3,12 @@ using SimpleAuctions.Endpoints;
 using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
 using NSubstitute;
-using Xunit;
-using Microsoft.AspNetCore.Mvc.ActionConstraints;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Diagnostics.CodeAnalysis;
 
 namespace SimpleAuctions.Tests.UnitTests.Endpoints;
-public class GetActionByIdTest
+public class AuctionEndpointsTests
 {
-    //User(int Id, string Email, string PasswordHash);
     //Auction(int Id, string Name, DateTimeOffset EndTime, int SellerId);
     //Bid(int Id, decimal Amount, DateTimeOffset Time, int BuyerId, int AuctionId);
     //DateTimeOffset format: new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero)
@@ -34,7 +30,7 @@ public class GetActionByIdTest
         auctionRepo.GetById(3).Returns(auction);
         bidRepo.GetByAuction(3).Returns(bids);
         //When
-        IResult result = await AuctionEndpoints.GetActionByIdAsync(3, auctionRepo, bidRepo);
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(3, auctionRepo, bidRepo);
         //Then 
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
@@ -61,7 +57,7 @@ public class GetActionByIdTest
         auctionRepo.GetById(1).Returns(auction);
         bidRepo.GetByAuction(1).Returns(bids);
         //When
-        IResult result = await AuctionEndpoints.GetActionByIdAsync(1, auctionRepo, bidRepo);
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(1, auctionRepo, bidRepo);
         //Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
@@ -89,7 +85,7 @@ public class GetActionByIdTest
         auctionRepo.GetById(6).Returns(auction);
         bidRepo.GetByAuction(6).Returns(bids);
         //When 
-        IResult result = await AuctionEndpoints.GetActionByIdAsync(6, auctionRepo, bidRepo);
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(6, auctionRepo, bidRepo);
         //Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
@@ -121,7 +117,7 @@ public class GetActionByIdTest
         auctionRepo.GetById(1).Returns(auction);
         bidRepo.GetByAuction(1).Returns(bids);
         //When
-        IResult result = await AuctionEndpoints.GetActionByIdAsync(invalidId, auctionRepo, bidRepo);
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(invalidId, auctionRepo, bidRepo);
         //Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status404NotFound, statusResult.StatusCode);
@@ -140,7 +136,7 @@ public class GetActionByIdTest
         auctionRepo.GetById(8).Returns(auction);
         bidRepo.GetByAuction(8).Returns(bids);
         //When
-        IResult result = await AuctionEndpoints.GetActionByIdAsync(8, auctionRepo, bidRepo);
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(8, auctionRepo, bidRepo);
         //Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
