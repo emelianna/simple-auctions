@@ -179,4 +179,22 @@ public class AuthEndpointsTests
         Assert.Equal(user.Email, userJson.GetProperty("Email").GetString());
         Assert.False(userJson.TryGetProperty("PasswordHash", out _));
     }
+
+    [Fact]
+    public async Task TM_AUTH_11_NoUserIdInSession_ReturnsUnauthorized()
+    {
+        // Setup
+        var context = new DefaultHttpContext();
+        var repository = Substitute.For<IUserRepository>();
+        var session = Substitute.For<ISession>();
+        context.Session = session;
+        // Given
+        // The session has no UserId so no configuration is needed.
+        // When
+        IResult result = await AuthEndpoints.CheckCurrentLoginAsync(context, repository);
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
+        await repository.DidNotReceive().GetById(Arg.Any<int>());
+    }
 }
