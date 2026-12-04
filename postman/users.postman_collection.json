@@ -8,6 +8,130 @@
   },
   "item": [
     {
+      "name": "Registrera användare",
+      "item": [
+        {
+          "name": "TM-USER-01 Registrera ny användare",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"email\", \"user\" + Date.now() + \"@example.test\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TM-USER-01: Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"TM-USER-01: Response has id and the same email\", function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user.id).to.be.a(\"number\");",
+                  "    pm.expect(user.email).to.eql(pm.collectionVariables.get(\"email\"));",
+                  "});",
+                  "",
+                  "pm.test(\"TM-USER-01: Password and hash are not returned\", function () {",
+                  "    const user = pm.response.json();",
+                  "    pm.expect(user).to.not.have.property(\"password\");",
+                  "    pm.expect(user).to.not.have.property(\"passwordHash\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{email}}\", \"password\": \"Hemligt123\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/users",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TM-USER-15 Dublett med stora bokstäver",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const email = pm.collectionVariables.get(\"email\");",
+                  "pm.collectionVariables.set(\"emailUpper\", email.toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TM-USER-15: Status is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"TM-USER-15: Error message says email is taken\", function () {",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Email is already registered.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{emailUpper}}\", \"password\": \"Hemligt123\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/users",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Scenario – Visa egen användare",
       "item": [
         {
@@ -364,125 +488,6 @@
           "response": []
         }
       ]
-    },
-    {
-      "name": "TM-USER-01 Registrera ny användare",
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.set(\"email\", \"user\" + Date.now() + \"@example.test\");"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TM-USER-01: Status is 201\", function () {",
-              "    pm.response.to.have.status(201);",
-              "});",
-              "",
-              "pm.test(\"TM-USER-01: Response has id and the same email\", function () {",
-              "    const user = pm.response.json();",
-              "    pm.expect(user.id).to.be.a(\"number\");",
-              "    pm.expect(user.email).to.eql(pm.collectionVariables.get(\"email\"));",
-              "});",
-              "",
-              "pm.test(\"TM-USER-01: Password and hash are not returned\", function () {",
-              "    const user = pm.response.json();",
-              "    pm.expect(user).to.not.have.property(\"password\");",
-              "    pm.expect(user).to.not.have.property(\"passwordHash\");",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{ \"email\": \"{{email}}\", \"password\": \"Hemligt123\" }",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "http://localhost:5000/api/users",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "users"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "TM-USER-15 Dublett med stora bokstäver",
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const email = pm.collectionVariables.get(\"email\");",
-              "pm.collectionVariables.set(\"emailUpper\", email.toUpperCase());"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TM-USER-15: Status is 409\", function () {",
-              "    pm.response.to.have.status(409);",
-              "});",
-              "",
-              "pm.test(\"TM-USER-15: Error message says email is taken\", function () {",
-              "    pm.expect(pm.response.json().message).to.eql(\"Email is already registered.\");",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{ \"email\": \"{{emailUpper}}\", \"password\": \"Hemligt123\" }",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "http://localhost:5000/api/users",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "users"
-          ]
-        }
-      },
-      "response": []
     }
   ],
   "variable": [
