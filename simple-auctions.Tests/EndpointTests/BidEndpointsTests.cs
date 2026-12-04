@@ -3,7 +3,7 @@ using NSubstitute;
 using SimpleAuctions.Endpoints;
 using SimpleAuctions.Repositories;
 using SimpleAuctions.Models;
-
+using SimpleAuctions.DTOs;
 namespace SimpleAuctions.Tests.Endpoints;
 
 public class BidEndpointsTests
@@ -49,5 +49,22 @@ public class BidEndpointsTests
         Assert.Equal(200, statusResult.StatusCode);
         var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
         Assert.Equal(expectedBids, valueResult.Value);
+    }
+    
+    [Fact]
+    public async Task TM_BID_13_NotLoggedIn_ReturnsUnauthorized()
+    {
+        // Setup
+        var repository = Substitute.For<IBidRepository>();
+        var context = new DefaultHttpContext();
+        context.Session = Substitute.For<ISession>();
+
+        // When
+        var result = await BidEndpoints.CreateBidAsync(1, new CreateBidDto(100m), context, repository);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(401, statusResult.StatusCode);
+        await repository.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<decimal>(), Arg.Any<int>());
     }
 }
