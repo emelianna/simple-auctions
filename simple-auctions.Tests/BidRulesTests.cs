@@ -3,28 +3,6 @@ namespace SimpleAuctions.Tests;
 public class BidRulesTests
 {
     [Fact]
-    public void TM_BID_07_Validate_AmountZero_ReturnsError()
-    {
-        // Setup
-        decimal amount = 0;
-
-        // When
-        var result = BidRules.Validate(amount);
-
-        // Then
-        Assert.Equal("Amount must be greater than zero.", result);
-    }
-    [Fact]
-    public void TM_BID_08_Validate_NegativeAmount_ReturnsError()
-    {
-        // Setup
-        decimal amount = -10;
-        // When
-        var result = BidRules.Validate(amount);
-        // Then
-        Assert.Equal("Amount must be greater than zero.", result);
-    }
-    [Fact]
     public void Validate_SmallestValidAmount_ReturnsNull()
     {
         // Setup
@@ -55,5 +33,17 @@ public class BidRulesTests
         var result = BidRules.Validate(amount, highestBid);
         // Then
         Assert.Null(result);
+    }
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(-10)]
+    public void TM_BID_07_08_Validate_ZeroOrNegativeAmount_ReturnsError(int amount)
+    {
+        // When
+        var result = BidRules.Validate(amount);
+
+        // Then
+        Assert.Equal("Amount must be greater than zero.", result);
     }
 }
