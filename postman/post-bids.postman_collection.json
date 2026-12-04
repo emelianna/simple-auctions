@@ -67,38 +67,21 @@
       "response": []
     },
     {
-      "name": "Utforska – Lägg bud",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "http://localhost:5000/api/auctions/4/bids",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "auctions",
-            "4",
-            "bids"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
       "name": "Setup – Skapa auktion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: auction created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set(\"postAuctionId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -121,6 +104,50 @@
           "path": [
             "api",
             "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Setup – Lägg bud 300",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: bid 300 created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"amount\": 300 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/auctions/{{postAuctionId}}/bids",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "auctions",
+            "{{postAuctionId}}",
+            "bids"
           ]
         }
       },
@@ -154,7 +181,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auctions/4/bids",
+          "raw": "http://localhost:5000/api/auctions/{{postAuctionId}}/bids",
           "protocol": "http",
           "host": [
             "localhost"
@@ -163,7 +190,7 @@
           "path": [
             "api",
             "auctions",
-            "4",
+            "{{postAuctionId}}",
             "bids"
           ]
         }
@@ -171,7 +198,7 @@
       "response": []
     },
     {
-      "name": "TM-BID-06 Lower bid",
+      "name": "TM-BID-06 Lower bid returns 400",
       "event": [
         {
           "listen": "test",
@@ -198,7 +225,7 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auctions/4/bids",
+          "raw": "http://localhost:5000/api/auctions/{{postAuctionId}}/bids",
           "protocol": "http",
           "host": [
             "localhost"
@@ -207,7 +234,7 @@
           "path": [
             "api",
             "auctions",
-            "4",
+            "{{postAuctionId}}",
             "bids"
           ]
         }
@@ -304,6 +331,12 @@
         }
       },
       "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "postAuctionId",
+      "value": ""
     }
   ]
 }
