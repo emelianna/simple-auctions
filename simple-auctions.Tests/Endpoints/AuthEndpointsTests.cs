@@ -179,6 +179,52 @@ public class AuthEndpointsTests
         Assert.Equal(user.Email, userJson.GetProperty("Email").GetString());
         Assert.False(userJson.TryGetProperty("PasswordHash", out _));
     }
+
+    [Fact]
+    public async Task TM_AUTH_11_NoUserIdInSession_ReturnsUnauthorized()
+    {
+        // Setup
+        var context = new DefaultHttpContext();
+        var repository = Substitute.For<IUserRepository>();
+        var session = Substitute.For<ISession>();
+        context.Session = session;
+        // Given
+        // The session has no UserId so no configuration is needed.
+        // When
+        IResult result = await AuthEndpoints.CheckCurrentLoginAsync(context, repository);
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
+        await repository.DidNotReceive().GetById(Arg.Any<int>());
+    }
+
+    [Fact]
+    public async Task TM_AUTH_17_FailedLoginAfterSuccess_KeepsSession()
+    {
+        // Setup
+        var context = new DefaultHttpContext();
+        var repository = Substitute.For<IUserRepository>();
+        var hasher = Substitute.For<IPasswordHasher<User>>();
+        var session = Substitute.For<ISession>();
+        context.Session = session;
+        // Given
+        // User is already logged in, the session is not read, so no configuration is needed.
+        var user = new User(1, "testlogin@example.test", "fake-hash");
+        repository.GetByEmail("testlogin@example.test").Returns(user);
+        hasher.VerifyHashedPassword(user, user.PasswordHash, "FelLosenord1!")
+            .Returns(PasswordVerificationResult.Failed);
+        var data = new LoginDto("testlogin@example.test", "FelLosenord1!");
+        // When
+        IResult result = await AuthEndpoints.LoginUserAsync(data, context, repository, hasher);
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
+        hasher.Received(1).VerifyHashedPassword(user, user.PasswordHash, "FelLosenord1!");
+
+        session.DidNotReceive().Clear();
+        session.DidNotReceive().Set("UserId", Arg.Any<byte[]>());
+    }
+
     [Fact]
     public void TM_AUTH_19_Logout_ReturnsNoContent_ClearSessionAndDeleteCookieTest()
     {
