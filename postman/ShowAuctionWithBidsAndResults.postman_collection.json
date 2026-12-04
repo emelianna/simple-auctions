@@ -1,0 +1,313 @@
+{
+  "info": {
+    "_postman_id": "5bf6c46c-fe97-4a8f-97ca-88f2ac561b41",
+    "name": "ShowAuctionWithBidsAndResults",
+    "description": "Standalone Postman Collection v2.1.0 for ShowAuctionWithBidsAndResults.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TM-AUC-01-EndedAuctionWithBids",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auctions/{{aucEndedWithBidsId}}",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucEndedWithBidsId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-01: Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUC-01: Ended auction with bids returns currentPrice, winnerId and sorted bids\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.eql(Number(pm.variables.get(\"aucEndedWithBidsId\")));",
+              "  pm.expect(body.ended).to.eql(true);",
+              "  pm.expect(body.currentPrice).to.eql(250.5);",
+              "  pm.expect(body.winnerId).to.eql(Number(pm.variables.get(\"buyerId\")));",
+              "  pm.expect(body.bids).to.be.an(\"array\").with.lengthOf(2);",
+              "  pm.expect(body.bids[0].amount).to.eql(250.5);",
+              "  pm.expect(body.bids[1].amount).to.eql(150);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TM-AUC-02-OngoingAuctionWithBids",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auctions/{{aucOngoingWithBidsId}}",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucOngoingWithBidsId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-02: Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUC-02: Ongoing auction with bids returns currentPrice, null winnerId and sorted bids\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.eql(Number(pm.variables.get(\"aucOngoingWithBidsId\")));",
+              "  pm.expect(body.ended).to.eql(false);",
+              "  pm.expect(body.currentPrice).to.eql(450);",
+              "  pm.expect(body.winnerId).to.eql(null);",
+              "  pm.expect(body.bids).to.be.an(\"array\").with.lengthOf(2);",
+              "  pm.expect(body.bids[0].amount).to.eql(450);",
+              "  pm.expect(body.bids[1].amount).to.eql(300);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TM-AUC-03-OngoingAuctionNoBids",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auctions/{{aucOngoingNoBidsId}}",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucOngoingNoBidsId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-03: Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUC-03: Ongoing auction without bids returns null currentPrice, null winnerId and empty bids\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.eql(Number(pm.variables.get(\"aucOngoingNoBidsId\")));",
+              "  pm.expect(body.ended).to.eql(false);",
+              "  pm.expect(body.currentPrice).to.eql(null);",
+              "  pm.expect(body.winnerId).to.eql(null);",
+              "  pm.expect(body.bids).to.be.an(\"array\").that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TM-AUC-04-AuctionNotFound",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auctions/{{aucNotFoundId}}",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucNotFoundId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-04: Status code is 404 for non-existent auction\", () => {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TM-AUC-05-BoundaryIdZero",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auctions/0",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "0"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404 for boundary id 0\", () => {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TM-AUC-06-NegativeId",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auctions/-1",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "-1"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404 for negative auction id\", () => {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TM-AUC-07-InvalidIdFormat",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auctions/abc",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "abc"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404 for non-numeric auction id\", () => {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TM-AUC-08-EndedAuctionWithoutBids",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{Url}}/api/auctions/{{aucEndedNoBidsId}}",
+          "host": [
+            "{{Url}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucEndedNoBidsId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-08: Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUC-08: Ended auction without bids has ended=true, currentPrice=null, winnerId=null, bids=[]\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.eql(Number(pm.variables.get(\"aucEndedNoBidsId\")));",
+              "  pm.expect(body.ended).to.eql(true);",
+              "  pm.expect(body.currentPrice).to.eql(null);",
+              "  pm.expect(body.winnerId).to.eql(null);",
+              "  pm.expect(body.bids).to.be.an(\"array\").that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "Url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    }
+  ]
+}

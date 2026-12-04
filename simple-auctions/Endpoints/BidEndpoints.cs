@@ -8,11 +8,7 @@ public static class BidEndpoints
     public static void MapBidEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/auctions/{id:int}/bids");
-        group.MapGet("", async (int id, IAuctionRepository auctions, IBidRepository bids) =>
-        {
-            if (await auctions.GetById(id) is null) return Results.NotFound();
-            return Results.Ok(await bids.GetByAuction(id));
-        });
+        group.MapGet("", GetBidsAsync);
         group.MapPost("", CreateBidAsync);
     }
     public static async Task<IResult> CreateBidAsync(int id, CreateBidDto data, HttpContext context, IBidRepository repository)
@@ -23,5 +19,10 @@ public static class BidEndpoints
         if (!result.Found) return Results.NotFound();
         if (result.Error is not null) return Results.BadRequest(new { message = result.Error });
         return Results.Created($"/api/auctions/{id}/bids", result.Bid);
+    }
+    public static async Task<IResult> GetBidsAsync(int id, IAuctionRepository auctions, IBidRepository bids)
+    {
+        if (await auctions.GetById(id) is null) return Results.NotFound();
+        return Results.Ok(await bids.GetByAuction(id));
     }
 }
