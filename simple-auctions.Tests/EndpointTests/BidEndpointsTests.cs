@@ -107,4 +107,27 @@ public class BidEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(400, statusResult.StatusCode);
     }
+    
+    [Fact]
+    public async Task ValidBid_ReturnsCreatedWithBid()
+    {
+        // Setup
+        var repository = Substitute.For<IBidRepository>();
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] { 0, 0, 0, 2 }; return true; });
+        var context = new DefaultHttpContext();
+        context.Session = session;
+        var expectedBid = new Bid(1, 150m, DateTimeOffset.UtcNow, 2, 1);
+        repository.Create(1, 150m, 2).Returns((expectedBid, null, true));
+
+        // When
+        var result = await BidEndpoints.CreateBidAsync(1, new CreateBidDto(150m), context, repository);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(201, statusResult.StatusCode);
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        Assert.Equal(expectedBid, valueResult.Value);
+    }
 }
