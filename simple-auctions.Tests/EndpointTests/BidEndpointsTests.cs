@@ -67,6 +67,7 @@ public class BidEndpointsTests
         Assert.Equal(401, statusResult.StatusCode);
         await repository.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<decimal>(), Arg.Any<int>());
     }
+
     [Fact]
     public async Task TM_BID_10_AuctionDoesNotExist_ReturnsNotFound()
     {
@@ -85,5 +86,25 @@ public class BidEndpointsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(404, statusResult.StatusCode);
+    }
+
+    [Fact]
+    public async Task TM_BID_06_BidTooLow_ReturnsBadRequest()
+    {
+        //Setup 
+        var repository = Substitute.For<IBidRepository>();
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte [] { 0,0,0,2 }; return true; });
+        var context = new DefaultHttpContext();
+        context.Session = session;
+        repository.Create(1, 50m, 2).Returns((null, "Bid too low", true));
+        
+        // When 
+        var result = await BidEndpoints.CreateBidAsync(1, new CreateBidDto(50m), context, repository);
+
+        // Then 
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(400, statusResult.StatusCode);
     }
 }
