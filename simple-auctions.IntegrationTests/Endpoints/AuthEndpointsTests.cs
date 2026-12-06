@@ -42,5 +42,16 @@ public class AuthEndpointsTests : DatabaseTestBase
         Assert.Equal(userId, userJson.GetProperty("id").GetInt32());
         Assert.Equal(email, userJson.GetProperty("email").GetString());
         Assert.False(userJson.TryGetProperty("passwordHash", out _));
+
+        string setCookie = string.Join(";", response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("SimpleAuctions.Session=", setCookie);
+
+        using var checkResponse = await client.GetAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.OK, checkResponse.StatusCode);
+
+        var checkJson = await checkResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var checkUserJson = checkJson.GetProperty("user");
+        Assert.True(checkJson.GetProperty("authenticated").GetBoolean());
+        Assert.Equal(userId, checkUserJson.GetProperty("id").GetInt32());
     }
 }
