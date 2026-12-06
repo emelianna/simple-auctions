@@ -150,4 +150,31 @@ public class AuctionEndpointsTests
         Assert.Equal(0, json.GetProperty("bids").GetArrayLength());
     }
 
+    [Fact] //TM-AUC-30
+    public async Task GetAllAuctions_ReturnsOk_WithAuctions()
+    {
+        //Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var auctions = new List<Auction>
+        {
+            new(5, "Spel Gears of War", DateTimeOffset.UtcNow.AddDays(1), 1),
+            new(2, "Spel Modern Warfare", DateTimeOffset.UtcNow.AddDays(1), 2),
+            new(1, "Spel Modern Warfare 4", DateTimeOffset.UtcNow.AddDays(1), 4)
+        };
+
+        auctionRepo.GetAll().Returns(auctions);
+
+        //When
+        IResult result = await AuctionEndpoints.GetAllAuctionsAsync(auctionRepo);
+
+        //Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+
+        Assert.Equal(3, json.GetArrayLength());
+    }
+
 }
