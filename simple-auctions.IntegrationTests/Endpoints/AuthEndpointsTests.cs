@@ -4,14 +4,13 @@ using SimpleAuctions.IntegrationTests.Infrastructure;
 
 namespace SimpleAuctions.IntegrationTests.Endpoints;
 
-public class AuthEndpointsTests
+public class AuthEndpointsTests : DatabaseTestBase
 {
     [Fact]
     public async Task TM_AUTH_11_NoCookie_ReturnsUnauthorized()
     {
         // Setup
-        var database = new TestDatabase();
-        using var factory = new ApiFactory(database);
+        using var factory = new ApiFactory(Database);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost")
