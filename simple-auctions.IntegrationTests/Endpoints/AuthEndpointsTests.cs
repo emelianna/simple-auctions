@@ -193,4 +193,30 @@ public class AuthEndpointsTests : DatabaseTestBase
         // Then
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task TM_AUTH_15_InvalidCookie_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            HandleCookies = false,
+            BaseAddress = new Uri("https://localhost")
+        });
+        // Given
+        // cookie value the server never created.
+        string invalidCookie = "SimpleAuctions.Session=abc123";
+        // When
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/login");
+        request.Headers.Add("Cookie", invalidCookie);
+        using var response = await client.SendAsync(request);
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
 }
