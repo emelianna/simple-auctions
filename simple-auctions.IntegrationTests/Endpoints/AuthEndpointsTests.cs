@@ -54,4 +54,29 @@ public class AuthEndpointsTests : DatabaseTestBase
         Assert.True(checkJson.GetProperty("authenticated").GetBoolean());
         Assert.Equal(userId, checkUserJson.GetProperty("id").GetInt32());
     }
+
+    [Fact]
+    public async Task TM_AUTH_02_WrongPassword_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        var wrongPassword = "FelLosenord1!";
+        await Database.CreateUserAsync(email, password);
+        // When
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, wrongPassword));
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+
+        using var checkResponse = await client.GetAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.Unauthorized, checkResponse.StatusCode);
+    }
 }
