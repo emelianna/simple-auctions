@@ -153,7 +153,7 @@ public class AuctionEndpointsTests
     [Fact] //TM-AUC-30
     public async Task GetAllAuctions_ReturnsOk_WithAuctions()
     {
-        //Given
+        // Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var auctions = new List<Auction>
         {
@@ -164,10 +164,10 @@ public class AuctionEndpointsTests
 
         auctionRepo.GetAll().Returns(auctions);
 
-        //When
+        // When
         IResult result = await AuctionEndpoints.GetAllAuctionsAsync(auctionRepo);
 
-        //Then
+        // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
 
@@ -176,5 +176,30 @@ public class AuctionEndpointsTests
 
         Assert.Equal(3, json.GetArrayLength());
     }
+
+    [Fact] //TM-AUC-35
+    public async Task GetAllAuctions_ReturnsOk_WithEndedAuction()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var auctions = new List<Auction>
+        {
+            new(12, "Avslutad testauktion", new DateTimeOffset(2020, 1, 1, 12, 0, 0, TimeSpan.Zero), 1)
+        };
+
+        auctionRepo.GetAll().Returns(auctions);
+
+        // When
+        IResult result = await AuctionEndpoints.GetAllAuctionsAsync(auctionRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
+
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+
+        Assert.Equal(1, json.GetArrayLength());
+    }   
 
 }
