@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using SimpleAuctions.DTOs;
 using SimpleAuctions.IntegrationTests.Infrastructure;
 
@@ -35,5 +36,11 @@ public class AuthEndpointsTests : DatabaseTestBase
         using var response = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
         // Then
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var userJson = json.GetProperty("user");
+        Assert.Equal(userId, userJson.GetProperty("id").GetInt32());
+        Assert.Equal(email, userJson.GetProperty("email").GetString());
+        Assert.False(userJson.TryGetProperty("passwordHash", out _));
     }
 }
