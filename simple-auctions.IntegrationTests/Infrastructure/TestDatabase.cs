@@ -2,9 +2,10 @@ using Microsoft.Extensions.Configuration;
 using MySqlConnector;
 
 namespace SimpleAuctions.IntegrationTests.Infrastructure;
+
 public class TestDatabase
 {
-    public string ConnectionString {get;}
+    public string ConnectionString { get; }
 
     public TestDatabase()
     {
@@ -31,5 +32,23 @@ public class TestDatabase
                 ["ConnectionStrings:AuctionDatabase"] = ConnectionString
             })
             .Build();
+    }
+
+    public async Task ResetAsync()
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var bidsCommand = new MySqlCommand(
+            "DELETE FROM bids;", connection);
+        await bidsCommand.ExecuteNonQueryAsync();
+
+        await using var auctionsCommand = new MySqlCommand(
+            "DELETE FROM auctions;", connection);
+        await auctionsCommand.ExecuteNonQueryAsync();
+
+        await using var usersCommand = new MySqlCommand(
+            "DELETE FROM users;", connection);
+        await usersCommand.ExecuteNonQueryAsync();
     }
 }
