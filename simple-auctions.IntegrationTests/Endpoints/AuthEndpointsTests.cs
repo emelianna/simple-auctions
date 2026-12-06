@@ -261,7 +261,7 @@ public class AuthEndpointsTests : DatabaseTestBase
         // When
         using var failedLoginResponse = await client.PostAsJsonAsync(
             "/api/auth/login", new LoginDto(email, wrongPassword));
-        // Then.
+        // Then
         Assert.Equal(HttpStatusCode.Unauthorized, failedLoginResponse.StatusCode);
 
         // Current behavior: a failed login keeps the existing session.
@@ -274,5 +274,44 @@ public class AuthEndpointsTests : DatabaseTestBase
         Assert.True(json.GetProperty("authenticated").GetBoolean());
         var userJson = json.GetProperty("user");
         Assert.Equal(userId, userJson.GetProperty("id").GetInt32());
+    }
+
+    [Fact]
+    public async Task TM_AUTH_18_OldCookieAfterLogout_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        using var manualCookieClient = factory.CreateClient(
+            new WebApplicationFactoryClientOptions
+            {
+                HandleCookies = false,
+                BaseAddress = new Uri("https://localhost")
+            });
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login",
+        new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        string setCookie = string.Join(";",
+        loginResponse.Headers.GetValues("Set-Cookie"));
+        // Guard: checks that there is a cookie to send
+        Assert.Contains("SimpleAuctions.Session=", setCookie);
+
+        string sessionCookie = setCookie.Split(';')[0];
+
+        using var logoutResponse = await client.DeleteAsync("/api/auth/login");
+        // Guard: checking that logout succeeded
+        Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
+        // When
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/login");
+        request.Headers.Add("Cookie", sessionCookie);
+        using var response = await manualCookieClient.SendAsync(request);
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }
