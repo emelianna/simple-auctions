@@ -264,7 +264,6 @@ public class AuthEndpointsTests : DatabaseTestBase
         // Then.
         Assert.Equal(HttpStatusCode.Unauthorized, failedLoginResponse.StatusCode);
 
-        // Then
         // Current behavior: a failed login keeps the existing session.
         // Not decided yet (decision card, point 6). If the group changes it,
         // the GET below should return 401 and the test be renamed ..._ClearsSession.
