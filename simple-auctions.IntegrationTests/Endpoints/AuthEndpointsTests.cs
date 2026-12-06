@@ -130,4 +130,27 @@ public class AuthEndpointsTests : DatabaseTestBase
         Assert.Equal(email, userJson.GetProperty("email").GetString());
         Assert.False(userJson.TryGetProperty("passwordHash", out _));
     }
+
+    [Fact]
+    public async Task TM_AUTH_13_AfterLogout_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        using var logoutResponse = await client.DeleteAsync("/api/auth/login");
+        // Guard: checking that logout succeeded
+        Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
+        // When
+        using var response = await client.GetAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
