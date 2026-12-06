@@ -76,4 +76,17 @@ public class TestDatabase
 
         return checked((int)command.LastInsertedId);
     }
+
+    public async Task<int> DeleteUserAsync(int id)
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            "DELETE FROM users WHERE id = @id;", connection);
+
+        command.Parameters.AddWithValue("@id", id);
+
+        return await command.ExecuteNonQueryAsync();
+    }
 }
