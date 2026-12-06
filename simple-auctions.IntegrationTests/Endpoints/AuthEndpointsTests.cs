@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
 using SimpleAuctions.DTOs;
 using SimpleAuctions.IntegrationTests.Infrastructure;
 
@@ -150,6 +151,45 @@ public class AuthEndpointsTests : DatabaseTestBase
         Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
         // When
         using var response = await client.GetAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task TM_AUTH_14_AfterRestart_ReturnsUnauthorized()
+    {
+        // Given
+        // Logged in on factory A, then factory A is shut down
+        // and factory B starts (= API restart).
+        // No Setup: the factories are part of the scenario, not just tools.
+        string sessionCookie;
+        using (var factoryA = new ApiFactory(Database))
+        {
+            using var clientA = factoryA.CreateClient();
+            var email = "testlogin@example.test";
+            var password = "Test1234!";
+            await Database.CreateUserAsync(email, password);
+            using var loginResponse = await clientA.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+            // Guard: checking that login succeeded
+            Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+            string setCookieA = string.Join(";", loginResponse.Headers.GetValues("Set-Cookie"));
+            // Guard: checks that there is a cookie to send
+            Assert.Contains("SimpleAuctions.Session=", setCookieA);
+
+            sessionCookie = setCookieA.Split(';')[0];
+        }
+
+        using var factoryB = new ApiFactory(Database);
+        using var clientB = factoryB.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            HandleCookies = false,
+            BaseAddress = new Uri("https://localhost")
+        });
+        // When
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/login");
+        request.Headers.Add("Cookie", sessionCookie);
+        using var response = await clientB.SendAsync(request);
         // Then
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
