@@ -242,4 +242,38 @@ public class AuthEndpointsTests : DatabaseTestBase
         // Then
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task TM_AUTH_17_FailedLoginAfterSuccess_KeepsSession()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        var wrongPassword = "FelLosenord1!";
+        int userId = await Database.CreateUserAsync(email, password);
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login",
+            new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        // When
+        using var failedLoginResponse = await client.PostAsJsonAsync(
+            "/api/auth/login", new LoginDto(email, wrongPassword));
+        // Then.
+        Assert.Equal(HttpStatusCode.Unauthorized, failedLoginResponse.StatusCode);
+
+        // Then
+        // Current behavior: a failed login keeps the existing session.
+        // Not decided yet (decision card, point 6). If the group changes it,
+        // the GET below should return 401 and the test be renamed ..._ClearsSession.
+        using var checkResponse = await client.GetAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.OK, checkResponse.StatusCode);
+
+        var json = await checkResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(json.GetProperty("authenticated").GetBoolean());
+        var userJson = json.GetProperty("user");
+        Assert.Equal(userId, userJson.GetProperty("id").GetInt32());
+    }
 }
