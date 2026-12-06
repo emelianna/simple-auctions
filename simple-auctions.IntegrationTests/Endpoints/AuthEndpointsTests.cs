@@ -1,5 +1,4 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
 using SimpleAuctions.IntegrationTests.Infrastructure;
 
 namespace SimpleAuctions.IntegrationTests.Endpoints;
@@ -11,10 +10,7 @@ public class AuthEndpointsTests : DatabaseTestBase
     {
         // Setup
         using var factory = new ApiFactory(Database);
-        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost")
-        });
+        using var client = factory.CreateClient();
         // Given
         // The client has never logged in, so it has no session cookie.
         // When
