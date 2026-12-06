@@ -104,4 +104,30 @@ public class AuthEndpointsTests : DatabaseTestBase
         using var checkResponse = await client.GetAsync("/api/auth/login");
         Assert.Equal(HttpStatusCode.Unauthorized, checkResponse.StatusCode);
     }
+
+    [Fact]
+    public async Task TM_AUTH_12_AfterLogin_ReturnsAuthenticatedUser()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        int userId = await Database.CreateUserAsync(email, password);
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        // When
+        using var response = await client.GetAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(json.GetProperty("authenticated").GetBoolean());
+        var userJson = json.GetProperty("user");
+        Assert.Equal(userId, userJson.GetProperty("id").GetInt32());
+        Assert.Equal(email, userJson.GetProperty("email").GetString());
+        Assert.False(userJson.TryGetProperty("passwordHash", out _));
+    }
 }
