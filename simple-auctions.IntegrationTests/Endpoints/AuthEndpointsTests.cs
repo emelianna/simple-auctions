@@ -219,4 +219,27 @@ public class AuthEndpointsTests : DatabaseTestBase
 
         Assert.False(response.Headers.Contains("Set-Cookie"));
     }
+
+    [Fact]
+    public async Task TM_AUTH_16_UserDeletedDuringSession_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        int userId = await Database.CreateUserAsync(email, password);
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        int deletedRows = await Database.DeleteUserAsync(userId);
+        // Guard: exactly one user was deleted
+        Assert.Equal(1, deletedRows);
+        // When
+        using var response = await client.GetAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
