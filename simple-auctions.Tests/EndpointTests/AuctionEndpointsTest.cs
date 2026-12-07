@@ -5,6 +5,7 @@ using SimpleAuctions.Repositories;
 using NSubstitute;
 using System.Text.Json;
 using System.Diagnostics.CodeAnalysis;
+using SimpleAuctions.DTOs;
 
 namespace SimpleAuctions.Tests.UnitTests.Endpoints;
 public class AuctionEndpointsTests
@@ -200,6 +201,27 @@ public class AuctionEndpointsTests
         var json = JsonSerializer.SerializeToElement(valueResult.Value);
 
         Assert.Equal(1, json.GetArrayLength());
-    }   
+    }
+
+    [Fact] //TM-AUC-09
+    public async Task CreateAuction_ReturnsUnauthorized_WhenNotLoggedIn()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        context.Session = session;
+
+        var data = new CreateAuctionDto("En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
+        await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+    }  
 
 }
