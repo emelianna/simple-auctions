@@ -59,12 +59,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/users",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users"
@@ -115,12 +113,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/users",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users"
@@ -165,12 +161,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/auth/login",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/auth/login",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "auth",
@@ -211,12 +205,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:5000/api/users/{{userId}}",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users/{{userId}}",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users",
@@ -265,12 +257,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/users",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users"
@@ -302,12 +292,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:5000/api/users/{{otherUserId}}",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users/{{otherUserId}}",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users",
@@ -336,12 +324,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:5000/api/users/999",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users/999",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users",
@@ -370,12 +356,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:5000/api/users/0",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users/0",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users",
@@ -404,12 +388,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:5000/api/users/abc",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users/abc",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users",
@@ -438,12 +420,10 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "http://localhost:5000/api/auth/login",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/auth/login",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "auth",
@@ -472,12 +452,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:5000/api/users/{{userId}}",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users/{{userId}}",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users",
@@ -491,6 +469,10 @@
     }
   ],
   "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
+    },
     {
       "key": "email",
       "value": ""
