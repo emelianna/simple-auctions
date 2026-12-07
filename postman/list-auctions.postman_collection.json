@@ -1,8 +1,11 @@
 {
   "info": {
+    "_postman_id": "f6f4e7a4-4324-4527-b377-2a5e3890b700",
     "name": "Simple Auctions - List auctions",
     "description": "API-tester för GET /api/auctions (TM-AUC-30–38, utom TM-AUC-35 som kräver ändring i databasen). Setup skapar egen användare och egna auktioner. Aldo.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60282285",
+    "_collection_link": "https://go.postman.co/collection/60282285-f6f4e7a4-4324-4527-b377-2a5e3890b700?source=collection_link"
   },
   "item": [
     {
@@ -19,6 +22,17 @@
                   "pm.collectionVariables.set(\"email\", \"list\" + Date.now() + \"@example.test\");"
                 ]
               }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup 1: Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
             }
           ],
           "request": {
@@ -27,31 +41,65 @@
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"Test1234\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{BASE_URL}}/api/users",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "users"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "2. Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup 2: Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"Test1234\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{BASE_URL}}/api/auth/login",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "auth", "login"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "3. Create auction",
@@ -61,6 +109,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Setup 3: Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
                   "pm.collectionVariables.set(\"auctionId\", pm.response.json().id);"
                 ]
               }
@@ -72,14 +124,24 @@
             "body": {
               "mode": "raw",
               "raw": "{\n    \"name\": \"Postman test auction\",\n    \"endTime\": \"2030-01-01T12:00:00Z\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{BASE_URL}}/api/auctions",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "auctions"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "4. Create auction special chars",
@@ -98,6 +160,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Setup 4: Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
                   "pm.collectionVariables.set(\"specialId\", pm.response.json().id);"
                 ]
               }
@@ -109,14 +175,24 @@
             "body": {
               "mode": "raw",
               "raw": "{\n    \"name\": \"{{specialName}}\",\n    \"endTime\": \"2030-01-01T12:00:00Z\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{BASE_URL}}/api/auctions",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "auctions"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "5. Create auction long name",
@@ -135,6 +211,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Setup 5: Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "",
                   "pm.collectionVariables.set(\"longId\", pm.response.json().id);"
                 ]
               }
@@ -146,14 +227,24 @@
             "body": {
               "mode": "raw",
               "raw": "{\n    \"name\": \"{{longName}}\",\n    \"endTime\": \"2030-01-01T12:00:00Z\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{BASE_URL}}/api/auctions",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "auctions"]
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
             }
-          }
+          },
+          "response": []
         }
       ]
     },
@@ -181,10 +272,16 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auctions",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auctions"]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "TM-AUC-32-CreatedAuctionIsInList",
@@ -212,10 +309,16 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auctions",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auctions"]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "TM-AUC-33-SortedById",
@@ -244,10 +347,16 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auctions",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auctions"]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "TM-AUC-34-FieldsInResponse",
@@ -276,10 +385,16 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auctions",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auctions"]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "TM-AUC-36-UnknownSortIsIgnored",
@@ -308,11 +423,22 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auctions?sort=name",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auctions"],
-          "query": [{ "key": "sort", "value": "name" }]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "name"
+            }
+          ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "TM-AUC-37-UnknownStatusIsIgnored",
@@ -340,11 +466,22 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auctions?status=active",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auctions"],
-          "query": [{ "key": "status", "value": "active" }]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "active"
+            }
+          ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "TM-AUC-38-SpecialCharsAndLongName",
@@ -379,10 +516,16 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auctions",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auctions"]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "Logout",
@@ -404,10 +547,17 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auth/login",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auth", "login"]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "TM-AUC-30-ListWithoutLogin",
@@ -433,19 +583,46 @@
         "header": [],
         "url": {
           "raw": "{{BASE_URL}}/api/auctions",
-          "host": ["{{BASE_URL}}"],
-          "path": ["api", "auctions"]
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
         }
-      }
+      },
+      "response": []
     }
   ],
   "variable": [
-    { "key": "BASE_URL", "value": "http://localhost:5000" },
-    { "key": "email", "value": "" },
-    { "key": "auctionId", "value": "" },
-    { "key": "specialName", "value": "" },
-    { "key": "specialId", "value": "" },
-    { "key": "longName", "value": "" },
-    { "key": "longId", "value": "" }
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "auctionId",
+      "value": ""
+    },
+    {
+      "key": "specialName",
+      "value": ""
+    },
+    {
+      "key": "specialId",
+      "value": ""
+    },
+    {
+      "key": "longName",
+      "value": ""
+    },
+    {
+      "key": "longId",
+      "value": ""
+    }
   ]
 }
