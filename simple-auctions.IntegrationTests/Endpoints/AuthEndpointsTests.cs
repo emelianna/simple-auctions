@@ -111,13 +111,13 @@ public class AuthEndpointsTests : DatabaseTestBase
         // Setup
         using var factory = new ApiFactory(Database);
         using var client = factory.CreateClient();
-        // Given 
+        // Given
         var email = "testlogout@example.test";
         var password = "Test1234!";
-        await Database.CreateUserAsync (email, password);
+        await Database.CreateUserAsync(email, password);
 
-        using var loginRespone = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
-        Assert.Equal(HttpStatusCode.OK, loginRespone.StatusCode);
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
         // When
         using var response = await client.DeleteAsync("/api/auth/login");
         // Then
@@ -127,7 +127,28 @@ public class AuthEndpointsTests : DatabaseTestBase
         Assert.Empty(body);
 
         string setCookie = string.Join(";", response.Headers.GetValues("Set-Cookie"));
-        Assert.Contains("SimpleAuction.Session=", setCookie);
+        Assert.Contains("SimpleAuctions.Session=", setCookie);
+        Assert.Contains("expires=thu, 01 jan 1970", setCookie, StringComparison.OrdinalIgnoreCase); 
+    }
+
+    [Fact]
+    public async Task TM_AUTH_21_Logout_ReturnsNoContent_WhenCalledWithoutActiveSession()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        // The client has never logged in
+        // When
+        using var response = await client.DeleteAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        string setCookie = string.Join(";", response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("SimpleAuctions.Session=", setCookie);
         Assert.Contains("expires=thu, 01 jan 1970", setCookie, StringComparison.OrdinalIgnoreCase); 
     }
 }
