@@ -151,4 +151,27 @@ public class AuthEndpointsTests : DatabaseTestBase
         Assert.Contains("SimpleAuctions.Session=", setCookie);
         Assert.Contains("expires=thu, 01 jan 1970", setCookie, StringComparison.OrdinalIgnoreCase); 
     }
+
+    [Fact]
+    public async Task TM_AUTH_20_AfterLogout_CheckSession_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogout@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        using var logoutResponse = await client.DeleteAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
+
+        // When
+        using var response = await client.GetAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }  
 }
