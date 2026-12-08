@@ -9,15 +9,16 @@ public static class BidEndpoints
     {
         var group = app.MapGroup("/api/auctions/{id:int}/bids");
         group.MapGet("", GetBidsAsync);
-        group.MapPost("", async (int id, CreateBidDto data, HttpContext context, IBidRepository repository) =>
-        {
-            int? buyerId = context.Session.GetInt32("UserId");
-            if (buyerId is null) return Results.Unauthorized();
-            var result = await repository.Create(id, data.Amount, buyerId.Value);
-            if (!result.Found) return Results.NotFound();
-            if (result.Error is not null) return Results.BadRequest(new { message = result.Error });
-            return Results.Created($"/api/auctions/{id}/bids", result.Bid);
-        });
+        group.MapPost("", CreateBidAsync);
+    }
+    public static async Task<IResult> CreateBidAsync(int id, CreateBidDto data, HttpContext context, IBidRepository repository)
+    {
+        int? buyerId = context.Session.GetInt32("UserId");
+        if (buyerId is null) return Results.Unauthorized();
+        var result = await repository.Create(id, data.Amount, buyerId.Value);
+        if (!result.Found) return Results.NotFound();
+        if (result.Error is not null) return Results.BadRequest(new { message = result.Error });
+        return Results.Created($"/api/auctions/{id}/bids", result.Bid);
     }
     public static async Task<IResult> GetBidsAsync(int id, IAuctionRepository auctions, IBidRepository bids)
     {
