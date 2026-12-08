@@ -89,4 +89,44 @@ public class TestDatabase
 
         return await command.ExecuteNonQueryAsync();
     }
+
+    public async Task<int> CreateAuctionAsync(string name, DateTime endTimeUtc, int sellerId)
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            @"
+            INSERT INTO auctions (name, end_time, seller_id)
+            VALUES (@name, @end_time, @seller_id);", connection);
+
+        command.Parameters.AddWithValue("@name", name);
+        command.Parameters.AddWithValue("@end_time", endTimeUtc);
+        command.Parameters.AddWithValue("@seller_id", sellerId);
+
+        await command.ExecuteNonQueryAsync();
+
+        return checked((int)command.LastInsertedId);
+    }
+
+    public async Task<int> CreateBidAsync(int auctionId, int buyerId, decimal amount)
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            @"
+            INSERT INTO bids (amount, time, buyer_id, auction_id)
+            VALUES (@amount, @time, @buyer_id, @auction_id);", connection);
+        
+        command.Parameters.AddWithValue("@amount", amount);
+        command.Parameters.AddWithValue("@time", DateTime.UtcNow);
+        command.Parameters.AddWithValue("@buyer_id", buyerId);
+        command.Parameters.AddWithValue("@auction_id", auctionId);
+
+        await command.ExecuteNonQueryAsync();
+
+        return checked((int)command.LastInsertedId);
+        
+    }
 }
