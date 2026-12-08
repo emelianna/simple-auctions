@@ -1,46 +1,33 @@
-using Microsoft.Extensions.Configuration;
 using MySqlConnector;
+using SimpleAuctions.IntegrationTests.Infrastructure;
 using SimpleAuctions.Repositories;
 
-namespace SimpleAuctions.Tests;
+namespace SimpleAuctions.IntegrationTests.Repositories;
 
-public class BidRepositoryIntegrationTests
+public class BidRepositoryIntegrationTests : DatabaseTestBase
 {
-        private static readonly string TestDb =
-        Environment.GetEnvironmentVariable("TEST_DB_CONNECTION")
-        ?? throw new InvalidOperationException("Set the TEST_DB_CONNECTION environment variable.");
-
     private readonly BidRepository repository;
 
     public BidRepositoryIntegrationTests()
     {
-        var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:AuctionDatabase"] = TestDb
-            })
-            .Build();
-
-        repository = new BidRepository(config);
+        repository = new BidRepository(Database.CreateConfiguration());
     }
 
-    private static async Task<long> Sql(string query)
+    private async Task<long> Sql(string query)
     {
-        await using var connection = new MySqlConnection(TestDb);
+        await using var connection = new MySqlConnection(Database.ConnectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(query, connection);
         await command.ExecuteNonQueryAsync();
         return command.LastInsertedId;
     }
 
-
     [Fact]
     public async Task TM_BID_02_GetByAuction_ReturnsBidsHighestFirst()
     {
         // Setup
-        await Sql("DELETE FROM bids; DELETE FROM auctions; DELETE FROM users;");
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
-        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Testspel', '2026-12-31', {userId});");
+        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Testspel', '2030-01-01', {userId});");
         await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
 
         // When
@@ -57,9 +44,8 @@ public class BidRepositoryIntegrationTests
     public async Task TM_BID_03_GetByAuction_NoBids_ReturnsEmptyList()
     {
         // Setup
-        await Sql("DELETE FROM bids; DELETE FROM auctions; DELETE FROM users;");
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
-        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Spel utan bud', '2026-12-31', {userId});");
+        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Spel utan bud', '2030-01-01', {userId});");
 
         // When
         var bids = await repository.GetByAuction((int)auctionId);
@@ -67,12 +53,11 @@ public class BidRepositoryIntegrationTests
         // Then
         Assert.Empty(bids);
     }
-    
+
     [Fact]
     public async Task TM_BID_05_Create_EqualToHighestBid_ReturnsErrorAndSavesNothing()
     {
         // Setup
-        await Sql("DELETE FROM bids; DELETE FROM auctions; DELETE FROM users;");
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
         var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Testspel', '2030-01-01', {userId});");
         await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
