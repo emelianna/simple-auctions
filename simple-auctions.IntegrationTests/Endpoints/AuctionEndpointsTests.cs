@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using SimpleAuctions.DTOs;
 using SimpleAuctions.IntegrationTests.Infrastructure;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SimpleAuctions.IntegrationTests.Endpoints;
 
@@ -112,5 +113,25 @@ public class AuctionEndpointsTests : DatabaseTestBase
         Assert.Equal(JsonValueKind.Null, json.GetProperty("currentPrice").ValueKind);
         Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
         Assert.Equal(0, json.GetProperty("bids").GetArrayLength());
+    }
+
+    [Theory]
+    [InlineData("TM-AUC-04", "999999")]
+    [InlineData("TM-AUC-05", "0")]
+    [InlineData("TM-AUC-06", "-1")]
+    [InlineData("TM-AUC-07", "abc")]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM_ID is shown in the test results")]
+    public async Task TM_AUC_04_07_InvalidOrMissingId_ReturnsNotFound(string testId, string auctionId)
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        // Auction doesn't exist here
+        // When
+        using var response = await client.GetAsync($"/api/auctions/{auctionId}");
+        // Then
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
     }
 }
