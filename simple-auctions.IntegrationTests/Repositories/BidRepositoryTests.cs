@@ -4,11 +4,11 @@ using SimpleAuctions.Repositories;
 
 namespace SimpleAuctions.IntegrationTests.Repositories;
 
-public class BidRepositoryIntegrationTests : DatabaseTestBase
+public class BidRepositoryTests : DatabaseTestBase
 {
     private readonly BidRepository repository;
 
-    public BidRepositoryIntegrationTests()
+    public BidRepositoryTests()
     {
         repository = new BidRepository(Database.CreateConfiguration());
     }
