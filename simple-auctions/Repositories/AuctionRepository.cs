@@ -45,6 +45,11 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         await command.ExecuteNonQueryAsync();
         return new Auction(checked((int)command.LastInsertedId), name, endTime.ToUniversalTime(), sellerId);
     }
+    public Task<List<Auction>> GetByBidder(int buyerId)
+    {
+        // SQL-frågan skrivs när integrationstestet finns (nästa pass, TDD)
+        throw new NotImplementedException();
+    }
 
     private static Auction ReadAuction(MySqlDataReader reader) => new(
         reader.GetInt32("id"), reader.GetString("name"),

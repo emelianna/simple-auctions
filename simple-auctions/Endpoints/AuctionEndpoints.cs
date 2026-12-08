@@ -10,6 +10,7 @@ public static class AuctionEndpoints
         var group = app.MapGroup("/api/auctions");
         group.MapGet("", async (IAuctionRepository repository) => Results.Ok(await repository.GetAll()));
         group.MapGet("/{id:int}", GetAuctionByIdAsync);
+        group.MapGet("/my-bids", GetMyBidAuctionsAsync);
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
             int? sellerId = context.Session.GetInt32("UserId");
@@ -35,5 +36,11 @@ public static class AuctionEndpoints
             winnerId = ended ? highest?.BuyerId : null,
             bids = history
         });
+    }
+    public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)
+    {
+        int? userId = context.Session.GetInt32("UserId");
+        if (userId is null) return Results.Unauthorized();
+        return Results.Ok(await repository.GetByBidder(userId.Value));
     }
 }
