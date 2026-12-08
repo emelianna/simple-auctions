@@ -247,8 +247,39 @@ public class AuctionEndpointsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
-        
+
         await auctionRepo.Received(1).Create("En gammal synt", data.EndTime, 1);
 
-    }   
+    }
+
+    [Theory]
+    [InlineData("TM-AUC-11", "", 2030)]
+    [InlineData("TM-AUC-12", "   ",2030)]
+    [InlineData("TM-AUC-13", null, 2030)] 
+    [InlineData("TM-AUC-17", "Gammal gitarr", 2020)]
+    [InlineData("TM-AUC-21", "Gammal gitarr", 1)]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultat")]
+    public async Task CreateAuction_ReturnsBadRequest_WhenDataIsInvalid(string tmId, string? name, int endYear)
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+
+        var data = new CreateAuctionDto(name!, new DateTimeOffset(endYear, 1, 1, 12, 0, 0, TimeSpan.Zero));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
+        await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+
+    }  
 }
