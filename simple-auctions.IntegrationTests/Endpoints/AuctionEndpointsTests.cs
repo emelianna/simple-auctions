@@ -132,6 +132,5 @@ public class AuctionEndpointsTests : DatabaseTestBase
         using var response = await client.GetAsync($"/api/auctions/{auctionId}");
         // Then
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-
     }
 }
