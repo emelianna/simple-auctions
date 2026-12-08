@@ -1,6 +1,6 @@
 
 
-namespace SimpleAuctions.Tests;
+namespace SimpleAuctions.Tests.Rules;
 using SimpleAuctions.Rules;
 
 public class UserRulesTests
