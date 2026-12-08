@@ -252,7 +252,7 @@ public class AuctionEndpointsTests
     [InlineData("TM-AUC-13", null, 2030)] 
     [InlineData("TM-AUC-17", "Gammal gitarr", 2020)]
     [InlineData("TM-AUC-21", "Gammal gitarr", 1)]
-    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultat")]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public async Task CreateAuction_ReturnsBadRequest_WhenDataIsInvalid(string tmId, string? name, int endYear)
     {
         // Given
