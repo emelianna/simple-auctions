@@ -1,9 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
-using SimpleAuctions.DTOs;
 using SimpleAuctions.IntegrationTests.Infrastructure;
 using System.Diagnostics.CodeAnalysis;
 
