@@ -104,4 +104,30 @@ public class AuthEndpointsTests : DatabaseTestBase
         using var checkResponse = await client.GetAsync("/api/auth/login");
         Assert.Equal(HttpStatusCode.Unauthorized, checkResponse.StatusCode);
     }
+
+    [Fact]
+    public async Task TM_AUTH_19_Logout_ReturnsNoContent_ClearSessionAndDeleteCookieTest()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given 
+        var email = "testlogout@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync (email, password);
+
+        using var loginRespone = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        Assert.Equal(HttpStatusCode.OK, loginRespone.StatusCode);
+        // When
+        using var response = await client.DeleteAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        string setCookie = string.Join(";", response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("SimpleAuction.Session=", setCookie);
+        Assert.Contains("expires=thu, 01 jan 1970", setCookie, StringComparison.OrdinalIgnoreCase); 
+    }
 }
