@@ -16,20 +16,26 @@
             {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
-                  ""
-                ]
+                  "pm.test(\"Setup: user created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             },
             {
               "listen": "prerequest",
               "script": {
-                "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set(\"email\", \"bid\" + Date.now() + \"@example.test\");",
                   ""
-                ]
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -46,12 +52,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/users",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/users",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "users"
@@ -62,6 +66,21 @@
         },
         {
           "name": "2. Logga in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Setup: logged in\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -75,12 +94,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/auth/login",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/auth/login",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "auth",
@@ -96,10 +113,15 @@
             {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"auctionId\", pm.response.json().id);"
-                ]
+                  "pm.collectionVariables.set(\"auctionId\", pm.response.json().id);",
+                  "pm.test(\"Setup: auction created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -116,12 +138,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/auctions",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/auctions",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "auctions"
@@ -132,6 +152,21 @@
         },
         {
           "name": "4. Bud 100.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Setup: bid 100 created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -145,12 +180,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/auctions/{{auctionId}}/bids",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/auctions/{{auctionId}}/bids",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "auctions",
@@ -163,6 +196,21 @@
         },
         {
           "name": "5. Bud 200.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Setup: bid 200 created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -176,12 +224,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/auctions/{{auctionId}}/bids",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/auctions/{{auctionId}}/bids",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "auctions",
@@ -194,6 +240,21 @@
         },
         {
           "name": "6. Bud 300.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Setup: bid 300 created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -207,12 +268,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/auctions/{{auctionId}}/bids",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/auctions/{{auctionId}}/bids",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "auctions",
@@ -229,10 +288,15 @@
             {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"Setup: empty auction created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
                   "pm.collectionVariables.set(\"emptyAuctionId\", pm.response.json().id);"
-                ]
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -249,12 +313,10 @@
               }
             },
             "url": {
-              "raw": "http://localhost:5000/api/auctions",
-              "protocol": "http",
+              "raw": "{{BASE_URL}}/api/auctions",
               "host": [
-                "localhost"
+                "{{BASE_URL}}"
               ],
-              "port": "5000",
               "path": [
                 "api",
                 "auctions"
@@ -271,10 +333,15 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
-              "pm.test(\"TM-BID-01: Auction not found returns 404\", function () {\n    pm.response.to.have.status(404);\n});\n"
-            ]
+              "pm.test(\"TM-BID-01: Auction not found returns 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -282,12 +349,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/auctions/999/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/999/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
@@ -304,10 +369,15 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
-              "pm.test(\"TM-BID-04: Invalid id returns 404\", function () {\n    pm.response.to.have.status(404);\n});\n"
-            ]
+              "pm.test(\"TM-BID-04: Invalid id returns 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -315,12 +385,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/auctions/abc/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/abc/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
@@ -337,7 +405,6 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
               "pm.test(\"TM-BID-02: Status is 200\", function () {",
               "    pm.response.to.have.status(200);",
@@ -349,7 +416,10 @@
               "    pm.expect(bids[1].amount).to.eql(200);",
               "    pm.expect(bids[2].amount).to.eql(100);",
               "});"
-            ]
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -357,12 +427,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/auctions/{{auctionId}}/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/{{auctionId}}/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
@@ -379,7 +447,6 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
               "pm.test(\"TM-BID-03: Status is 200\", function () {",
               "    pm.response.to.have.status(200);",
@@ -389,7 +456,10 @@
               "    const bids = pm.response.json();",
               "    pm.expect(bids).to.be.an(\"array\").that.is.empty;",
               "});"
-            ]
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -397,12 +467,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/auctions/{{emptyAuctionId}}/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/{{emptyAuctionId}}/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
@@ -412,6 +480,30 @@
         }
       },
       "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
     }
   ],
   "variable": [
@@ -426,6 +518,10 @@
     {
       "key": "emptyAuctionId",
       "value": ""
+    },
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
     }
   ]
 }
