@@ -99,8 +99,7 @@ public class AuctionEndpointsTests
     [InlineData("TM-AUC-04", 7)] 
     [InlineData("TM-AUC-05",0)]  
     [InlineData("TM-AUC-06", -1)] 
-    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id shows test results.")]
-    
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public async Task GetAuctionById_ReturnsNotFound_WhenAuctionDoesNotExist(string tmId , int invalidId)
     {
         //Given
