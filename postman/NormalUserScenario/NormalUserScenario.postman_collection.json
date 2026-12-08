@@ -1,0 +1,568 @@
+{
+  "info": {
+    "_postman_id": "f8e5a637-0e20-4ac6-83e8-8f57f5b84d03",
+    "name": "NormalUserScenario",
+    "description": "End-to-end scenario simulating a normal seller and buyer journey through Simple Auctions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60279824",
+    "_collection_link": "https://go.postman.co/collection/60279824-f8e5a637-0e20-4ac6-83e8-8f57f5b84d03?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01-RegisterSeller",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const runId = Date.now();",
+              "const endTime = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();",
+              "",
+              "pm.collectionVariables.set(\"scenarioSellerEmail\", `seller_${runId}@example.test`);",
+              "pm.collectionVariables.set(\"scenarioBuyerEmail\", `buyer_${runId}@example.test`);",
+              "pm.collectionVariables.set(\"scenarioPassword\", \"DemoPassword123!\");",
+              "pm.collectionVariables.set(\"scenarioEndTime\", endTime);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Seller created without exposing password or hash\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.expect(body.email).to.eql(pm.variables.get(\"scenarioSellerEmail\"));",
+              "  pm.expect(body).to.not.have.property(\"password\");",
+              "  pm.expect(body).to.not.have.property(\"passwordHash\");",
+              "  pm.collectionVariables.set(\"scenarioSellerId\", String(body.id));",
+              "});   "
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{scenarioSellerEmail}}\",\n  \"password\": \"{{scenarioPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/users",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02-LoginSeller",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Logged in as seller and session cookie is set\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.user.id).to.eql(Number(pm.variables.get(\"scenarioSellerId\")));",
+              "  pm.expect(body.user.email).to.eql(pm.variables.get(\"scenarioSellerEmail\"));",
+              "  pm.expect(pm.cookies.has(\"SimpleAuctions.Session\")).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{scenarioSellerEmail}}\",\n  \"password\": \"{{scenarioPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03-CheckSellerSession",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Seller session is authenticated\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.authenticated).to.eql(true);",
+              "  pm.expect(body.user.id).to.eql(Number(pm.variables.get(\"scenarioSellerId\")));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04-CreateAuction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Auction created with sellerId from session\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.expect(body.name).to.eql(\"Vintage Kamera (Normal User Scenario)\");",
+              "  pm.expect(body.sellerId).to.eql(Number(pm.variables.get(\"scenarioSellerId\")));",
+              "  pm.collectionVariables.set(\"scenarioAuctionId\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Vintage Kamera (Normal User Scenario)\",\n  \"endTime\": \"{{scenarioEndTime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05-LogoutSeller",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204 No Content\", () => {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06-RegisterBuyer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Buyer created without exposing password or hash\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.expect(body.email).to.eql(pm.variables.get(\"scenarioBuyerEmail\"));",
+              "  pm.expect(body).to.not.have.property(\"password\");",
+              "  pm.expect(body).to.not.have.property(\"passwordHash\");",
+              "  pm.collectionVariables.set(\"scenarioBuyerId\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{scenarioBuyerEmail}}\",\n  \"password\": \"{{scenarioPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/users",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07-LoginBuyer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Logged in as buyer and session cookie is set\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.user.id).to.eql(Number(pm.variables.get(\"scenarioBuyerId\")));",
+              "  pm.expect(body.user.email).to.eql(pm.variables.get(\"scenarioBuyerEmail\"));",
+              "  pm.expect(pm.cookies.has(\"SimpleAuctions.Session\")).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{scenarioBuyerEmail}}\",\n  \"password\": \"{{scenarioPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08-ViewAuctionBeforeBid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"New auction is ongoing with no bids yet\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.eql(Number(pm.variables.get(\"scenarioAuctionId\")));",
+              "  pm.expect(body.ended).to.eql(false);",
+              "  pm.expect(body.currentPrice).to.eql(null);",
+              "  pm.expect(body.winnerId).to.eql(null);",
+              "  pm.expect(body.bids).to.be.an(\"array\").that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{scenarioAuctionId}}",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{scenarioAuctionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09-PlaceBidAsBuyer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Bid is created for buyer on the scenario auction\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.expect(body.amount).to.eql(250.5);",
+              "  pm.expect(body.buyerId).to.eql(Number(pm.variables.get(\"scenarioBuyerId\")));",
+              "  pm.expect(body.auctionId).to.eql(Number(pm.variables.get(\"scenarioAuctionId\")));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 250.50\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{scenarioAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{scenarioAuctionId}}",
+            "bids"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10-ViewAuctionAfterBid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Auction shows updated currentPrice, bid history, and null winnerId while ongoing\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.eql(Number(pm.variables.get(\"scenarioAuctionId\")));",
+              "  pm.expect(body.ended).to.eql(false);",
+              "  pm.expect(body.currentPrice).to.eql(250.5);",
+              "  pm.expect(body.winnerId).to.eql(null);",
+              "  pm.expect(body.bids).to.be.an(\"array\").with.lengthOf(1);",
+              "  pm.expect(body.bids[0].amount).to.eql(250.5);",
+              "  pm.expect(body.bids[0].buyerId).to.eql(Number(pm.variables.get(\"scenarioBuyerId\")));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{scenarioAuctionId}}",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{scenarioAuctionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11-LogoutBuyer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204 No Content\", () => {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12-VerifyLoggedOut",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401 Unauthorized after logout\", () => {",
+              "  pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
+    }
+  ]
+}
