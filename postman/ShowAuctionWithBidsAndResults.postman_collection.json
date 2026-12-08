@@ -1,29 +1,631 @@
 {
   "info": {
-    "_postman_id": "5bf6c46c-fe97-4a8f-97ca-88f2ac561b41",
+    "_postman_id": "8c1398d2-5cac-410d-82ed-5145fa6c7b3f",
     "name": "ShowAuctionWithBidsAndResults",
     "description": "Standalone Postman Collection v2.1.0 for ShowAuctionWithBidsAndResults.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60279824",
+    "_collection_link": "https://go.postman.co/collection/60279824-8c1398d2-5cac-410d-82ed-5145fa6c7b3f?source=collection_link"
   },
   "item": [
     {
-      "name": "TM-AUC-01-EndedAuctionWithBids",
+      "name": "01-RegisterSeller",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const runId = Date.now();",
+              "const futureEndTime = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();",
+              "",
+              "pm.collectionVariables.set(\"sellerEmail\", `seller_${runId}@example.test`);",
+              "",
+              "pm.globals.set(\"sellerEmail\", `seller_${runId}@example.test`);",
+              "pm.collectionVariables.set(\"buyerEmail\", `buyer_${runId}@example.test`);",
+              "pm.globals.set(\"buyerEmail\", `buyer_${runId}@example.test`);",
+              "pm.collectionVariables.set(\"testPassword\", \"DemoPassword123!\");",
+              "pm.globals.set(\"testPassword\", \"DemoPassword123!\");",
+              "pm.collectionVariables.set(\"futureEndTime\", futureEndTime);",
+              "pm.globals.set(\"futureEndTime\", futureEndTime);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: seller created (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.collectionVariables.set(\"sellerId\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "GET",
-        "header": [],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{sellerEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
-          "raw": "{{Url}}/api/auctions/{{aucEndedWithBidsId}}",
+          "raw": "{{BASE_URL}}/api/users",
           "host": [
-            "{{Url}}"
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02-LoginSeller",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: seller logged in (200)\", () => {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{sellerEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03-CreateAuction-EndedWithBids",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const endMs = Date.now() + 8000;",
+              "pm.collectionVariables.set(\"shortEndMs\", String(endMs));",
+              "pm.collectionVariables.set(\"shortEndTime\", new Date(endMs).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: ended-with-bids auction created (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.collectionVariables.set(\"aucEndedWithBidsId\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"TM-AUC-01 Ended Auction With Bids\",\n  \"endTime\": \"{{shortEndTime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04-CreateAuction-OngoingWithBids",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: ongoing-with-bids auction created (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.collectionVariables.set(\"aucOngoingWithBidsId\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"TM-AUC-02 Ongoing Auction With Bids\",\n  \"endTime\": \"{{futureEndTime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05-CreateAuction-OngoingNoBids",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: ongoing-no-bids auction created (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.collectionVariables.set(\"aucOngoingNoBidsId\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"TM-AUC-03 Ongoing Auction No Bids\",\n  \"endTime\": \"{{futureEndTime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06-CreateAuction-EndedNoBids",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const endMs = Date.now() + 2000;",
+              "pm.collectionVariables.set(\"endedNoBidsEndTime\", new Date(endMs).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: ended-no-bids auction created (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.collectionVariables.set(\"aucEndedNoBidsId\", String(body.id));",
+              "  pm.collectionVariables.set(\"aucNotFoundId\", String(body.id + 10000));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"TM-AUC-08 Ended Auction Without Bids\",\n  \"endTime\": \"{{endedNoBidsEndTime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07-RegisterBuyer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: buyer created (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.collectionVariables.set(\"buyerId\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{buyerEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/users",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08-LoginBuyer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: buyer logged in (200)\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{buyerEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09-Bid1-EndedAuction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: bid 1 placed on ended-with-bids auction (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 150.00\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{aucEndedWithBidsId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
           ],
           "path": [
             "api",
             "auctions",
-            "{{aucEndedWithBidsId}}"
+            "{{aucEndedWithBidsId}}",
+            "bids"
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "10-Bid2-EndedAuction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: bid 2 placed on ended-with-bids auction (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 250.50\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{aucEndedWithBidsId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucEndedWithBidsId}}",
+            "bids"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11-Bid1-OngoingAuction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: bid 1 placed on ongoing-with-bids auction (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 300.00\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{aucOngoingWithBidsId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucOngoingWithBidsId}}",
+            "bids"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12-Bid2-OngoingAndWaitForEnd",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: bid 2 placed on ongoing-with-bids auction (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const endMs = Number(pm.variables.get(\"shortEndMs\") || 0);",
+              "const waitMs = Math.max(0, endMs - Date.now() + 1000);",
+              "if (waitMs > 0) {",
+              "  setTimeout(() => {}, waitMs);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 450.00\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{aucOngoingWithBidsId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucOngoingWithBidsId}}",
+            "bids"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-01-EndedAuctionWithBids",
       "event": [
         {
           "listen": "test",
@@ -47,26 +649,26 @@
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "TM-AUC-02-OngoingAuctionWithBids",
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{Url}}/api/auctions/{{aucOngoingWithBidsId}}",
+          "raw": "{{BASE_URL}}/api/auctions/{{aucEndedWithBidsId}}",
           "host": [
-            "{{Url}}"
+            "{{BASE_URL}}"
           ],
           "path": [
             "api",
             "auctions",
-            "{{aucOngoingWithBidsId}}"
+            "{{aucEndedWithBidsId}}"
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "TM-AUC-02-OngoingAuctionWithBids",
       "event": [
         {
           "listen": "test",
@@ -90,26 +692,26 @@
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "TM-AUC-03-OngoingAuctionNoBids",
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{Url}}/api/auctions/{{aucOngoingNoBidsId}}",
+          "raw": "{{BASE_URL}}/api/auctions/{{aucOngoingWithBidsId}}",
           "host": [
-            "{{Url}}"
+            "{{BASE_URL}}"
           ],
           "path": [
             "api",
             "auctions",
-            "{{aucOngoingNoBidsId}}"
+            "{{aucOngoingWithBidsId}}"
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "TM-AUC-03-OngoingAuctionNoBids",
       "event": [
         {
           "listen": "test",
@@ -131,26 +733,26 @@
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "TM-AUC-04-AuctionNotFound",
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{Url}}/api/auctions/{{aucNotFoundId}}",
+          "raw": "{{BASE_URL}}/api/auctions/{{aucOngoingNoBidsId}}",
           "host": [
-            "{{Url}}"
+            "{{BASE_URL}}"
           ],
           "path": [
             "api",
             "auctions",
-            "{{aucNotFoundId}}"
+            "{{aucOngoingNoBidsId}}"
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "TM-AUC-04-AuctionNotFound",
       "event": [
         {
           "listen": "test",
@@ -163,26 +765,26 @@
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "TM-AUC-05-BoundaryIdZero",
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{Url}}/api/auctions/0",
+          "raw": "{{BASE_URL}}/api/auctions/{{aucNotFoundId}}",
           "host": [
-            "{{Url}}"
+            "{{BASE_URL}}"
           ],
           "path": [
             "api",
             "auctions",
-            "0"
+            "{{aucNotFoundId}}"
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "TM-AUC-05-BoundaryIdZero",
       "event": [
         {
           "listen": "test",
@@ -195,26 +797,26 @@
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "TM-AUC-06-NegativeId",
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{Url}}/api/auctions/-1",
+          "raw": "{{BASE_URL}}/api/auctions/0",
           "host": [
-            "{{Url}}"
+            "{{BASE_URL}}"
           ],
           "path": [
             "api",
             "auctions",
-            "-1"
+            "0"
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "TM-AUC-06-NegativeId",
       "event": [
         {
           "listen": "test",
@@ -227,26 +829,26 @@
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "TM-AUC-07-InvalidIdFormat",
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{Url}}/api/auctions/abc",
+          "raw": "{{BASE_URL}}/api/auctions/-1",
           "host": [
-            "{{Url}}"
+            "{{BASE_URL}}"
           ],
           "path": [
             "api",
             "auctions",
-            "abc"
+            "-1"
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "TM-AUC-07-InvalidIdFormat",
       "event": [
         {
           "listen": "test",
@@ -259,26 +861,26 @@
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "TM-AUC-08-EndedAuctionWithoutBids",
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{Url}}/api/auctions/{{aucEndedNoBidsId}}",
+          "raw": "{{BASE_URL}}/api/auctions/abc",
           "host": [
-            "{{Url}}"
+            "{{BASE_URL}}"
           ],
           "path": [
             "api",
             "auctions",
-            "{{aucEndedNoBidsId}}"
+            "abc"
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "TM-AUC-08-EndedAuctionWithoutBids",
       "event": [
         {
           "listen": "test",
@@ -300,14 +902,85 @@
             ]
           }
         }
-      ]
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{aucEndedNoBidsId}}",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucEndedNoBidsId}}"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "variable": [
     {
-      "key": "Url",
-      "value": "http://localhost:5000",
-      "type": "string"
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "sellerEmail",
+      "value": ""
+    },
+    {
+      "key": "buyerEmail",
+      "value": ""
+    },
+    {
+      "key": "testPassword",
+      "value": ""
+    },
+    {
+      "key": "futureEndTime",
+      "value": ""
+    },
+    {
+      "key": "sellerId",
+      "value": ""
+    },
+    {
+      "key": "shortEndMs",
+      "value": ""
+    },
+    {
+      "key": "shortEndTime",
+      "value": ""
+    },
+    {
+      "key": "aucEndedWithBidsId",
+      "value": ""
+    },
+    {
+      "key": "aucOngoingWithBidsId",
+      "value": ""
+    },
+    {
+      "key": "aucOngoingNoBidsId",
+      "value": ""
+    },
+    {
+      "key": "endedNoBidsEndTime",
+      "value": ""
+    },
+    {
+      "key": "aucEndedNoBidsId",
+      "value": ""
+    },
+    {
+      "key": "aucNotFoundId",
+      "value": ""
+    },
+    {
+      "key": "buyerId",
+      "value": ""
     }
   ]
 }

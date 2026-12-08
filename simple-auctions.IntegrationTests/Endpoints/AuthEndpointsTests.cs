@@ -1,4 +1,7 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using SimpleAuctions.DTOs;
 using SimpleAuctions.IntegrationTests.Infrastructure;
 
 namespace SimpleAuctions.IntegrationTests.Endpoints;
@@ -17,5 +20,88 @@ public class AuthEndpointsTests : DatabaseTestBase
         using var response = await client.GetAsync("/api/auth/login");
         // Then
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task TM_AUTH_01_ValidCredentials_ReturnsUserAndStartsSession()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        int userId = await Database.CreateUserAsync(email, password);
+        // When
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        // Then
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var userJson = json.GetProperty("user");
+        Assert.Equal(userId, userJson.GetProperty("id").GetInt32());
+        Assert.Equal(email, userJson.GetProperty("email").GetString());
+        Assert.False(userJson.TryGetProperty("passwordHash", out _));
+
+        string setCookie = string.Join(";", response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("SimpleAuctions.Session=", setCookie);
+
+        using var checkResponse = await client.GetAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.OK, checkResponse.StatusCode);
+
+        var checkJson = await checkResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var checkUserJson = checkJson.GetProperty("user");
+        Assert.True(checkJson.GetProperty("authenticated").GetBoolean());
+        Assert.Equal(userId, checkUserJson.GetProperty("id").GetInt32());
+    }
+
+    [Fact]
+    public async Task TM_AUTH_02_WrongPassword_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        var wrongPassword = "FelLosenord1!";
+        await Database.CreateUserAsync(email, password);
+        // When
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, wrongPassword));
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+
+        using var checkResponse = await client.GetAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.Unauthorized, checkResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task TM_AUTH_03_UnknownEmail_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        var unknownEmail = "finnsinte@example.test";
+        await Database.CreateUserAsync(email, password);
+        // When
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(unknownEmail, password));
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+
+        using var checkResponse = await client.GetAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.Unauthorized, checkResponse.StatusCode);
     }
 }
