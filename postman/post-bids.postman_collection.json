@@ -9,12 +9,38 @@
   "item": [
     {
       "name": "Setup – Skapa testanvändare",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set(\"email\", \"bid\" + Date.now() + \"@example.test\");"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Setup: user created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"danial.test@test.se\",\n  \"password\": \"Test1234!\"\n}",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Test1234!\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -22,12 +48,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/users",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/users",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "users"
@@ -38,12 +62,27 @@
     },
     {
       "name": "Setup – Logga in",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Setup: logged in\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"danial.test@test.se\",\n  \"password\": \"Test1234!\"\n}",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Test1234!\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -51,12 +90,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auth/login",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auth/login",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auth",
@@ -72,13 +109,15 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
               "pm.test(\"Setup: auction created\", function () {",
               "    pm.response.to.have.status(201);",
               "});",
               "pm.collectionVariables.set(\"postAuctionId\", pm.response.json().id);"
-            ]
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -87,7 +126,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Testspel POST-bud\",\n  \"endTime\": \"2026-12-05T12:00:00Z\"\n}",
+          "raw": "{\n  \"name\": \"Testspel POST-bud\",\n  \"endTime\": \"2030-01-01T12:00:00Z\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -95,12 +134,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auctions",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions"
@@ -115,12 +152,14 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
               "pm.test(\"Setup: bid 300 created\", function () {",
               "    pm.response.to.have.status(201);",
               "});"
-            ]
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -137,12 +176,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auctions/{{postAuctionId}}/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/{{postAuctionId}}/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
@@ -159,12 +196,14 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
               "pm.test(\"TM-BID-05 Equal bid returns 400\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
-            ]
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -181,12 +220,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auctions/{{postAuctionId}}/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/{{postAuctionId}}/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
@@ -203,12 +240,14 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
               "pm.test(\"TM-BID-06 Lower bid returns 400\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
-            ]
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -225,12 +264,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auctions/{{postAuctionId}}/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/{{postAuctionId}}/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
@@ -247,12 +284,14 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
               "pm.test(\"TM-BID-10 Auction not found returns 404\", function () {",
               "    pm.response.to.have.status(404);",
               "});"
-            ]
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -269,12 +308,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auctions/99999/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/99999/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
@@ -291,12 +328,14 @@
         {
           "listen": "test",
           "script": {
-            "type": "text/javascript",
             "exec": [
               "pm.test(\"TM-BID-13 Not logged in returns 401\", function () {",
               "    pm.response.to.have.status(401);",
               "});"
-            ]
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -316,16 +355,14 @@
           }
         },
         "url": {
-          "raw": "http://localhost:5000/api/auctions/4/bids",
-          "protocol": "http",
+          "raw": "{{BASE_URL}}/api/auctions/{{postAuctionId}}/bids",
           "host": [
-            "localhost"
+            "{{BASE_URL}}"
           ],
-          "port": "5000",
           "path": [
             "api",
             "auctions",
-            "4",
+            "{{postAuctionId}}",
             "bids"
           ]
         }
@@ -336,6 +373,14 @@
   "variable": [
     {
       "key": "postAuctionId",
+      "value": ""
+    },
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "email",
       "value": ""
     }
   ]
