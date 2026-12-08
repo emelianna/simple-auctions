@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using MySqlConnector;
+using SimpleAuctions.Models;
 
 namespace SimpleAuctions.IntegrationTests.Infrastructure;
 
@@ -50,5 +52,28 @@ public class TestDatabase
         await using var usersCommand = new MySqlCommand(
             "DELETE FROM users;", connection);
         await usersCommand.ExecuteNonQueryAsync();
+    }
+
+    public async Task<int> CreateUserAsync(string email, string password)
+    {
+        var hasher = new PasswordHasher<User>();
+        var user = new User(0, email, "");
+        var passwordHash = hasher.HashPassword(user, password);
+
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            """
+            INSERT INTO users (email, password_hash)
+            VALUES (@email, @password_hash);
+            """, connection);
+
+        command.Parameters.AddWithValue("@email", email);
+        command.Parameters.AddWithValue("@password_hash", passwordHash);
+
+        await command.ExecuteNonQueryAsync();
+
+        return checked((int)command.LastInsertedId);
     }
 }
