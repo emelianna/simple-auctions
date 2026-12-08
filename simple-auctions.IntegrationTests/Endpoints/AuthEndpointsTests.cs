@@ -409,8 +409,8 @@ public class AuthEndpointsTests : DatabaseTestBase
         // user log out - delete cookie
         using var logoutRequest = new HttpRequestMessage(HttpMethod.Delete, "/api/auth/login");
         logoutRequest.Headers.Add("Cookie", oldCookie);
-        using var logoutReponse = await client.SendAsync(logoutRequest);
-        Assert.Equal(HttpStatusCode.NoContent, logoutReponse.StatusCode);
+        using var logoutResponse = await client.SendAsync(logoutRequest);
+        Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
         // When
         // try to reuse an old cookie
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/login");

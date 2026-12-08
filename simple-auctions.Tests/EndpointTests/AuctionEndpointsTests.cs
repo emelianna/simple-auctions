@@ -7,14 +7,9 @@ using System.Text.Json;
 using System.Diagnostics.CodeAnalysis;
 using SimpleAuctions.DTOs;
 
-namespace SimpleAuctions.Tests.UnitTests.Endpoints;
+namespace SimpleAuctions.Tests.Endpoints;
 public class AuctionEndpointsTests
 {
-    //Auction(int Id, string Name, DateTimeOffset EndTime, int SellerId);
-    //Bid(int Id, decimal Amount, DateTimeOffset Time, int BuyerId, int AuctionId);
-    //DateTimeOffset format: new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero)
-    //DateTimeOffset format utc.now: DateTimeOffset.UtcNow.AddHours(-1)  <= (0 means now), (-1 means one hour ago(ended), (1) means on 1 hour).
-
     [Fact]  //TM-AUC-01
     public async Task GetAuctionById_ReturnsEndedWithWinnerWithExistBids()
     {
@@ -105,8 +100,7 @@ public class AuctionEndpointsTests
     [InlineData("TM-AUC-04", 7)] 
     [InlineData("TM-AUC-05",0)]  
     [InlineData("TM-AUC-06", -1)] 
-    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultat")]
-    
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public async Task GetAuctionById_ReturnsNotFound_WhenAuctionDoesNotExist(string tmId , int invalidId)
     {
         //Given
@@ -258,7 +252,7 @@ public class AuctionEndpointsTests
     [InlineData("TM-AUC-13", null, 2030)] 
     [InlineData("TM-AUC-17", "Gammal gitarr", 2020)]
     [InlineData("TM-AUC-21", "Gammal gitarr", 1)]
-    [SuppressMessage("Usage", "xUnit1026", Justification = "TM-id visas i testresultat")]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public async Task CreateAuction_ReturnsBadRequest_WhenDataIsInvalid(string tmId, string? name, int endYear)
     {
         // Given
