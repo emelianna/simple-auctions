@@ -16,6 +16,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.cookies.jar().clear(pm.collectionVariables.get(\"BASE_URL\"), function () {});",
+              "pm.collectionVariables.set(\"savedCookie\", \"\");",
+              "",
               "const runId = Date.now();",
               "const futureEndTime = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();",
               "",
@@ -84,8 +87,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Setup: seller logged in (200)\", () => {",
-              "  pm.response.to.have.status(200);",
+              "pm.test(\"Setup: seller logged in (200) and session cookie saved\", () => {",
+              "    pm.response.to.have.status(200);",
+              "    const setCookie = pm.response.headers.get(\"Set-Cookie\") || \"\";",
+              "    pm.expect(setCookie).to.include(\"SimpleAuctions.Session=\");",
+              "    pm.collectionVariables.set(\"savedCookie\", setCookie.split(\";\")[0]);",
               "});"
             ]
           }
@@ -238,7 +244,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"TM-AUTH-22: Replaying old session cookie after logout returns 401\", () => {",
-              "  pm.response.to.have.status(401);",
+              "    pm.expect(pm.collectionVariables.get(\"savedCookie\")).to.include(\"SimpleAuctions.Session=\");",
+              "    pm.response.to.have.status(401);",
               "});"
             ]
           }
@@ -290,6 +297,10 @@
     },
     {
       "key": "sellerId",
+      "value": ""
+    },
+    {
+      "key": "savedCookie",
       "value": ""
     }
   ]
