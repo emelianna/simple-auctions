@@ -9,7 +9,7 @@
   },
   "item": [
     {
-      "name": "01-RegisterSeller Copy",
+      "name": "01-RegisterSeller",
       "event": [
         {
           "listen": "prerequest",
@@ -77,7 +77,7 @@
       "response": []
     },
     {
-      "name": "02-LoginSeller Copy",
+      "name": "02-LoginSeller",
       "event": [
         {
           "listen": "test",
@@ -123,7 +123,7 @@
       "response": []
     },
     {
-      "name": "03-CreateAuction-EndedWithBids Copy",
+      "name": "03-CreateAuction-EndedWithBids",
       "event": [
         {
           "listen": "prerequest",
@@ -182,7 +182,7 @@
       "response": []
     },
     {
-      "name": "04-CreateAuction-OngoingWithBids Copy",
+      "name": "04-CreateAuction-OngoingWithBids",
       "event": [
         {
           "listen": "test",
@@ -230,7 +230,7 @@
       "response": []
     },
     {
-      "name": "05-CreateAuction-OngoingNoBids Copy",
+      "name": "05-CreateAuction-OngoingNoBids",
       "event": [
         {
           "listen": "test",
@@ -278,7 +278,7 @@
       "response": []
     },
     {
-      "name": "06-CreateAuction-EndedNoBids Copy",
+      "name": "06-CreateAuction-EndedNoBids",
       "event": [
         {
           "listen": "prerequest",
@@ -337,7 +337,7 @@
       "response": []
     },
     {
-      "name": "07-RegisterBuyer Copy",
+      "name": "07-RegisterBuyer",
       "event": [
         {
           "listen": "test",
@@ -385,7 +385,7 @@
       "response": []
     },
     {
-      "name": "08-LoginBuyer Copy",
+      "name": "08-LoginBuyer",
       "event": [
         {
           "listen": "test",
@@ -431,7 +431,7 @@
       "response": []
     },
     {
-      "name": "09-Bid1-EndedAuction Copy",
+      "name": "09-Bid1-EndedAuction",
       "event": [
         {
           "listen": "test",
@@ -478,7 +478,7 @@
       "response": []
     },
     {
-      "name": "10-Bid2-EndedAuction Copy",
+      "name": "10-Bid2-EndedAuction",
       "event": [
         {
           "listen": "test",
@@ -525,7 +525,7 @@
       "response": []
     },
     {
-      "name": "11-Bid1-OngoingAuction Copy",
+      "name": "11-Bid1-OngoingAuction",
       "event": [
         {
           "listen": "test",
@@ -572,7 +572,7 @@
       "response": []
     },
     {
-      "name": "12-Bid2-OngoingAndWaitForEnd Copy",
+      "name": "12-Bid2-OngoingAndWaitForEnd",
       "event": [
         {
           "listen": "test",

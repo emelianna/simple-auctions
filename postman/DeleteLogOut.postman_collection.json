@@ -9,7 +9,7 @@
   },
   "item": [
     {
-      "name": "01-RegisterSeller Copy",
+      "name": "01-RegisterSeller",
       "event": [
         {
           "listen": "prerequest",
@@ -80,7 +80,7 @@
       "response": []
     },
     {
-      "name": "02-LoginSeller Copy",
+      "name": "02-LoginSeller",
       "event": [
         {
           "listen": "test",
