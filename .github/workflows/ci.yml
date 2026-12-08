@@ -33,3 +33,53 @@ jobs:
 
       - name: Run unit tests
         run: dotnet test simple-auctions.Tests/SimpleAuctions.Tests.csproj --no-build
+
+  integration-tests:
+    name: Integration Tests
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.4
+        # Throwaway CI container, not a real secret
+        env:
+          MYSQL_ROOT_PASSWORD: Test1234!
+          MYSQL_DATABASE: simple_auctions_test
+          MYSQL_USER: auctionuser_test
+          MYSQL_PASSWORD: Testuser1234!
+
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize database
+        run: mysql -h 127.0.0.1 -u root -pTest1234! < simple-auctions/Database/test-database.sql
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build SimpleAuctions.slnx --no-restore
+
+      - name: Run Integration Tests
+        env:
+          SIMPLE_AUCTIONS_TEST_CONNECTION_STRING:
+            "Server=127.0.0.1;Port=3306;Database=simple_auctions_test;User=auctionuser_test;Password=Testuser1234!;"
+        run:
+          dotnet test simple-auctions.IntegrationTests/SimpleAuctions.IntegrationTests.csproj --no-build
