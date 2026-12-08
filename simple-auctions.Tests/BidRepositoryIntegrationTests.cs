@@ -74,7 +74,7 @@ public class BidRepositoryIntegrationTests
         // Setup
         await Sql("DELETE FROM bids; DELETE FROM auctions; DELETE FROM users;");
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
-        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Testspel', '2026-12-31', {userId});");
+        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Testspel', '2030-01-01', {userId});");
         await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
 
         // When
