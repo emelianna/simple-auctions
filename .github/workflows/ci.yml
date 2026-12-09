@@ -149,3 +149,16 @@ jobs:
           echo "API failed to start"
           cat "$RUNNER_TEMP/api.log"
           exit 1
+
+      - name: Install Newman
+        run: npm install -g newman@6
+
+      - name: Run API tests (Newman)
+        run: |
+          failed=0
+          for collection in postman/*.postman_collection.json postman/*/*.postman_collection.json; do
+            echo "=== $collection ==="
+            newman run "$collection" || failed=1
+          done
+          exit $failed
+
