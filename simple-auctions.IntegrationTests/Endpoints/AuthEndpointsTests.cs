@@ -314,4 +314,109 @@ public class AuthEndpointsTests : DatabaseTestBase
         // Then
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task TM_AUTH_19_Logout_ReturnsNoContent_ClearSessionAndDeleteCookieTest()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogout@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        // When
+        using var response = await client.DeleteAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        string setCookie = string.Join(";", response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("SimpleAuctions.Session=", setCookie);
+        Assert.Contains("expires=thu, 01 jan 1970", setCookie, StringComparison.OrdinalIgnoreCase); 
+    }
+
+    [Fact]
+    public async Task TM_AUTH_21_Logout_ReturnsNoContent_WhenCalledWithoutActiveSession()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        // The client has never logged in
+        // When
+        using var response = await client.DeleteAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        string setCookie = string.Join(";", response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("SimpleAuctions.Session=", setCookie);
+        Assert.Contains("expires=thu, 01 jan 1970", setCookie, StringComparison.OrdinalIgnoreCase); 
+    }
+
+    [Fact]
+    public async Task TM_AUTH_20_AfterLogout_CheckSession_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogout@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        using var logoutResponse = await client.DeleteAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
+
+        // When
+        using var response = await client.GetAsync("/api/auth/login");
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }  
+
+    [Fact]
+    public async Task TM_AUTH_22_OldCookieAfterLogout_CheckSession_ReturnsUnauthorized()
+    {
+        // Setup 
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            HandleCookies = false
+        });
+        // Given
+        // user logs in - saved cookie
+        var email = "testlogout@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        string setCookie = loginResponse.Headers.GetValues("Set-Cookie").First();
+        string oldCookie = setCookie.Split(';')[0];
+
+        // user log out - delete cookie
+        using var logoutRequest = new HttpRequestMessage(HttpMethod.Delete, "/api/auth/login");
+        logoutRequest.Headers.Add("Cookie", oldCookie);
+        using var logoutResponse = await client.SendAsync(logoutRequest);
+        Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
+        // When
+        // try to reuse an old cookie
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/login");
+        request.Headers.Add("Cookie", oldCookie);
+        using var response = await client.SendAsync(request);
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }

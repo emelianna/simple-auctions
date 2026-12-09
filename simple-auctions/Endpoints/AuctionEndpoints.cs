@@ -8,19 +8,10 @@ public static class AuctionEndpoints
     public static void MapAuctionEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/auctions");
-        group.MapGet("", async (IAuctionRepository repository) => Results.Ok(await repository.GetAll()));
+        group.MapGet("", GetAllAuctionsAsync);
         group.MapGet("/{id:int}", GetAuctionByIdAsync);
         group.MapGet("/my-bids", GetMyBidAuctionsAsync);
-        group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
-        {
-            int? sellerId = context.Session.GetInt32("UserId");
-            if (sellerId is null) return Results.Unauthorized();
-            if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
-                || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
-                return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
-            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
-            return Results.Created($"/api/auctions/{auction.Id}", auction);
-        });
+        group.MapPost("", CreateAuctionAsync);
     }
     public static async Task<IResult> GetAuctionByIdAsync(int id, IAuctionRepository auctions, IBidRepository bids)
     {
@@ -36,6 +27,20 @@ public static class AuctionEndpoints
             winnerId = ended ? highest?.BuyerId : null,
             bids = history
         });
+    }
+    public static async Task<IResult> GetAllAuctionsAsync(IAuctionRepository repository)
+    {
+       return Results.Ok(await repository.GetAll());
+    }
+    public static async Task<IResult> CreateAuctionAsync(CreateAuctionDto data, HttpContext context, IAuctionRepository repository)
+        {
+        int? sellerId = context.Session.GetInt32("UserId");
+        if (sellerId is null) return Results.Unauthorized();
+        if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
+                || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
+                return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
+        var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
+        return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
     public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)
     {
