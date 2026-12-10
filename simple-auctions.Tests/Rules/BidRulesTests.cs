@@ -84,8 +84,8 @@ public class BidRulesTests
     }
 
     [Theory]
-    [InlineData (210.00, 200.00)]
-    [InlineData (200.00, 200.00)]
+    [InlineData(210.00, 200.00)]
+    [InlineData(200.00, 200.00)]
     public void IsBuyNow_AmountEqualOrAboveBuyNow_ReturnsTrue(decimal buyerAmount, decimal buyNowPrice)
     {
         // Setup
@@ -109,9 +109,9 @@ public class BidRulesTests
     }
     
     [Theory]
-    [InlineData (100.00, 200.00)]
-    [InlineData (199.99, 200.00)]
-    [InlineData (199.50, 200.00)]
+    [InlineData(100.00, 200.00)]
+    [InlineData(199.99, 200.00)]
+    [InlineData(199.50, 200.00)]
     public void IsBuyNow_AmountBelowBuyNow_ReturnsFalse(decimal buyerAmount, decimal buyNowPrice)
     {
         // Setup
@@ -134,6 +134,7 @@ public class BidRulesTests
         // Then
         Assert.Equal("Sellers cannot bid on their own auction.", result);
     }
+
     [Fact]
     public void ValidateNotSeller_BuyerIsNotSeller_ReturnsNull()
     {
@@ -144,5 +145,28 @@ public class BidRulesTests
         var result = BidRules.ValidateNotSeller(sellerId, buyerId);
         // Then
         Assert.Null(result);
+    }
+
+    [Fact]
+    public void ValidateAuctionStatus_StatusIsOngoing_ReturnsNull()
+    {
+        // Setup
+        var status = "Ongoing";
+        // When
+        var result = BidRules.ValidateAuctionStatus(status);
+        // Then
+        Assert.Null(result);
+    }
+
+    [Theory]
+    [InlineData("Ended")]
+    [InlineData("Cancelled")]
+    [InlineData("Sold")]
+    public void TM_BID_20_ValidateAuctionStatus_StatusNotOngoing_ReturnsError(string status)
+    {
+        // When
+        var result = BidRules.ValidateAuctionStatus(status);
+        // Then
+        Assert.Equal("Auction is not ongoing.", result);
     }
 }

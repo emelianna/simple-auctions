@@ -33,4 +33,10 @@ public static class BidRules
             return "Sellers cannot bid on their own auction.";
         return null;
     }
+
+    public static string? ValidateAuctionStatus(string auctionStatus)
+    {
+        if ( auctionStatus == "Ongoing") return null;
+        return "Auction is not ongoing.";
+    }
 }
