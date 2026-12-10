@@ -11,10 +11,10 @@ public class MyBidAuctionsTests
     [Fact]
     public async Task TM_MYBID_01_NotLoggedIn_ReturnsUnauthorized()
     {
-        // Given: ett låtsas-repository utan UserId skapas = inte inloggad
+        // Given: a fake repository and no UserId = not logged in
         var repository = Substitute.For<IAuctionRepository>();
         var context = new DefaultHttpContext();
-        context.Session = Substitute.For<ISession>(); //tom låtsas-session
+        context.Session = Substitute.For<ISession>(); // empty fake session
 
         // When
         var result = await AuctionEndpoints.GetMyBidAuctionsAsync(context, repository);
@@ -22,13 +22,13 @@ public class MyBidAuctionsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
-        // Databasen ska inte frågas om man inte är inloggad (skydd om koden flyttas om senare)
+        // The database must not be queried when not logged in (guards against the code being reordered later)
         await repository.DidNotReceive().GetByBidder(Arg.Any<int>());
     }
     [Fact]
     public async Task TM_MYBID_02_LoggedIn_ReturnsOkWithAuctionsUserBidOn()
     {
-        // Given: användare 2 är inloggad och har budat på två auktioner
+        // Given: user 2 is logged in and has bid on two auctions
         var repository = Substitute.For<IAuctionRepository>();
         var auctions = new List<Auction>
         {
@@ -36,24 +36,24 @@ public class MyBidAuctionsTests
             new(2, "Avslutad auktion", DateTimeOffset.UtcNow.AddDays(-1), 6)
         };
         
-        repository.GetByBidder(2).Returns(auctions); //auktioner som anv. 2 budat på
+        repository.GetByBidder(2).Returns(auctions); // auctions user 2 has bid on
 
-        // Låtsassession: endpointen läser UserId via GetInt32,
-        // som i bakgrunden anropar TryGetValue
+        // Fake session: the endpoint reads UserId via GetInt32,
+        // which calls TryGetValue behind the scenes
         var session = Substitute.For<ISession>();
-        // När "UserId" efterfrågas: lägg talet 2 i out-parametern (x[1])
-        // som 4 bytes, och svara true (= värdet finns)
+        // When "UserId" is requested: put the number 2 in the out parameter (x[1])
+        // as 4 bytes, and return true (= the value exists)
         session.TryGetValue("UserId", out Arg.Any<byte[]?>())
             .Returns(x => { x[1] = new byte[] { 0, 0, 0, 2 }; return true; });
 
-        // Tomt anrop med vår session inkopplad = användare 2 är inloggad
+        // Empty request with our session attached = user 2 is logged in
         var context = new DefaultHttpContext();
         context.Session = session;
 
         // When
         var result = await AuctionEndpoints.GetMyBidAuctionsAsync(context, repository);
 
-        // Then: 200 och exakt listan från repositoryt
+        // Then: 200 and exactly the list from the repository
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
         var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
