@@ -82,6 +82,4 @@ public class BidRulesTests
         // Then
         Assert.Null(result);
     }
-
-     
 }
