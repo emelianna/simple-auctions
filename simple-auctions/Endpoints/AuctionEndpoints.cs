@@ -10,6 +10,7 @@ public static class AuctionEndpoints
         var group = app.MapGroup("/api/auctions");
         group.MapGet("", GetAllAuctionsAsync);
         group.MapGet("/{id:int}", GetAuctionByIdAsync);
+        group.MapGet("/my-bids", GetMyBidAuctionsAsync);
         group.MapPost("", CreateAuctionAsync);
     }
     public static async Task<IResult> GetAuctionByIdAsync(int id, IAuctionRepository auctions, IBidRepository bids)
@@ -41,5 +42,10 @@ public static class AuctionEndpoints
         var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
-
+    public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)
+    {
+        int? userId = context.Session.GetInt32("UserId");
+        if (userId is null) return Results.Unauthorized();
+        return Results.Ok(await repository.GetByBidder(userId.Value));
+    }
 }
