@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS auctions (
     FOREIGN KEY (platform_id) REFERENCES platforms(id),
     CHECK (end_time > created_at),
     CHECK (end_time <= created_at + INTERVAL 7 DAY),
-    CHECK (start_amount IS NULL OR start_amount >= 0),
+    CHECK (start_amount >= 0),
     CHECK (buy_now IS NULL OR buy_now > 0),
     INDEX idx_status_end_time (status, end_time),
     CHECK (buy_now IS NULL OR buy_now >= start_amount)
