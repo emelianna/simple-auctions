@@ -71,4 +71,21 @@ public class BidRepositoryTests : DatabaseTestBase
         Assert.Equal("Bid must be at least 5% higher than the highest bid.", error);
         Assert.Equal(3, (await repository.GetByAuction((int)auctionId)).Count);
     }
+
+    [Fact]
+    public async Task TM_BID_14_Create_AfterEndTime_ReturnsErrorAndSavesNothing()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("ended@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Slutad auktion", DateTime.UtcNow.AddMinutes(-1), userId);
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 500m, userId);
+
+        // Then
+        Assert.True(found);
+        Assert.Null(bid);
+        Assert.Equal("Auction has ended.", error);
+        Assert.Empty(await repository.GetByAuction(auctionId));
+    }
 }
