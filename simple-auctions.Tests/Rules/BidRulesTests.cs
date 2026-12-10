@@ -122,4 +122,27 @@ public class BidRulesTests
         // Then
         Assert.False(result);
     }
+
+    [Fact]
+    public void TM_BID_21_ValidateNotSeller_BuyerIsSeller_ReturnsError()
+    {
+        // Setup
+        var sellerId = 1;
+        var buyerId = 1;
+        // When
+        var result = BidRules.ValidateNotSeller(sellerId, buyerId);
+        // Then
+        Assert.Equal("Sellers cannot bid on their own auction.", result);
+    }
+    [Fact]
+    public void ValidateNotSeller_BuyerIsNotSeller_ReturnsNull()
+    {
+        // Setup
+        var sellerId = 1;
+        var buyerId = 4;
+        // When
+        var result = BidRules.ValidateNotSeller(sellerId, buyerId);
+        // Then
+        Assert.Null(result);
+    }
 }
