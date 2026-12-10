@@ -70,8 +70,21 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),
         reader.GetInt32("seller_id"));
     
-    public Task<List<Auction>> GetBySeller(int sellerId) 
+    public async Task<List<Auction>> GetBySeller(int sellerId)
     {
-        throw new NotImplementedException(); //Tillfälligt
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("""
+           SELECT id, name, end_time, seller_id
+           FROM auctions
+           WHERE seller_id = @sellerId
+           ORDER BY id;
+           """, connection);
+        command.Parameters.AddWithValue("@sellerId", sellerId);
+        await using var reader = await command.ExecuteReaderAsync();
+        List<Auction> auctions = [];
+        while (await reader.ReadAsync())
+            auctions.Add(ReadAuction(reader));
+        return auctions;
     }
 }
