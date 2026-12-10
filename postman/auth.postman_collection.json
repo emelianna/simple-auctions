@@ -112,8 +112,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// Known bug, see Trello card \"BUGG: Anrop utan body ger 500 i stället för 400\"",
-              "pm.test(\"TM-AUTH-10: Missing body returns 400 (known bug: currently 500)\", function () {",
+              "pm.test(\"TM-AUTH-10: Missing body returns 400\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
