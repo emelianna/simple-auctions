@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using SimpleAuctions.DTOs;
 using SimpleAuctions.IntegrationTests.Infrastructure;
@@ -418,5 +419,21 @@ public class AuthEndpointsTests : DatabaseTestBase
         using var response = await client.SendAsync(request);
         // Then
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task TM_AUTH_10_MissingBody_ReturnsBadRequest()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var developmentFactory = factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
+        using var client = developmentFactory.CreateClient();
+        // Given
+        // No user is needed, since the request stops before the handler
+        // When
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/login");
+        using var response = await client.SendAsync(request);
+        // Then
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

@@ -7,11 +7,11 @@ public class UserRulesTests
 {
     private const string ExpectedError = "A valid email and password (8–128 characters) are required.";
     
-    //Godkända (förväntar null) 
+    // Valid (expects null) 
 
     [Theory]
     [InlineData("TM-USER-01", "test2@example.com", "Hemligt123")]
-    [InlineData("TM-USER-23", "test23@example.com", "abcdefgh")] // 8 tecken: precis på nedre gränsen
+    [InlineData("TM-USER-23", "test23@example.com", "abcdefgh")] // 8 characters: exactly at the lower limit
     public void Validate_ValidInput_ReturnsNull(string tmId, string email, string password)
     {
         //when
@@ -49,7 +49,7 @@ public class UserRulesTests
         Assert.Null(result);
     }
 
-    //Felaktiga (förväntar felmeddelande)
+    // Invalid (expects an error message)
 
     [Theory]
     [InlineData("TM-USER-03", "test3example.com", "Hemligt123")]
@@ -57,8 +57,8 @@ public class UserRulesTests
     [InlineData("TM-USER-05", "@example.com", "Hemligt123")]
     [InlineData("TM-USER-06", "test5@example.com", "    ")]
     [InlineData("TM-USER-07", "test6@example.com", "")]
-    [InlineData("TM-USER-08", "test7@example.com", "a")] // 1 tecken: var godkänt före 8-teckensregeln
-    [InlineData("TM-USER-22", "test22@example.com", "abcdefg")] // 7 tecken: precis under minsta gränsen
+    [InlineData("TM-USER-08", "test7@example.com", "a")] // 1 character: was accepted before the 8-character rule
+    [InlineData("TM-USER-22", "test22@example.com", "abcdefg")] // 7 characters: just below the lower limit
     [InlineData("TM-USER-13", "", "Hemligt123")]
     [InlineData("TM-USER-14", "test13@example.com", null)]
     public void Validate_InvalidInput_ReturnsError(string tmId, string email, string? password)
@@ -74,7 +74,7 @@ public class UserRulesTests
     public void TM_USER_10_EmailAboveMaxLength_ReturnsError()
     {
         //setup
-        string email = "test10@" + new string('n', 248); //skapar ny text av bokstaven n 248 ggr
+        string email = "test10@" + new string('n', 248); // creates a string of the letter n repeated 248 times
         Assert.Equal(255, email.Length);
 
         //when

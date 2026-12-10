@@ -1,5 +1,6 @@
 using MySqlConnector;
 using SimpleAuctions.Models;
+using SimpleAuctions.DTOs;
 
 namespace SimpleAuctions.Repositories;
 
@@ -69,4 +70,33 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         reader.GetInt32("id"), reader.GetString("name"),
         new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),
         reader.GetInt32("seller_id"));
+    
+    public async Task<List<MyAuctionDto>> GetBySeller(int sellerId)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("""
+           SELECT a.id, a.name, a.end_time,
+                  COUNT(b.id) AS bid_count,
+                  MAX(b.amount) AS current_price
+           FROM auctions a
+           LEFT JOIN bids b ON b.auction_id = a.id
+           WHERE a.seller_id = @sellerId
+           GROUP BY a.id, a.name, a.end_time
+           ORDER BY a.id;
+           """, connection);
+        command.Parameters.AddWithValue("@sellerId", sellerId);
+        await using var reader = await command.ExecuteReaderAsync();
+        List<MyAuctionDto> auctions = [];
+        while (await reader.ReadAsync())
+        {
+            auctions.Add(new MyAuctionDto(
+                reader.GetInt32("id"),
+                reader.GetString("name"),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),
+                reader.GetInt32("bid_count"),
+                reader.IsDBNull(reader.GetOrdinal("current_price")) ? null : reader.GetDecimal("current_price")));
+        }
+        return auctions;
+    }
 }
