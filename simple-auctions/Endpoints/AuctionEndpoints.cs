@@ -54,6 +54,7 @@ public static class AuctionEndpoints
     {
         int? userId = context.Session.GetInt32("UserId");
         if (userId is null) return Results.Unauthorized();
-        return Results.Ok();
+        // Hämta auktionerna där den inloggade användaren är säljare
+        return Results.Ok(await repository.GetBySeller(userId.Value));
     }
 }
