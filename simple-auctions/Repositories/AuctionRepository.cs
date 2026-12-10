@@ -69,4 +69,9 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         reader.GetInt32("id"), reader.GetString("name"),
         new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),
         reader.GetInt32("seller_id"));
+    
+    public Task<List<Auction>> GetBySeller(int sellerId) 
+    {
+        throw new NotImplementedException(); //Tillfälligt
+    }
 }
