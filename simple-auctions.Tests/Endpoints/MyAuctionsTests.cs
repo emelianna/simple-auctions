@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using NSubstitute;
+using SimpleAuctions.DTOs;
 using SimpleAuctions.Endpoints;
 using SimpleAuctions.Repositories;
-using SimpleAuctions.Models;
 
 namespace SimpleAuctions.Tests.Endpoints;
 
@@ -25,15 +25,16 @@ public class MyAuctionsTests
         // Databasen ska inte frågas om man inte är inloggad (skydd om koden flyttas om senare)
         await repository.DidNotReceive().GetBySeller(Arg.Any<int>());
     }
+
     [Fact]
     public async Task TM_MYAUC_02_LoggedIn_ReturnsOkWithOwnAuctions()
     {
         // Given: användare 2 är inloggad och är säljare av två auktioner
         var repository = Substitute.For<IAuctionRepository>();
-        var auctions = new List<Auction>
+        var auctions = new List<MyAuctionDto>
         {
-            new(1, "Pågående auktion", DateTimeOffset.UtcNow.AddDays(1), 2),
-            new(2, "Avslutad auktion", DateTimeOffset.UtcNow.AddDays(-1), 2)
+            new(1, "Ej påbörjad", DateTimeOffset.UtcNow.AddDays(1), 0, null),    // inga bud
+            new(2, "Avslutad", DateTimeOffset.UtcNow.AddDays(-1), 2, 250m)       // 2 bud, högsta 250
         };
         repository.GetBySeller(2).Returns(auctions); // auktioner där anv. 2 är säljare
 
