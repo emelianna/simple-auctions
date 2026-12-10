@@ -22,6 +22,8 @@ public class MyBidAuctionsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
+        // Databasen ska inte frågas om man inte är inloggad (skydd om koden flyttas om senare)
+        await repository.DidNotReceive().GetByBidder(Arg.Any<int>());
     }
     [Fact]
     public async Task TM_MYBID_02_LoggedIn_ReturnsOkWithAuctionsUserBidOn()
