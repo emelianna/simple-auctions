@@ -46,6 +46,25 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         return new Auction(checked((int)command.LastInsertedId), name, endTime.ToUniversalTime(), sellerId);
     }
 
+    public async Task<List<Auction>> GetByBidder(int buyerId)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("""
+            SELECT DISTINCT a.id, a.name, a.end_time, a.seller_id
+            FROM auctions a
+            JOIN bids b ON b.auction_id = a.id
+            WHERE b.buyer_id = @buyerId
+            ORDER BY a.id;
+            """, connection);
+        command.Parameters.AddWithValue("@buyerId", buyerId);
+        await using var reader = await command.ExecuteReaderAsync();
+        List<Auction> auctions = [];
+        while (await reader.ReadAsync())
+            auctions.Add(ReadAuction(reader));
+        return auctions;
+    }
+
     private static Auction ReadAuction(MySqlDataReader reader) => new(
         reader.GetInt32("id"), reader.GetString("name"),
         new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),

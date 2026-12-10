@@ -14,4 +14,10 @@ public static class BidRules
             return "Bid must be at least 5% higher than the highest bid.";
         return null;
     }
+
+    public static string? ValidateNotEnded(DateTimeOffset endTime, DateTimeOffset now)
+    {
+        if (now >= endTime) return "Auction has ended.";
+        return null;
+    }
 }
