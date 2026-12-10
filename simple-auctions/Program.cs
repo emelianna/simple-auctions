@@ -21,7 +21,13 @@ builder.Services.AddSession(options =>
 });
 builder.Services.AddProblemDetails();
 var app = builder.Build();
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = exception =>
+        exception is BadHttpRequestException badRequest
+        ? badRequest.StatusCode
+        : StatusCodes.Status500InternalServerError
+});
 app.UseSession();
 app.MapGet("/", () => Results.Ok(new { message = "Simple Auctions API" }));
 app.MapUserEndpoints();
