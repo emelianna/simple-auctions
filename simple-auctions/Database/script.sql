@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(254) NOT NULL UNIQUE,
     password_hash VARCHAR(512) NOT NULL,
-    status ENUM('Active', 'Banned') NOT NULL DEFAULT 'Active'
+    is_admin BOOL DEFAULT FALSE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS platforms (
@@ -39,15 +39,16 @@ CREATE TABLE IF NOT EXISTS auctions (
 CREATE TABLE IF NOT EXISTS bids (
     id INT AUTO_INCREMENT PRIMARY KEY,
     amount DECIMAL(12,2) NOT NULL,
-    time DATETIME(6) NOT NULL COMMENT 'UTC',
+    time DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6)) COMMENT 'UTC',
     buyer_id INT NOT NULL,
     auction_id INT NOT NULL,
     FOREIGN KEY (buyer_id) REFERENCES users(id),
     FOREIGN KEY (auction_id) REFERENCES auctions(id),
+    CHECK (amount > 0),
     INDEX auction_amount (auction_id, amount)
 ) ENGINE=InnoDB;
 
-CREATE EVENT update_to_sold   #This will check if a auction is ended, if it has bids => sold else ended
+CREATE EVENT update_to_sold   #This will check if an auction is ended, if it has bids => sold else ended
 ON SCHEDULE EVERY 1 MINUTE
 DO
   UPDATE auctions a
