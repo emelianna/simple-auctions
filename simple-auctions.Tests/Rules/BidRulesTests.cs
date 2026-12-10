@@ -83,19 +83,43 @@ public class BidRulesTests
         Assert.Null(result);
     }
 
-    [Fact]
-    public void IsBuyNow_AmountEqualOrAboveBuyNow_ReturnsTrue()
+    [Theory]
+    [InlineData (210.00, 200.00)]
+    [InlineData (200.00, 200.00)]
+    public void IsBuyNow_AmountEqualOrAboveBuyNow_ReturnsTrue(decimal buyerAmount, decimal buyNowPrice)
     {
-        
+        // Setup
+        var amount = buyerAmount;
+        var buyNow = buyNowPrice;
+        // When 
+        var result = BidRules.IsBuyNow(amount, buyNow);
+        // Then
+        Assert.True(result);
     }
     [Fact]  
     public void IsBuyNow_NoBuyNowPrice_ReturnsFalse()
     {
-        
+        // Setup
+        decimal amount = 210.00m;
+        decimal? buyNow = null;
+        // When 
+        var result = BidRules.IsBuyNow(amount, buyNow);
+        // Then
+        Assert.False(result);
     }
-    [Fact]
-    public void IsBuyNow_AmountBelowBuyNow_ReturnsFalse()
+    
+    [Theory]
+    [InlineData (100.00, 200.00)]
+    [InlineData (199.99, 200.00)]
+    [InlineData (199.50, 200.00)]
+    public void IsBuyNow_AmountBelowBuyNow_ReturnsFalse(decimal buyerAmount, decimal buyNowPrice)
     {
-        
+        // Setup
+        var amount = buyerAmount;
+        var buyNow = buyNowPrice;
+        // When 
+        var result = BidRules.IsBuyNow(amount, buyNow);
+        // Then
+        Assert.False(result);
     }
 }
