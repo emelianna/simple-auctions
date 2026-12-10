@@ -48,16 +48,16 @@ public class BidRulesTests
     }
     
     [Fact]
-     public void TM_BID_14_ValidateNotEnded_AfterEndTime_ReturnsError()
-     {
-     // Setup
-     var now = new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero);
-     var endTime = now.AddSeconds(-1);
-     // When
-     var result = BidRules.ValidateNotEnded(endTime, now);
-     // Then
-    Assert.Equal("Auction has ended.", result);
-     }
+    public void TM_BID_14_ValidateNotEnded_AfterEndTime_ReturnsError()
+    {
+        // Setup
+        var now = new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var endTime = now.AddSeconds(-1);
+        // When
+        var result = BidRules.ValidateNotEnded(endTime, now);
+        // Then
+        Assert.Equal("Auction has ended.", result);
+    }
 
     [Fact]
     public void TM_BID_14_ValidateNotEnded_ExactlyAtEndTime_ReturnsError()
@@ -72,7 +72,7 @@ public class BidRulesTests
     }
 
     [Fact]
-    public void ValidateNotEnded_OneSecondBeforeEndTime_ReturnsNull()
+    public void TM_BID_14_ValidateNotEnded_OneSecondBeforeEndTime_ReturnsNull()
     {
         // Setup
         var now = new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero);
