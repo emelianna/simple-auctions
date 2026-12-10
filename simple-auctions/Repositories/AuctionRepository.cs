@@ -6,7 +6,8 @@ namespace SimpleAuctions.Repositories;
 public class AuctionRepository(IConfiguration configuration) : IAuctionRepository
 {
     private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
-        ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
+                                               ?? throw new InvalidOperationException(
+                                                   "Missing ConnectionStrings:AuctionDatabase.");
 
     public async Task<List<Auction>> GetAll()
     {
@@ -37,18 +38,32 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand("""
-            INSERT INTO auctions (name, end_time, seller_id) VALUES (@name, @end, @seller);
-            """, connection);
+                                                   INSERT INTO auctions (name, end_time, seller_id) VALUES (@name, @end, @seller);
+                                                   """, connection);
         command.Parameters.AddWithValue("@name", name);
         command.Parameters.AddWithValue("@end", endTime.UtcDateTime);
         command.Parameters.AddWithValue("@seller", sellerId);
         await command.ExecuteNonQueryAsync();
         return new Auction(checked((int)command.LastInsertedId), name, endTime.ToUniversalTime(), sellerId);
     }
-    public Task<List<Auction>> GetByBidder(int buyerId)
+
+    public async Task<List<Auction>> GetByBidder(int buyerId)
     {
-        // SQL-frågan skrivs när integrationstestet finns (nästa pass, TDD)
-        throw new NotImplementedException();
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("""
+           SELECT DISTINCT a.id, a.name, a.end_time, a.seller_id
+           FROM auctions a
+           JOIN bids b ON b.auction_id = a.id
+           WHERE b.buyer_id = @buyerId
+           ORDER BY a.id;
+           """, connection);
+        command.Parameters.AddWithValue("@buyerId", buyerId);
+        await using var reader = await command.ExecuteReaderAsync();
+        List<Auction> auctions = [];
+        while (await reader.ReadAsync())
+            auctions.Add(ReadAuction(reader));
+        return auctions;
     }
 
     private static Auction ReadAuction(MySqlDataReader reader) => new(
