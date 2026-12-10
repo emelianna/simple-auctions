@@ -20,4 +20,9 @@ public static class BidRules
         if (now >= endTime) return "Auction has ended.";
         return null;
     }
+    public static bool IsBuyNow(decimal amount, decimal? buyNow = null)
+    {
+        if (buyNow.HasValue && amount >= buyNow.Value) return true;
+        else return false; 
+    }
 }

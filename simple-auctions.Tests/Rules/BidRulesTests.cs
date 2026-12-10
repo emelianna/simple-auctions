@@ -1,5 +1,5 @@
 using SimpleAuctions.Rules;
-namespace SimpleAuctions.Tests;
+namespace SimpleAuctions.Tests.Rules;
 public class BidRulesTests
 {
     [Fact]
@@ -81,5 +81,21 @@ public class BidRulesTests
         var result = BidRules.ValidateNotEnded(endTime, now);
         // Then
         Assert.Null(result);
+    }
+
+    [Fact]
+    public void IsBuyNow_AmountEqualOrAboveBuyNow_ReturnsTrue()
+    {
+        
+    }
+    [Fact]  
+    public void IsBuyNow_NoBuyNowPrice_ReturnsFalse()
+    {
+        
+    }
+    [Fact]
+    public void IsBuyNow_AmountBelowBuyNow_ReturnsFalse()
+    {
+        
     }
 }
