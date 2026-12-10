@@ -11,7 +11,7 @@ public class MyAuctionsTests
     [Fact]
     public async Task TM_MYAUC_01_NotLoggedIn_ReturnsUnauthorized()
     {
-        // Given: tom låtsas-session = inte inloggad
+        // Given: empty fake session = not logged in
         var repository = Substitute.For<IAuctionRepository>();
         var context = new DefaultHttpContext();
         context.Session = Substitute.For<ISession>();
@@ -22,23 +22,23 @@ public class MyAuctionsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
-        // Databasen ska inte frågas om man inte är inloggad (skydd om koden flyttas om senare)
+        // The database must not be queried when not logged in (guards against the code being reordered later)
         await repository.DidNotReceive().GetBySeller(Arg.Any<int>());
     }
 
     [Fact]
     public async Task TM_MYAUC_02_LoggedIn_ReturnsOkWithOwnAuctions()
     {
-        // Given: användare 2 är inloggad och är säljare av två auktioner
+        // Given: user 2 is logged in and is the seller of two auctions
         var repository = Substitute.For<IAuctionRepository>();
         var auctions = new List<MyAuctionDto>
         {
-            new(1, "Ej påbörjad", DateTimeOffset.UtcNow.AddDays(1), 0, null),    // inga bud
-            new(2, "Avslutad", DateTimeOffset.UtcNow.AddDays(-1), 2, 250m)       // 2 bud, högsta 250
+            new(1, "Ej påbörjad", DateTimeOffset.UtcNow.AddDays(1), 0, null),    // no bids
+            new(2, "Avslutad", DateTimeOffset.UtcNow.AddDays(-1), 2, 250m)       // 2 bids, highest 250
         };
-        repository.GetBySeller(2).Returns(auctions); // auktioner där anv. 2 är säljare
+        repository.GetBySeller(2).Returns(auctions); // auctions where user 2 is the seller
 
-        // Låtsas-session där "UserId" är 2 (4 bytes, samma som i MyBidAuctionsTests)
+        // Fake session where "UserId" is 2 (4 bytes, same as in MyBidAuctionsTests)
         var session = Substitute.For<ISession>();
         session.TryGetValue("UserId", out Arg.Any<byte[]?>())
             .Returns(x => { x[1] = new byte[] { 0, 0, 0, 2 }; return true; });
@@ -48,7 +48,7 @@ public class MyAuctionsTests
         // When
         var result = await AuctionEndpoints.GetMyAuctionsAsync(context, repository);
 
-        // Then: 200 och exakt listan från repositoryt
+        // Then: 200 and exactly the list from the repository
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
         var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
