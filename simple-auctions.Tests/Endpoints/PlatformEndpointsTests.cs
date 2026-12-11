@@ -9,7 +9,7 @@ namespace SimpleAuctions.Tests.Endpoints;
 public class PlatformEndpointsTests
 {
     [Fact]
-    public async Task GetAllPlatforms_ReturnsOk_WithPlatforms()
+    public async Task TM_PLAT_01_GetAllPlatforms_ReturnsOk_WithPlatforms()
     {
         // Given
         var platformsRepo = Substitute.For<IPlatformRepository>();

@@ -14,7 +14,7 @@ public class PlatformRepositoryTests : DatabaseTestBase
     }
 
     [Fact]
-    public async Task GetPlatformList_ReturnsListPlatforms()
+    public async Task TM_PLAT_01_GetAll_PlatformsExist_ReturnsAllPlatforms()
     {
         // Setup
         var repository = new PlatformRepository(Database.CreateConfiguration());
