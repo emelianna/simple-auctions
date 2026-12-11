@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using SimpleAuctions.IntegrationTests.Infrastructure;
 using System.Diagnostics.CodeAnalysis;
+using SimpleAuctions.Models;
 
 namespace SimpleAuctions.IntegrationTests.Endpoints;
 
@@ -130,4 +131,34 @@ public class AuctionEndpointsTests : DatabaseTestBase
         // Then
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task TM_AUC_33_ListAuctions_ReturnsAuctionsSortedById()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int auctionId1 = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId2 = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId3 = await Database.CreateAuctionAsync("Spel Modern Warfare 4", DateTime.UtcNow.AddDays(1), sellerId);
+
+        // When
+        using var response = await client.GetAsync("/api/auctions");
+    
+        // Then
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        List<Auction>? auctions = await response.Content.ReadFromJsonAsync<List<Auction>>();
+        Assert.NotNull(auctions);
+        Assert.Equal(3, auctions.Count);
+        Assert.Equal(auctionId1, auctions[0].Id);
+        Assert.Equal(auctionId2, auctions[1].Id);
+        Assert.Equal(auctionId3, auctions[2].Id);
+        
+        
+        
+
+    }   
 }
