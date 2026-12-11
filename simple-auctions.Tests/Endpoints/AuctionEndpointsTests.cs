@@ -207,7 +207,7 @@ public class AuctionEndpointsTests
         var session = Substitute.For<ISession>();
         context.Session = session;
 
-        var data = new CreateAuctionDto("En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(1, "En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -215,7 +215,7 @@ public class AuctionEndpointsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status401Unauthorized, statusResult.StatusCode);
-        await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+        await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     } 
 
     [Fact] //TM-AUC-10, TM-AUC-22
@@ -231,9 +231,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto("En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(1, "En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
 
-        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
         
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -242,7 +242,7 @@ public class AuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
 
-        await auctionRepo.Received(1).Create("En gammal synt", data.EndTime, 1);
+        await auctionRepo.Received(1).Create(1,"En gammal synt", data.EndTime, 1);
 
     }
 
@@ -265,7 +265,7 @@ public class AuctionEndpointsTests
 
         context.Session = session;
 
-        var data = new CreateAuctionDto(name!, new DateTimeOffset(endYear, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(1, name!, new DateTimeOffset(endYear, 1, 1, 12, 0, 0, TimeSpan.Zero));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -273,7 +273,7 @@ public class AuctionEndpointsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
-        await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+        await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
 
     }
 
@@ -290,9 +290,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto(" Gammal gitarr ", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(1," Gammal gitarr ", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
 
-        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "Gammal gitarr", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "Gammal gitarr", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -301,7 +301,7 @@ public class AuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
 
-        await auctionRepo.Received(1).Create("Gammal gitarr", data.EndTime, 1);
+        await auctionRepo.Received(1).Create(1,"Gammal gitarr", data.EndTime, 1);
 
     } 
 
@@ -319,9 +319,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto(name200, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(1, name200, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
 
-        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, name200, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, name200, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -330,7 +330,7 @@ public class AuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
 
-        await auctionRepo.Received(1).Create(name200, data.EndTime, 1);
+        await auctionRepo.Received(1).Create(1, name200, data.EndTime, 1);
 
     }
 
@@ -348,7 +348,7 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto(name201, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(1, name201, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -357,7 +357,7 @@ public class AuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
 
-        await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+        await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     }
 
 }

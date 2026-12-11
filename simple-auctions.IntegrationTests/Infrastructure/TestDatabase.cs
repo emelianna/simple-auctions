@@ -130,4 +130,17 @@ public class TestDatabase
         return checked((int)command.LastInsertedId);
         
     }
+
+    public async Task<int> GetPlatformIdAsync()
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            @"SELECT MIN(id) FROM platforms;", connection);
+
+        var platformId = await command.ExecuteScalarAsync();
+
+        return Convert.ToInt32(platformId);
+    }
 }

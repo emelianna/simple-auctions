@@ -40,7 +40,7 @@ public static class AuctionEndpoints
         if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
-        var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
+        var auction = await repository.Create(data.PlatformId ,data.Name.Trim(), data.EndTime, sellerId.Value);
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
     public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)
