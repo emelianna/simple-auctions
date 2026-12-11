@@ -535,9 +535,9 @@
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"TM-AUC-19: Time without timezone is read as Swedish time (11:00 UTC)\", function () {",
+              "pm.test(\"TM-AUC-19: Time without timezone is read as UTC (12:00 UTC)\", function () {",
               "    const auction = pm.response.json();",
-              "    pm.expect(auction.endTime).to.eql(\"2030-01-01T11:00:00+00:00\");",
+              "    pm.expect(auction.endTime).to.eql(\"2030-01-01T12:00:00+00:00\");",
               "});"
             ]
           }
