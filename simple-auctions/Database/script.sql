@@ -48,6 +48,20 @@ CREATE TABLE IF NOT EXISTS bids (
     INDEX auction_amount (auction_id, amount)
 ) ENGINE=InnoDB;
 
+
+-- It creates platforms for our database--
+INSERT IGNORE INTO platforms (name) VALUES
+    ('PlayStation 2'),
+    ('Nintendo Switch'),
+    ('Nintendo DS'),
+    ('Game Boy'),
+    ('PlayStation 4'),
+    ('PlayStation'),
+    ('Nintendo Switch 2'),
+    ('PlayStation 5'),
+    ('PlayStation 3'),
+    ('Xbox 360');
+
 CREATE EVENT IF NOT EXISTS update_to_sold
 ON SCHEDULE EVERY 1 MINUTE
 DO
@@ -58,3 +72,4 @@ DO
   END
   WHERE a.status = 'Ongoing'
     AND a.end_time <= UTC_TIMESTAMP(6);
+
