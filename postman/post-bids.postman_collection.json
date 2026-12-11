@@ -119,6 +119,17 @@
             "packages": {},
             "requests": {}
           }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set(\"futureEndTime\", new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
         }
       ],
       "request": {
@@ -126,7 +137,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Testspel POST-bud\",\n  \"endTime\": \"2030-01-01T12:00:00Z\"\n}",
+          "raw": "{\n  \"name\": \"Testspel POST-bud\",\n  \"endTime\":\"{{futureEndTime}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -498,6 +509,10 @@
     },
     {
       "key": "endedAuctionId",
+      "value": ""
+    },
+    {
+      "key": "futureEndTime",
       "value": ""
     }
   ]
