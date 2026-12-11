@@ -142,7 +142,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         // Given
         var email = "seller@example.test";
         var password = "Test1234!";
-        int sellerId = await Database.CreateUserAsync(email, password);
+        await Database.CreateUserAsync(email, password);
         using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
         // Guard: checking that login succeeded
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
