@@ -2,7 +2,7 @@ namespace SimpleAuctions.Rules;
 
 public static class BidRules
 {
-    public static string? Validate(decimal amount, decimal? highestBid = null)
+    public static string? Validate(decimal amount, decimal? highestBid = null, bool isBuyNow = false)
     {
         if (amount <= 0)
             return "Amount must be greater than zero.";
@@ -10,7 +10,7 @@ public static class BidRules
         if (decimal.Round(amount, 2) != amount)
             return "Amount must have at most two decimal places.";
         
-        if (highestBid.HasValue && amount < highestBid.Value * 1.05m)
+        if (!isBuyNow && highestBid.HasValue && amount < highestBid.Value * 1.05m)
             return "Bid must be at least 5% higher than the highest bid.";
         return null;
     }

@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using SimpleAuctions.IntegrationTests.Infrastructure;
 using System.Diagnostics.CodeAnalysis;
+using SimpleAuctions.DTOs;
+using SimpleAuctions.Models;
 
 namespace SimpleAuctions.IntegrationTests.Endpoints;
 
@@ -130,4 +132,60 @@ public class AuctionEndpointsTests : DatabaseTestBase
         // Then
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task TM_AUC_33_ListAuctions_ReturnsAuctionsSortedById()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int auctionId1 = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId2 = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId3 = await Database.CreateAuctionAsync("Spel Modern Warfare 4", DateTime.UtcNow.AddDays(1), sellerId);
+
+        // When
+        using var response = await client.GetAsync("/api/auctions");
+
+        // Then
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        List<Auction>? auctions = await response.Content.ReadFromJsonAsync<List<Auction>>();
+        Assert.NotNull(auctions);
+        Assert.Equal(3, auctions.Count);
+        Assert.Equal(auctionId1, auctions[0].Id);
+        Assert.Equal(auctionId2, auctions[1].Id);
+        Assert.Equal(auctionId3, auctions[2].Id);
+    }
+
+    [Fact]
+    public async Task TM_AUC_19_PostAuction_EndTimeWithoutTimezone_IsTreatedAsUtc()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        var email = "seller@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // When
+        var endTime = DateTime.UtcNow.Date.AddDays(2).AddHours(12);
+        using var response = await client.PostAsJsonAsync("/api/auctions",
+        new { name = "En gammal synt", endTime = endTime.ToString("yyyy-MM-ddTHH:mm:ss") });
+
+        // Then
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Auction? auction = await response.Content.ReadFromJsonAsync<Auction>();
+        Assert.NotNull(auction);
+        Assert.Equal(new DateTimeOffset(endTime, TimeSpan.Zero), auction.EndTime);
+    }
 }
+
+
+

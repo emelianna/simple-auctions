@@ -27,7 +27,7 @@ public class BidRepositoryTests : DatabaseTestBase
     {
         // Setup
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
-        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Testspel', '2030-01-01', {userId});");
+        var auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(1), (int)userId);
         await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
 
         // When
@@ -45,7 +45,7 @@ public class BidRepositoryTests : DatabaseTestBase
     {
         // Setup
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
-        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Spel utan bud', '2030-01-01', {userId});");
+        var auctionId = await Database.CreateAuctionAsync("Spel utan bud", DateTime.UtcNow.AddDays(1), (int)userId);
 
         // When
         var bids = await repository.GetByAuction((int)auctionId);
@@ -59,7 +59,7 @@ public class BidRepositoryTests : DatabaseTestBase
     {
         // Setup
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
-        var auctionId = await Sql($"INSERT INTO auctions (name, end_time, seller_id) VALUES ('Testspel', '2030-01-01', {userId});");
+        var auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(1), (int)userId);
         await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
 
         // When
