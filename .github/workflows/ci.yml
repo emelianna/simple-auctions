@@ -32,7 +32,18 @@ jobs:
         run: dotnet build SimpleAuctions.slnx --no-restore
 
       - name: Run unit tests
-        run: dotnet test simple-auctions.Tests/SimpleAuctions.Tests.csproj --no-build
+        run: |
+         dotnet test simple-auctions.Tests/SimpleAuctions.Tests.csproj --no-build \
+         --logger "trx;LogFileName=unit.trx" \
+         --results-directory "$RUNNER_TEMP/test-results" \
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-results
+          path: ${{ runner.temp }}/test-results
 
   integration-tests:
     name: Integration Tests
@@ -81,5 +92,104 @@ jobs:
         env:
           SIMPLE_AUCTIONS_TEST_CONNECTION_STRING:
             "Server=127.0.0.1;Port=3306;Database=simple_auctions_test;User=auctionuser_test;Password=Testuser1234!;"
+        run: |
+          dotnet test simple-auctions.IntegrationTests/SimpleAuctions.IntegrationTests.csproj --no-build \
+          --logger "trx;LogFileName=integration.trx" \
+          --results-directory "$RUNNER_TEMP/test-results" \
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+      - name: Upload integration test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-test-results
+          path: ${{ runner.temp }}/test-results
+
+  api-tests:
+    name: API Tests
+    needs: integration-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.4
+        # Throwaway CI container, not a real secret
+        env:
+          MYSQL_ROOT_PASSWORD: Test1234!
+          MYSQL_DATABASE: simple_auctions
+          MYSQL_USER: auctionuser
+          MYSQL_PASSWORD: User1234!
+
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize database
+        run: mysql -h 127.0.0.1 -u root -pTest1234! < simple-auctions/Database/script.sql
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build SimpleAuctions.slnx --no-restore
+
+      - name: Start REST API
+        env:
+          ConnectionStrings__AuctionDatabase:
+            "Server=127.0.0.1;Port=3306;Database=simple_auctions;User=auctionuser;Password=User1234!;"
         run:
-          dotnet test simple-auctions.IntegrationTests/SimpleAuctions.IntegrationTests.csproj --no-build
+          dotnet run --project simple-auctions/SimpleAuctions.csproj --no-build > "$RUNNER_TEMP/api.log" 2>&1 &
+
+      - name: Wait for REST API
+        run: |
+          for i in {1..30}; do
+            if curl --silent --fail --max-time 2 http://localhost:5000/; then
+              echo "API is ready"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "API failed to start"
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+
+      - name: Install Newman
+        run: npm install -g newman@6
+
+      - name: Run API tests (Newman)
+        run: |
+          failed=0
+          for collection in postman/*.postman_collection.json postman/*/*.postman_collection.json; do
+            name=$(basename "$collection" .postman_collection.json)
+            echo "=== $collection ==="
+            newman run "$collection" \
+              --reporters cli,junit \
+              --reporter-junit-export "$RUNNER_TEMP/test-results/$name.xml" \
+              || failed=1
+          done
+          exit $failed
+
+      - name: Upload API test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-test-results
+          path: ${{ runner.temp }}/test-results
+
