@@ -169,4 +169,29 @@ public class BidRulesTests
         // Then
         Assert.Equal("Auction is not ongoing.", result);
     }
+
+    [Fact]
+    public void TM_BID_22_Validate_BuyNowBelowFivePercent_ReturnsNull()
+    {
+        // Setup
+        decimal highestBid = 190.00m;
+        decimal amount = 195.00m;
+        // When
+        var result = BidRules.Validate(amount, highestBid, isBuyNow: true);
+        // Then
+        Assert.Null(result);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-10)]
+    public void TM_BID_22_Validate_BuyNowZeroOrNegative_ReturnsError(int amount)
+    {
+        // Setup
+        decimal highestBid = 190.00m;
+        // When
+        var result = BidRules.Validate(amount, highestBid, isBuyNow: true);
+        // Then
+        Assert.Equal("Amount must be greater than zero.", result);
+    }
 }
