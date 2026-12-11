@@ -32,11 +32,16 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using (var command = new MySqlCommand(
-            "SELECT id FROM auctions WHERE id = @id;", connection))
+            "SELECT end_time FROM auctions WHERE id = @id;", connection))
         {
             command.Parameters.AddWithValue("@id", auctionId);
-            if (await command.ExecuteScalarAsync() is null)
+            var endTimeResult = await command.ExecuteScalarAsync();
+            if (endTimeResult is null)
                 return (null, "Auction not found.", false);
+            var endTime = new DateTimeOffset(DateTime.SpecifyKind((DateTime)endTimeResult, DateTimeKind.Utc));
+            string? endedError = BidRules.ValidateNotEnded(endTime, DateTimeOffset.UtcNow);
+            if (endedError is not null)
+                return (null, endedError, true);
         }
         await using var maxCommand = new MySqlCommand("SELECT MAX(amount) FROM bids WHERE auction_id = @auction;", connection);
         maxCommand.Parameters.AddWithValue("@auction", auctionId);

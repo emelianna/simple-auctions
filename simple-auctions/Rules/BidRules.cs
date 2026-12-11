@@ -14,4 +14,29 @@ public static class BidRules
             return "Bid must be at least 5% higher than the highest bid.";
         return null;
     }
+
+    public static string? ValidateNotEnded(DateTimeOffset endTime, DateTimeOffset now)
+    {
+        if (now >= endTime) return "Auction has ended.";
+        return null;
+    }
+
+    public static bool IsBuyNow(decimal amount, decimal? buyNow = null)
+    {
+        if (buyNow.HasValue && amount >= buyNow.Value) return true;
+        else return false; 
+    }
+
+    public static string? ValidateNotSeller(int sellerId, int buyerId)
+    {
+        if (sellerId == buyerId)
+            return "Sellers cannot bid on their own auction.";
+        return null;
+    }
+
+    public static string? ValidateAuctionStatus(string auctionStatus)
+    {
+        if ( auctionStatus == "Ongoing") return null;
+        return "Auction is not ongoing.";
+    }
 }

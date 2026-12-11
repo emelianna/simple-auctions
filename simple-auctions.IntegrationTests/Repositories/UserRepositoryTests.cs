@@ -7,10 +7,10 @@ namespace SimpleAuctions.IntegrationTests.Repositories;
 public class UserRepositoryTests : DatabaseTestBase
 {
     [Fact]
-    public async Task TM_USER_02_Create_DuplicateEmail_ThrowsDuplicateKey() //Skapa samma email två ggr
+    public async Task TM_USER_02_Create_DuplicateEmail_ThrowsDuplicateKey() // Create the same email twice
     {
         // Setup
-        var repository = new UserRepository(Database.CreateConfiguration()); //Ersätter fältet TestDb
+        var repository = new UserRepository(Database.CreateConfiguration()); // Replaces the old TestDb field
         await repository.Create("dublett@test.test", "hash1");
 
         // When
