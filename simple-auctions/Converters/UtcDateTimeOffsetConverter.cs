@@ -10,11 +10,11 @@ public class UtcDateTimeOffsetConverter : JsonConverter<DateTimeOffset>
     {
         string? text = reader.GetString();
 
-        if (DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset result))
+        if (DateTimeOffset.TryParseExact(text, "yyyy-MM-ddTHH:mm:ss.FFFFFFFK", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset result))
         {
             return result;
         }
-        throw new JsonException("endTime must be a valid date and time.");
+        throw new JsonException("Invalid date format. Use ISO 8601, for example 2030-01-01T12:00:00Z.");
 
     }
 
