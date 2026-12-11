@@ -35,4 +35,5 @@ app.MapUserEndpoints();
 app.MapAuthEndpoints();
 app.MapAuctionEndpoints();
 app.MapBidEndpoints();
+app.MapPlatformEndpoints();
 app.Run();
