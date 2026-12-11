@@ -1,10 +1,32 @@
+
+using MySqlConnector;
 using SimpleAuctions.IntegrationTests.Infrastructure;
+using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
 
 namespace SimpleAuctions.IntegrationTests.Repositories;
 
 public class AuctionRepositoryTests : DatabaseTestBase
 {
+    [Fact]
+    public async Task TM_AUC_10_Create_SavesAuctionInDatabase()
+    {
+        // Setup
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        // When
+        Auction auction = await repository.Create("En gammal synt", DateTimeOffset.UtcNow.AddDays(1), sellerId);
+        // Then
+        Assert.True(auction.Id > 0);
+
+        Auction? savedAuction = await repository.GetById(auction.Id);
+        Assert.NotNull(savedAuction);
+        Assert.Equal(auction.Id, savedAuction.Id);
+        Assert.Equal("En gammal synt", savedAuction.Name);
+        Assert.Equal(sellerId, savedAuction.SellerId);
+    }
+
     [Fact]
     public async Task TM_MYBID_03_GetByBidder_ReturnsOnlyAuctionsUserBidOn_IncludingEnded()
     {
@@ -32,7 +54,7 @@ public class AuctionRepositoryTests : DatabaseTestBase
         Assert.Equal(new[] { ongoingId, endedId }.OrderBy(id => id), ids);
     }
 
-       [Fact]
+    [Fact]
     public async Task TM_MYAUC_03_GetBySeller_ReturnsAllOwnAuctions_InAllStates()
     {
         // Setup: a seller, a bidder and another seller
