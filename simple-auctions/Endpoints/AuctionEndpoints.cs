@@ -41,7 +41,7 @@ public static class AuctionEndpoints
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
         if (data.EndTime > DateTimeOffset.UtcNow.AddDays(7))
-                return Results.BadRequest(new { message = "endTime can be at most 7 days from now." });       
+                return Results.BadRequest(new { message = "endTime can be at most 7 days from now." });
         var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }

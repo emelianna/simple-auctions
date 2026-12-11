@@ -246,7 +246,7 @@ public class AuctionEndpointsTests
 
     }
 
-        [Theory]
+    [Theory]
     [InlineData("TM-AUC-11", "")]
     [InlineData("TM-AUC-12", "   ")]
     [InlineData("TM-AUC-13", null)]
@@ -383,8 +383,8 @@ public class AuctionEndpointsTests
 
         await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     }
-    
-    [Fact] //Max 7 dagars-regeln
+
+    [Fact] //Max 7 dagar-regeln
     public async Task CreateAuction_ReturnsBadRequest_WhenEndTimeIsMoreThan7Days()
     {
         // Given
@@ -411,8 +411,7 @@ public class AuctionEndpointsTests
 
         await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     }
-    
-    
+
     [Fact] //Max 7 dagar-regeln
     public async Task CreateAuction_ReturnsCreated_WhenEndTimeIsExactly7Days()
     {
