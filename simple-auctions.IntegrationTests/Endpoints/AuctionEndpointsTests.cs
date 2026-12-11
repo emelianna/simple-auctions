@@ -170,6 +170,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         var email = "seller@example.test";
         var password = "Test1234!";
         await Database.CreateUserAsync(email, password);
+        var platformId = await Database.GetPlatformIdAsync();
         using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
         // Guard: checking that login succeeded
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
@@ -177,7 +178,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         // When
         var endTime = DateTime.UtcNow.Date.AddDays(2).AddHours(12);
         using var response = await client.PostAsJsonAsync("/api/auctions",
-        new { name = "En gammal synt", endTime = endTime.ToString("yyyy-MM-ddTHH:mm:ss") });
+        new { platformId,  name = "En gammal synt", endTime = endTime.ToString("yyyy-MM-ddTHH:mm:ss") });
 
         // Then
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
