@@ -181,4 +181,17 @@ public class BidRulesTests
         // Then
         Assert.Null(result);
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-10)]
+    public void TM_BID_22_Validate_BuyNowZeroOrNegative_ReturnsError(int amount)
+    {
+        // Setup
+        decimal highestBid = 190.00m;
+        // When
+        var result = BidRules.Validate(amount, highestBid, isBuyNow: true);
+        // Then
+        Assert.Equal("Amount must be greater than zero.", result);
+    }
 }
