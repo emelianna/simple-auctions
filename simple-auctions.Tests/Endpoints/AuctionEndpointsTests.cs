@@ -360,5 +360,32 @@ public class AuctionEndpointsTests
         await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     }
 
+    [Theory]
+    [InlineData("TM-PLAT-03", 0)]
+    [InlineData("TM-PLAT-03", -2)]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
+    public async Task CreateAuction_ReturnsBadRequest_WhenPlatformIdIsZeroOrNegative(string tmId, int platformId)
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+
+        var data = new CreateAuctionDto(platformId, "Test item", DateTimeOffset.UtcNow.AddDays(1));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
+        await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+    }
+
 }
 
