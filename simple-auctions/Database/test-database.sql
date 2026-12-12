@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS auctions (
     platform_id INT NOT NULL,
     name VARCHAR (200) NOT NULL,
     seller_id    INT NOT NULL,
-    start_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+    start_amount DECIMAL(12,2) NOT NULL DEFAULT 1,
     buy_now      DECIMAL(12,2),
     created_at   DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6)) COMMENT 'UTC',
     end_time DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6) + INTERVAL 7 DAY) COMMENT 'UTC',
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS auctions (
     FOREIGN KEY (platform_id) REFERENCES platforms(id),
     CHECK (end_time > created_at),
     CHECK (end_time <= created_at + INTERVAL 7 DAY),
-    CHECK (start_amount >= 0),
+    CHECK (start_amount >= 1),
     CHECK (buy_now IS NULL OR buy_now > 0),
     INDEX idx_status_end_time (status, end_time),
     CHECK (buy_now IS NULL OR buy_now >= start_amount)
