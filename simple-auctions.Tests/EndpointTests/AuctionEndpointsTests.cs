@@ -400,8 +400,6 @@ public class AuctionEndpointsTests
         var endTime = DateTimeOffset.UtcNow.AddDays(7).AddMinutes(1);
         var data = new CreateAuctionDto("En gammal synt", endTime);
 
-        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "En gammal synt", endTime, 1));
-
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
 
