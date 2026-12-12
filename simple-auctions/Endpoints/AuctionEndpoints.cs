@@ -29,9 +29,9 @@ public static class AuctionEndpoints
             bids = history
         });
     }
-    public static async Task<IResult> GetAllAuctionsAsync(IAuctionRepository repository)
+    public static async Task<IResult> GetAllAuctionsAsync(IAuctionRepository repository, string? sort = null)
     {
-       return Results.Ok(await repository.GetAll());
+       return Results.Ok(await repository.GetAll(sort));
     }
     public static async Task<IResult> CreateAuctionAsync(CreateAuctionDto data, HttpContext context, IAuctionRepository repository)
         {
