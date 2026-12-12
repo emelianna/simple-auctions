@@ -21,7 +21,7 @@
                 "exec": [
                   "pm.collectionVariables.set(\"email\", \"list\" + Date.now() + \"@example.test\");",
                   "",
-                  "// Max 7 dagar-regeln: sluttid nu + 1 dag (UTC)",
+                  "// Max 7 days rule: end time is now + 1 day (UTC)",
                   "const endTime = new Date(Date.now() + 24 * 60 * 60 * 1000);",
                   "pm.collectionVariables.set(\"futureEndTime\", endTime.toISOString());"
                 ]

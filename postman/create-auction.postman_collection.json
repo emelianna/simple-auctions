@@ -20,7 +20,7 @@
                 "exec": [
                   "pm.collectionVariables.set(\"email\", \"create\" + Date.now() + \"@example.test\");",
                   "",
-                  "// Max 7 dagar-regeln: sluttid nu + 1 dag, avrundad till hel minut (UTC)",
+                  "// Max 7 days rule: end time is now + 1 day, rounded down to the minute (UTC)",
                   "const endTime = new Date(Date.now() + 24 * 60 * 60 * 1000);",
                   "endTime.setUTCSeconds(0, 0);",
                   "const utcText = endTime.toISOString().slice(0, 19);",
@@ -588,7 +588,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request (BUGG: ger 500, se buggkort)\", function () {",
+              "pm.test(\"Status är 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -738,7 +738,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request (BUGG: ger 500, se buggkort)\", function () {",
+              "pm.test(\"Status är 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -778,7 +778,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request (BUGG: ger 500, se buggkort)\", function () {",
+              "pm.test(\"Status är 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -963,7 +963,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request (BUGG: ger 500, se buggkort)\", function () {",
+              "pm.test(\"Status är 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
