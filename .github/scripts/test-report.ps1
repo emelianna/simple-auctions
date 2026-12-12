@@ -65,5 +65,25 @@ else
 }
 
 
-Write-Output $rows
-Write-Output $failures
+$lines = @(
+    "## Test results",
+    "",
+    "| Job | Total | Passed | Failed | Other |",
+    "|---|---|---|---|---|"
+) + $rows
+
+if ($failures.Count -gt 0)
+{
+    $lines += @("", "### Failed tests") + $failures
+}
+
+$text = $lines -join "`n"
+
+if ($env:GITHUB_STEP_SUMMARY)
+{
+    Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $text
+}
+else
+{
+    Write-Output $text
+}
