@@ -54,7 +54,7 @@ public class TestDatabase
         await usersCommand.ExecuteNonQueryAsync();
     }
 
-    public async Task<int> CreateUserAsync(string email, string password)
+    public async Task<int> CreateUserAsync(string email, string password, bool isAdmin = false)
     {
         var hasher = new PasswordHasher<User>();
         var user = new User(0, email, "");
@@ -65,12 +65,13 @@ public class TestDatabase
 
         await using var command = new MySqlCommand(
             """
-            INSERT INTO users (email, password_hash)
-            VALUES (@email, @password_hash);
+            INSERT INTO users (email, password_hash, is_admin)
+            VALUES (@email, @password_hash, @is_admin);
             """, connection);
 
         command.Parameters.AddWithValue("@email", email);
         command.Parameters.AddWithValue("@password_hash", passwordHash);
+        command.Parameters.AddWithValue("@is_admin", isAdmin);
 
         await command.ExecuteNonQueryAsync();
 
