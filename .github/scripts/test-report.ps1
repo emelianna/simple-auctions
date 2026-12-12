@@ -1,6 +1,7 @@
 param([string]$ResultsDir = "results")
 
 $rows = @()
+$failures = @()
 
 $dotnetJobs = @(
     @{ Name = "Unit tests";        Folder = "unit-test-results";        File = "unit.trx" },
@@ -20,6 +21,11 @@ foreach ($job in $dotnetJobs)
     $trx = [xml](Get-Content $path -Raw)
     $c = $trx.TestRun.ResultSummary.Counters
     $other = [int]$c.total - [int]$c.passed - [int]$c.failed
+
+    foreach ($result in ($trx.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq "Failed"}))
+    {
+        $failures += "- **$($job.Name)**: $($result.testName)"
+    }
 
     $rows += "| $($job.Name) | $($c.total) | $($c.passed) | $($c.failed) | $other |"
 }
@@ -44,11 +50,20 @@ else
         {
             $total += [int]$suite.tests
             $failed += [int]$suite.failures
+
+            foreach ($case in $suite.testcase)
+            {
+                if ($case.failure)
+                {
+                    $failures += "- **$($file.Name)**: $($case.name) - $($case.failure.message)"
+                }
+            }
         }
     }
 
-    $rows += "| Api tests | $total | $($total - $failed) | $failed | 0 |"
+    $rows += "| API tests | $total | $($total - $failed) | $failed | 0 |"
 }
 
 
 Write-Output $rows
+Write-Output $failures
