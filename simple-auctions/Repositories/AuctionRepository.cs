@@ -14,14 +14,21 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         // Only fixed column names are used in ORDER BY, never the user's text (prevents SQL injection)
         string orderBy = sort switch
         {
-            "endTime" => "end_time, id",
-            _ => "id"
+            "endTime" => "a.end_time, a.id",
+            // Price is the highest bid, auctions without bids come last
+            "price" => "MAX(b.amount) IS NULL, MAX(b.amount), a.id",
+            _ => "a.id"
         };
 
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
-        await using var command = new MySqlCommand(
-            $"SELECT id, name, end_time, seller_id FROM auctions ORDER BY {orderBy};", connection);
+        await using var command = new MySqlCommand($"""
+            SELECT a.id, a.name, a.end_time, a.seller_id
+            FROM auctions a
+            LEFT JOIN bids b ON b.auction_id = a.id
+            GROUP BY a.id, a.name, a.end_time, a.seller_id
+            ORDER BY {orderBy};
+            """, connection);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())
