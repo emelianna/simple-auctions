@@ -127,7 +127,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Postman test auction\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
+              "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Postman test auction\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -178,7 +178,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"{{specialName}}\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
+              "raw": "{\n    \"platformId\": 1,\n    \"name\": \"{{specialName}}\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -230,7 +230,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"{{longName}}\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
+              "raw": "{\n    \"platformId\": 1,\n    \"name\": \"{{longName}}\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -125,7 +125,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -170,7 +170,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -215,7 +215,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"   \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"   \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -260,7 +260,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -315,7 +315,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"{{name200}}\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"{{name200}}\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -369,7 +369,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"{{name201}}\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"{{name201}}\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -415,7 +415,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"  Gammal gitarr  \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"  Gammal gitarr  \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -469,7 +469,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"2020-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"2020-01-01T12:00:00Z\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -515,7 +515,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTimeWithOffset}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTimeWithOffset}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -560,7 +560,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTimeWithoutTimezone}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTimeWithoutTimezone}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -609,7 +609,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"imorgon\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"imorgon\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -663,7 +663,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -710,7 +710,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Lurad auktion\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"sellerId\": 4\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Lurad auktion\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"sellerId\": 4\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -750,7 +750,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": null\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": null\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -790,7 +790,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": 123,\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": 123,\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -835,7 +835,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"A\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"A\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -890,7 +890,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"  {{name200}}  \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"  {{name200}}  \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -935,7 +935,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Åsas gamla gitarr; 'bästa' köpet -- öäå\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Åsas gamla gitarr; 'bästa' köpet -- öäå\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -975,7 +975,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTime}}\"",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTime}}\"",
           "options": {
             "raw": {
               "language": "json"
@@ -1020,7 +1020,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Evighetsauktion\",\r\n    \"endTime\": \"9999-12-31T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Evighetsauktion\",\r\n    \"endTime\": \"9999-12-31T12:00:00Z\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1092,7 +1092,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
