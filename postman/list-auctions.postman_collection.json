@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "8e7f8041-f54d-42c5-b1be-56982c1c599e",
     "name": "Simple Auctions - List auctions",
-    "description": "API-tester för GET /api/auctions (TM-AUC-30–38 och 41, utom TM-AUC-35 som kräver ändring i databasen). Setup skapar egen användare och egna auktioner. Aldo.",
+    "description": "API-tester för GET /api/auctions (TM-AUC-30–38, 41 och 42, utom TM-AUC-35 som kräver ändring i databasen). Setup skapar egen användare och egna auktioner. Aldo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60282285",
     "_collection_link": "https://go.postman.co/collection/60282285-8e7f8041-f54d-42c5-b1be-56982c1c599e?source=collection_link"
@@ -248,6 +248,181 @@
               "path": [
                 "api",
                 "auctions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Create buyer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Another user places the bids (sellers should not bid on their own auction)",
+                  "pm.collectionVariables.set(\"buyerEmail\", \"buyer\" + Date.now() + \"@example.test\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup 6: Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{buyerEmail}}\",\n    \"password\": \"Test1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/users",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Login buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup 7: Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{buyerEmail}}\",\n    \"password\": \"Test1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/login",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8. Place bid 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup 8: Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auctions/{{auctionId}}/bids",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{auctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9. Place bid 100",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Setup 9: Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auctions/{{specialId}}/bids",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{specialId}}",
+                "bids"
               ]
             }
           },
@@ -572,6 +747,53 @@
             {
               "key": "sort",
               "value": "endTime"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-42-SortByPrice",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-42: Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUC-42: ?sort=price shows lowest price first and no bids last\", function () {",
+              "    const ids = pm.response.json().map(auction => auction.id);",
+              "    const lowPrice = ids.indexOf(Number(pm.collectionVariables.get(\"specialId\")));",
+              "    const highPrice = ids.indexOf(Number(pm.collectionVariables.get(\"auctionId\")));",
+              "    const noBids = ids.indexOf(Number(pm.collectionVariables.get(\"longId\")));",
+              "    pm.expect(lowPrice).to.be.at.least(0);",
+              "    pm.expect(highPrice).to.be.above(lowPrice);",
+              "    pm.expect(noBids).to.be.above(highPrice);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions?sort=price",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "price"
             }
           ]
         }
