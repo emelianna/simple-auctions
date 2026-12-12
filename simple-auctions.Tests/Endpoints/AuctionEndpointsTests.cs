@@ -259,6 +259,7 @@ public class AuctionEndpointsTests
         // Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
         var context = new DefaultHttpContext();
 
         var session = Substitute.For<ISession>();
@@ -287,6 +288,7 @@ public class AuctionEndpointsTests
         // Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
         var context = new DefaultHttpContext();
 
         var session = Substitute.For<ISession>();
@@ -374,6 +376,7 @@ public class AuctionEndpointsTests
         var name201 = string.Concat(Enumerable.Repeat("0123456789", 20)) + "0";
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
         var context = new DefaultHttpContext();
 
         var session = Substitute.For<ISession>();
@@ -403,6 +406,7 @@ public class AuctionEndpointsTests
         // Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
         var context = new DefaultHttpContext();
 
         var session = Substitute.For<ISession>();
@@ -428,6 +432,7 @@ public class AuctionEndpointsTests
         // Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
         var context = new DefaultHttpContext();
 
         var session = Substitute.For<ISession>();
