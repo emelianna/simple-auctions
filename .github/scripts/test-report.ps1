@@ -1,0 +1,54 @@
+param([string]$ResultsDir = "results")
+
+$rows = @()
+
+$dotnetJobs = @(
+    @{ Name = "Unit tests";        Folder = "unit-test-results";        File = "unit.trx" },
+    @{ Name = "Integration tests"; Folder = "integration-test-results"; File = "integration.trx" }
+)
+
+foreach ($job in $dotnetJobs)
+{
+    $path = Join-Path $ResultsDir $job.Folder | Join-Path -ChildPath $job.File
+
+    if (-not (Test-Path $path))
+    {
+        $rows += "| $($job.Name) | Not run | - | - | - |"
+        continue
+    }
+    
+    $trx = [xml](Get-Content $path -Raw)
+    $c = $trx.TestRun.ResultSummary.Counters
+    $other = [int]$c.total - [int]$c.passed - [int]$c.failed
+
+    $rows += "| $($job.Name) | $($c.total) | $($c.passed) | $($c.failed) | $other |"
+}
+
+
+$apiDir = Join-Path $ResultsDir "api-test-results"
+
+if (-not (Test-Path $apiDir))
+{
+    $rows += "| API tests | Not run | - | - | - |"
+} 
+else 
+{
+    $total = 0
+    $failed = 0
+
+    foreach ($file in Get-ChildItem $apiDir -Filter *.xml) 
+    {
+        $junit = [xml](Get-Content $file.FullName -Raw)
+
+        foreach ($suite in $junit.testsuites.testsuite)
+        {
+            $total += [int]$suite.tests
+            $failed += [int]$suite.failures
+        }
+    }
+
+    $rows += "| Api tests | $total | $($total - $failed) | $failed | 0 |"
+}
+
+
+Write-Output $rows
