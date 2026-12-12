@@ -34,7 +34,7 @@ public static class AuctionEndpoints
     {
        return Results.Ok(await repository.GetAll());
     }
-    public static async Task<IResult> CreateAuctionAsync(CreateAuctionDto data, HttpContext context, IAuctionRepository repository)
+    public static async Task<IResult> CreateAuctionAsync(CreateAuctionDto data, HttpContext context, IAuctionRepository auctionRepository, IPlatformRepository platformRepository)
         {
         int? sellerId = context.Session.GetInt32("UserId");
         if (sellerId is null) return Results.Unauthorized();
@@ -45,7 +45,9 @@ public static class AuctionEndpoints
                 return Results.BadRequest(new { message = "endTime can be at most 7 days from now." });
         if (!PlatformRules.Validate(data.PlatformId))
             return Results.BadRequest(new { message = "PlatformId number has to be higher than 0."});
-        var auction = await repository.Create(data.PlatformId ,data.Name.Trim(), data.EndTime, sellerId.Value);
+        if (!await platformRepository.Exists(data.PlatformId))
+            return Results.BadRequest(new { message = "PlatformId does not exists."});
+        var auction = await auctionRepository.Create(data.PlatformId ,data.Name.Trim(), data.EndTime, sellerId.Value);
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
     public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)

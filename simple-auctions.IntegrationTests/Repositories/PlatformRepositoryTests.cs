@@ -25,4 +25,27 @@ public class PlatformRepositoryTests : DatabaseTestBase
         Assert.Contains(platforms, platform => platform.Name == "Game Boy");
     }
 
+    [Fact]
+    public async Task TM_PLAT_04_GetPlatformId_PlatformsIdExist_ReturnsTrue()
+    {
+        // Setup
+        var repository = new PlatformRepository(Database.CreateConfiguration());
+        var id = 1;
+        // When
+        var result = await repository.Exists(id);
+        // Then
+        Assert.True(result);
+    }
+
+    [Fact]
+    public async Task TM_PLAT_04_GetPlatformId_PlatformsIdNotExist_ReturnsFalse()
+    {
+        // Setup
+        var repository = new PlatformRepository(Database.CreateConfiguration());
+        var id = 999;
+        // When
+        var result = await repository.Exists(id);
+        // Then
+        Assert.False(result);
+    }
 }
