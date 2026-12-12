@@ -1,11 +1,11 @@
 {
   "info": {
-    "_postman_id": "f6f4e7a4-4324-4527-b377-2a5e3890b700",
+    "_postman_id": "8e7f8041-f54d-42c5-b1be-56982c1c599e",
     "name": "Simple Auctions - List auctions",
     "description": "API-tester för GET /api/auctions (TM-AUC-30–38, utom TM-AUC-35 som kräver ändring i databasen). Setup skapar egen användare och egna auktioner. Aldo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60282285",
-    "_collection_link": "https://go.postman.co/collection/60282285-f6f4e7a4-4324-4527-b377-2a5e3890b700?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60282285-8e7f8041-f54d-42c5-b1be-56982c1c599e?source=collection_link"
   },
   "item": [
     {
@@ -19,7 +19,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"email\", \"list\" + Date.now() + \"@example.test\");"
+                  "pm.collectionVariables.set(\"email\", \"list\" + Date.now() + \"@example.test\");",
+                  "",
+                  "// Max 7 days rule: end time is now + 1 day (UTC)",
+                  "const endTime = new Date(Date.now() + 24 * 60 * 60 * 1000);",
+                  "pm.collectionVariables.set(\"futureEndTime\", endTime.toISOString());"
                 ]
               }
             },
@@ -123,7 +127,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Postman test auction\",\n    \"endTime\": \"2030-01-01T12:00:00Z\"\n}",
+              "raw": "{\n    \"name\": \"Postman test auction\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -174,7 +178,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"{{specialName}}\",\n    \"endTime\": \"2030-01-01T12:00:00Z\"\n}",
+              "raw": "{\n    \"name\": \"{{specialName}}\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -226,7 +230,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"{{longName}}\",\n    \"endTime\": \"2030-01-01T12:00:00Z\"\n}",
+              "raw": "{\n    \"name\": \"{{longName}}\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -622,6 +626,10 @@
     },
     {
       "key": "longId",
+      "value": ""
+    },
+    {
+      "key": "futureEndTime",
       "value": ""
     }
   ]

@@ -231,9 +231,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto("En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto("En gammal synt", DateTimeOffset.UtcNow.AddDays(1));
 
-        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "En gammal synt", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
+        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "En gammal synt", data.EndTime, 1));
         
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -247,13 +247,38 @@ public class AuctionEndpointsTests
     }
 
     [Theory]
-    [InlineData("TM-AUC-11", "", 2030)]
-    [InlineData("TM-AUC-12", "   ",2030)]
-    [InlineData("TM-AUC-13", null, 2030)] 
+    [InlineData("TM-AUC-11", "")]
+    [InlineData("TM-AUC-12", "   ")]
+    [InlineData("TM-AUC-13", null)]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
+    public async Task CreateAuction_ReturnsBadRequest_WhenNameIsInvalid(string tmId, string? name)
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+
+        var data = new CreateAuctionDto(name!, DateTimeOffset.UtcNow.AddDays(1));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
+        await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+    }
+
+    [Theory]
     [InlineData("TM-AUC-17", "Gammal gitarr", 2020)]
     [InlineData("TM-AUC-21", "Gammal gitarr", 1)]
     [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
-    public async Task CreateAuction_ReturnsBadRequest_WhenDataIsInvalid(string tmId, string? name, int endYear)
+    public async Task CreateAuction_ReturnsBadRequest_WhenEndTimeIsInvalid(string tmId, string? name, int endYear)
     {
         // Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
@@ -274,7 +299,6 @@ public class AuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
         await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
-
     }
 
     [Fact] //TM-AUC-16
@@ -290,9 +314,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto(" Gammal gitarr ", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(" Gammal gitarr ", DateTimeOffset.UtcNow.AddDays(1));
 
-        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "Gammal gitarr", new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
+        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "Gammal gitarr", data.EndTime, 1));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -319,9 +343,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto(name200, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(name200, DateTimeOffset.UtcNow.AddDays(1));
 
-        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, name200, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero), 1));
+        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, name200, data.EndTime, 1));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -348,7 +372,7 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto(name201, new DateTimeOffset(2030, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var data = new CreateAuctionDto(name201, DateTimeOffset.UtcNow.AddDays(1));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
@@ -358,6 +382,59 @@ public class AuctionEndpointsTests
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
 
         await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+    }
+
+    [Fact] //TM-AUC-39, max 7 days rule
+    public async Task CreateAuction_ReturnsBadRequest_WhenEndTimeIsMoreThan7Days()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+
+        var endTime = DateTimeOffset.UtcNow.AddDays(7).AddMinutes(1);
+        var data = new CreateAuctionDto("En gammal synt", endTime);
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
+
+        await auctionRepo.DidNotReceive().Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
+    }
+
+    [Fact] //TM-AUC-40, max 7 days rule
+    public async Task CreateAuction_ReturnsCreated_WhenEndTimeIsExactly7Days()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+
+        var data = new CreateAuctionDto("En gammal synt", DateTimeOffset.UtcNow.AddDays(7));
+
+        auctionRepo.Create(Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "En gammal synt", data.EndTime, 1));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
+
+        await auctionRepo.Received(1).Create("En gammal synt", data.EndTime, 1);
     }
 
 }
