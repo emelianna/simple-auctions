@@ -193,3 +193,21 @@ jobs:
           name: api-test-results
           path: ${{ runner.temp }}/test-results
 
+  report:
+    name: Test report
+    needs: [unit-tests, integration-tests, api-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download test results
+        uses: actions/download-artifact@v8
+        with:
+          path: results
+
+      - name: Write test report
+        shell: pwsh
+        run: ./.github/scripts/test-report.ps1 results
