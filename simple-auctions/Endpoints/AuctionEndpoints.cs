@@ -41,7 +41,9 @@ public static class AuctionEndpoints
         if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
-        if (!PlatformRules.Validate(data.PlatformId)) 
+        if (data.EndTime > DateTimeOffset.UtcNow.AddDays(7))
+                return Results.BadRequest(new { message = "endTime can be at most 7 days from now." });
+        if (!PlatformRules.Validate(data.PlatformId))
             return Results.BadRequest(new { message = "PlatformId number has to be higher than 0."});
         var auction = await repository.Create(data.PlatformId ,data.Name.Trim(), data.EndTime, sellerId.Value);
         return Results.Created($"/api/auctions/{auction.Id}", auction);

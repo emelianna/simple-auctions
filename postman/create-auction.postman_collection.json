@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "a9247e8f-83b0-4393-9966-f92dd375dff9",
+    "_postman_id": "fba88b41-e191-422b-9ecf-7ed8f002d184",
     "name": "Simple Auctions - Create auction",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60282285",
-    "_collection_link": "https://go.postman.co/collection/60282285-a9247e8f-83b0-4393-9966-f92dd375dff9?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60282285-fba88b41-e191-422b-9ecf-7ed8f002d184?source=collection_link"
   },
   "item": [
     {
@@ -18,7 +18,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"email\", \"create\" + Date.now() + \"@example.test\");"
+                  "pm.collectionVariables.set(\"email\", \"create\" + Date.now() + \"@example.test\");",
+                  "",
+                  "// Max 7 days rule: end time is now + 1 day, rounded down to the minute (UTC)",
+                  "const endTime = new Date(Date.now() + 24 * 60 * 60 * 1000);",
+                  "endTime.setUTCSeconds(0, 0);",
+                  "const utcText = endTime.toISOString().slice(0, 19);",
+                  "const plusOneHourText = new Date(endTime.getTime() + 60 * 60 * 1000).toISOString().slice(0, 19);",
+                  "",
+                  "pm.collectionVariables.set(\"futureEndTime\", endTime.toISOString());",
+                  "pm.collectionVariables.set(\"futureEndTimeWithOffset\", plusOneHourText + \"+01:00\");",
+                  "pm.collectionVariables.set(\"futureEndTimeWithoutTimezone\", utcText);",
+                  "pm.collectionVariables.set(\"expectedEndTimeUtc\", utcText + \"+00:00\");"
                 ]
               }
             },
@@ -114,7 +125,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -159,7 +170,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -204,7 +215,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"   \",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"   \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -249,7 +260,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -304,7 +315,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"{{name200}}\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"{{name200}}\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -358,7 +369,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"{{name201}}\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"{{name201}}\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -404,7 +415,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"  Gammal gitarr  \",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"  Gammal gitarr  \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -490,10 +501,11 @@
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"TM-AUC-18: Time with +01:00 is saved as 11:00 UTC\", function () {",
+              "pm.test(\"TM-AUC-18: Time with +01:00 is saved as UTC (one hour earlier)\", function () {",
               "    const auction = pm.response.json();",
-              "    pm.expect(auction.endTime).to.eql(\"2030-01-01T11:00:00+00:00\");",
-              "});"
+              "    pm.expect(auction.endTime).to.eql(pm.collectionVariables.get(\"expectedEndTimeUtc\"));",
+              "});",
+              ""
             ]
           }
         }
@@ -503,7 +515,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"2030-01-01T12:00:00+01:00\"\r\n}",
+          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTimeWithOffset}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -535,9 +547,9 @@
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"TM-AUC-19: Time without timezone is read as UTC (12:00 UTC)\", function () {",
+              "pm.test(\"TM-AUC-19: Time without timezone is read as UTC\", function () {",
               "    const auction = pm.response.json();",
-              "    pm.expect(auction.endTime).to.eql(\"2030-01-01T12:00:00+00:00\");",
+              "    pm.expect(auction.endTime).to.eql(pm.collectionVariables.get(\"expectedEndTimeUtc\"));",
               "});"
             ]
           }
@@ -548,7 +560,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"2030-01-01T12:00:00\"\r\n}",
+          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTimeWithoutTimezone}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -576,7 +588,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request (BUGG: ger 500, se buggkort)\", function () {",
+              "pm.test(\"Status är 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -698,7 +710,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Lurad auktion\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\",\r\n    \"sellerId\": 4\r\n}",
+          "raw": "{\r\n    \"name\": \"Lurad auktion\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"sellerId\": 4\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -726,7 +738,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request (BUGG: ger 500, se buggkort)\", function () {",
+              "pm.test(\"Status är 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -766,7 +778,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request (BUGG: ger 500, se buggkort)\", function () {",
+              "pm.test(\"Status är 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -778,7 +790,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": 123,\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": 123,\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -823,7 +835,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"A\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"A\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -878,7 +890,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"  {{name200}}  \",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"  {{name200}}  \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -923,7 +935,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Åsas gamla gitarr; 'bästa' köpet -- öäå\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"Åsas gamla gitarr; 'bästa' köpet -- öäå\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -951,7 +963,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request (BUGG: ger 500, se buggkort)\", function () {",
+              "pm.test(\"Status är 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -963,7 +975,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"",
+          "raw": "{\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTime}}\"",
           "options": {
             "raw": {
               "language": "json"
@@ -991,14 +1003,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 201 Created\", function () {",
-              "    pm.response.to.have.status(201);",
+              "pm.test(\"TM-AUC-29: Status is 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
               "});",
               "",
-              "pm.test(\"Sluttiden år 9999 sparas\", function () {",
-              "    const auction = pm.response.json();",
-              "    pm.expect(auction.name).to.eql(\"Evighetsauktion\");",
-              "    pm.expect(auction.endTime).to.eql(\"9999-12-31T12:00:00+00:00\");",
+              "pm.test(\"TM-AUC-29: End time more than 7 days ahead is rejected\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.message).to.eql(\"endTime can be at most 7 days from now.\");",
               "});"
             ]
           }
@@ -1081,7 +1092,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1121,6 +1132,22 @@
     },
     {
       "key": "name201",
+      "value": ""
+    },
+    {
+      "key": "futureEndTime",
+      "value": ""
+    },
+    {
+      "key": "futureEndTimeWithOffset",
+      "value": ""
+    },
+    {
+      "key": "futureEndTimeWithoutTimezone",
+      "value": ""
+    },
+    {
+      "key": "expectedEndTimeUtc",
       "value": ""
     }
   ]
