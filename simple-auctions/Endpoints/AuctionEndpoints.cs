@@ -46,7 +46,7 @@ public static class AuctionEndpoints
         if (!PlatformRules.Validate(data.PlatformId))
             return Results.BadRequest(new { message = "PlatformId number has to be higher than 0."});
         if (!await platformRepository.Exists(data.PlatformId))
-            return Results.BadRequest(new { message = "PlatformId does not exists."});
+            return Results.BadRequest(new { message = "Platform does not exist."});
         var auction = await auctionRepository.Create(data.PlatformId ,data.Name.Trim(), data.EndTime, sellerId.Value);
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
