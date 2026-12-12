@@ -193,3 +193,17 @@ jobs:
           name: api-test-results
           path: ${{ runner.temp }}/test-results
 
+  report:
+    name: Test report
+    needs: [unit-tests, integration-tests, api-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download test results
+        uses: actions/download-artifact@v8
+        with:
+          path: results
+
+      - name: List downloaded files
+        run: ls -R results
