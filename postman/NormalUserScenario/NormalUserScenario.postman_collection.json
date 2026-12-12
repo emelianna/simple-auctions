@@ -196,7 +196,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Vintage Kamera (Normal User Scenario)\",\n  \"endTime\": \"{{scenarioEndTime}}\"\n}",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"Vintage Kamera (Normal User Scenario)\",\n  \"endTime\": \"{{scenarioEndTime}}\"\n}",
           "options": {
             "raw": {
               "language": "json"

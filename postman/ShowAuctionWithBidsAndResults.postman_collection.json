@@ -161,7 +161,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"TM-AUC-01 Ended Auction With Bids\",\n  \"endTime\": \"{{shortEndTime}}\"\n}",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"TM-AUC-01 Ended Auction With Bids\",\n  \"endTime\": \"{{shortEndTime}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -209,7 +209,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"TM-AUC-02 Ongoing Auction With Bids\",\n  \"endTime\": \"{{futureEndTime}}\"\n}",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"TM-AUC-02 Ongoing Auction With Bids\",\n  \"endTime\": \"{{futureEndTime}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -257,7 +257,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"TM-AUC-03 Ongoing Auction No Bids\",\n  \"endTime\": \"{{futureEndTime}}\"\n}",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"TM-AUC-03 Ongoing Auction No Bids\",\n  \"endTime\": \"{{futureEndTime}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -316,7 +316,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"TM-AUC-08 Ended Auction Without Bids\",\n  \"endTime\": \"{{endedNoBidsEndTime}}\"\n}",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"TM-AUC-08 Ended Auction Without Bids\",\n  \"endTime\": \"{{endedNoBidsEndTime}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
