@@ -9,12 +9,26 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
         ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
 
-    public async Task<List<Auction>> GetAll()
+    public async Task<List<Auction>> GetAll(string? sort = null)
     {
+        // Only fixed column names are used in ORDER BY, never the user's text (prevents SQL injection)
+        string orderBy = sort switch
+        {
+            "endTime" => "a.end_time, a.id",
+            // Price is the highest bid, auctions without bids come last
+            "price" => "MAX(b.amount) IS NULL, MAX(b.amount), a.id",
+            _ => "a.id"
+        };
+
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
-        await using var command = new MySqlCommand(
-            "SELECT id, name, end_time, seller_id FROM auctions ORDER BY id;", connection);
+        await using var command = new MySqlCommand($"""
+            SELECT a.id, a.name, a.end_time, a.seller_id
+            FROM auctions a
+            LEFT JOIN bids b ON b.auction_id = a.id
+            GROUP BY a.id, a.name, a.end_time, a.seller_id
+            ORDER BY {orderBy};
+            """, connection);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())
