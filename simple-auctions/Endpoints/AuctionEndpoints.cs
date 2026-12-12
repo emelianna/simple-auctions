@@ -1,5 +1,6 @@
 using SimpleAuctions.DTOs;
 using SimpleAuctions.Repositories;
+using SimpleAuctions.Rules;
 
 namespace SimpleAuctions.Endpoints;
 
@@ -33,7 +34,7 @@ public static class AuctionEndpoints
     {
        return Results.Ok(await repository.GetAll());
     }
-    public static async Task<IResult> CreateAuctionAsync(CreateAuctionDto data, HttpContext context, IAuctionRepository repository)
+    public static async Task<IResult> CreateAuctionAsync(CreateAuctionDto data, HttpContext context, IAuctionRepository auctionRepository, IPlatformRepository platformRepository)
         {
         int? sellerId = context.Session.GetInt32("UserId");
         if (sellerId is null) return Results.Unauthorized();
@@ -42,7 +43,11 @@ public static class AuctionEndpoints
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
         if (data.EndTime > DateTimeOffset.UtcNow.AddDays(7))
                 return Results.BadRequest(new { message = "endTime can be at most 7 days from now." });
-        var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
+        if (!PlatformRules.Validate(data.PlatformId))
+            return Results.BadRequest(new { message = "PlatformId number has to be higher than 0."});
+        if (!await platformRepository.Exists(data.PlatformId))
+            return Results.BadRequest(new { message = "Platform does not exist."});
+        var auction = await auctionRepository.Create(data.PlatformId ,data.Name.Trim(), data.EndTime, sellerId.Value);
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
     public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)

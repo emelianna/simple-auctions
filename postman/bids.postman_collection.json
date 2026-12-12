@@ -141,7 +141,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \"name\": \"Testspel\", \"endTime\": \"{{futureEndTime}}\" }",
+              "raw": "{ \"platformId\": 1, \"name\": \"Testspel\", \"endTime\": \"{{futureEndTime}}\" }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -316,7 +316,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \"name\": \"Testspel utan bud\", \"endTime\": \"{{futureEndTime}}\" }",
+              "raw": "{ \"platformId\": 1, \"name\": \"Testspel utan bud\", \"endTime\": \"{{futureEndTime}}\" }",
               "options": {
                 "raw": {
                   "language": "json"

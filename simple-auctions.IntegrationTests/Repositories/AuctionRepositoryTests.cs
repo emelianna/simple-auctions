@@ -15,8 +15,9 @@ public class AuctionRepositoryTests : DatabaseTestBase
         var repository = new AuctionRepository(Database.CreateConfiguration());
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int platformId = await Database.GetPlatformIdAsync();
         // When
-        Auction auction = await repository.Create("En gammal synt", DateTimeOffset.UtcNow.AddDays(1), sellerId);
+        Auction auction = await repository.Create(platformId, "En gammal synt", DateTimeOffset.UtcNow.AddDays(1), sellerId);
         // Then
         Assert.True(auction.Id > 0);
 

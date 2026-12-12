@@ -97,12 +97,13 @@ public class TestDatabase
 
         await using var command = new MySqlCommand(
             @"
-            INSERT INTO auctions (name, end_time, seller_id)
-            VALUES (@name, @end_time, @seller_id);", connection);
+            INSERT INTO auctions (platform_id, name, created_at, end_time, seller_id)
+            VALUES ((SELECT MIN(id) FROM platforms), @name, @created_at, @end_time, @seller_id);", connection);
 
         command.Parameters.AddWithValue("@name", name);
         command.Parameters.AddWithValue("@end_time", endTimeUtc);
         command.Parameters.AddWithValue("@seller_id", sellerId);
+        command.Parameters.AddWithValue("@created_at", endTimeUtc.AddDays(-1));
 
         await command.ExecuteNonQueryAsync();
 
@@ -128,5 +129,18 @@ public class TestDatabase
 
         return checked((int)command.LastInsertedId);
         
+    }
+
+    public async Task<int> GetPlatformIdAsync()
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            @"SELECT MIN(id) FROM platforms;", connection);
+
+        var platformId = await command.ExecuteScalarAsync();
+
+        return Convert.ToInt32(platformId);
     }
 }

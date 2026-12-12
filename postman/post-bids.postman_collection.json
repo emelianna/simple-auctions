@@ -137,7 +137,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Testspel POST-bud\",\n  \"endTime\":\"{{futureEndTime}}\"\n}",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"Testspel POST-bud\",\n  \"endTime\":\"{{futureEndTime}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -191,7 +191,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Testspel slutar snart\",\n  \"endTime\": \"{{shortEndTime}}\"\n}",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"Testspel slutar snart\",\n  \"endTime\": \"{{shortEndTime}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
