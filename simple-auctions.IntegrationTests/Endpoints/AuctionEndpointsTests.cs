@@ -186,6 +186,36 @@ public class AuctionEndpointsTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task TM_AUC_42_ListAuctions_SortPrice_ReturnsLowestPriceFirstAndNoBidsLast()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int buyerId = await Database.CreateUserAsync("buyer@example.test", "Test1234!");
+        int noBids = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int highPrice = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int lowPrice = await Database.CreateAuctionAsync("Spel Modern Warfare 4", DateTime.UtcNow.AddDays(1), sellerId);
+        await Database.CreateBidAsync(highPrice, buyerId, 100m);
+        await Database.CreateBidAsync(highPrice, buyerId, 500m);
+        await Database.CreateBidAsync(lowPrice, buyerId, 200m);
+
+        // When
+        using var response = await client.GetAsync("/api/auctions?sort=price");
+
+        // Then
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        List<Auction>? auctions = await response.Content.ReadFromJsonAsync<List<Auction>>();
+        Assert.NotNull(auctions);
+        Assert.Equal(3, auctions.Count);
+        Assert.Equal(lowPrice, auctions[0].Id);
+        Assert.Equal(highPrice, auctions[1].Id);
+        Assert.Equal(noBids, auctions[2].Id);
+    }
+
+    [Fact]
     public async Task TM_AUC_19_PostAuction_EndTimeWithoutTimezone_IsTreatedAsUtc()
     {
         // Setup
