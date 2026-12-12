@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "8e7f8041-f54d-42c5-b1be-56982c1c599e",
     "name": "Simple Auctions - List auctions",
-    "description": "API-tester för GET /api/auctions (TM-AUC-30–38, utom TM-AUC-35 som kräver ändring i databasen). Setup skapar egen användare och egna auktioner. Aldo.",
+    "description": "API-tester för GET /api/auctions (TM-AUC-30–38 och 41, utom TM-AUC-35 som kräver ändring i databasen). Setup skapar egen användare och egna auktioner. Aldo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60282285",
     "_collection_link": "https://go.postman.co/collection/60282285-8e7f8041-f54d-42c5-b1be-56982c1c599e?source=collection_link"
@@ -23,7 +23,10 @@
                   "",
                   "// Max 7 days rule: end time is now + 1 day (UTC)",
                   "const endTime = new Date(Date.now() + 24 * 60 * 60 * 1000);",
-                  "pm.collectionVariables.set(\"futureEndTime\", endTime.toISOString());"
+                  "pm.collectionVariables.set(\"futureEndTime\", endTime.toISOString());",
+                  "",
+                  "// Ends in 1 hour, used to test sorting by endTime (TM-AUC-41)",
+                  "pm.collectionVariables.set(\"soonEndTime\", new Date(Date.now() + 60 * 60 * 1000).toISOString());"
                 ]
               }
             },
@@ -526,6 +529,50 @@
           "path": [
             "api",
             "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-41-SortByEndTime",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-41: Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUC-41: ?sort=endTime shows the auction ending soonest first\", function () {",
+              "    const auctions = pm.response.json();",
+              "    for (let i = 1; i < auctions.length; i++) {",
+              "        pm.expect(Date.parse(auctions[i].endTime)).to.be.at.least(Date.parse(auctions[i - 1].endTime));",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions?sort=endTime",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "endTime"
+            }
           ]
         }
       },
