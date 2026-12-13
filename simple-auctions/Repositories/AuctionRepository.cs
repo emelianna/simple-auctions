@@ -9,7 +9,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
         ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
 
-    public async Task<List<Auction>> GetAll(string? sort = null, string? status = null)
+    public async Task<List<Auction>> GetAll(string? sort = null, string? status = null, int? platformId = null)
     {
         // Only fixed column names are used in ORDER BY, never the user's text (prevents SQL injection)
         string orderBy = sort switch
@@ -36,10 +36,12 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
             FROM auctions a
             LEFT JOIN bids b ON b.auction_id = a.id
             WHERE a.status = @status
+            AND (@platform_id IS NULL OR a.platform_id = @platform_id)
             GROUP BY a.id, a.name, a.end_time, a.seller_id
             ORDER BY {orderBy};
             """, connection);
         command.Parameters.AddWithValue("@status", statusFilter);
+        command.Parameters.AddWithValue("@platform_id", platformId);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())

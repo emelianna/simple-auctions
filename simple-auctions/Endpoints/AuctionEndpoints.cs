@@ -30,9 +30,9 @@ public static class AuctionEndpoints
             bids = history
         });
     }
-    public static async Task<IResult> GetAllAuctionsAsync(IAuctionRepository repository, string? sort = null, string? status = null)
+    public static async Task<IResult> GetAllAuctionsAsync(IAuctionRepository repository, string? sort = null, string? status = null, int? platformId = null)
     {
-       return Results.Ok(await repository.GetAll(sort, status));
+       return Results.Ok(await repository.GetAll(sort, status, platformId));
     }
     public static async Task<IResult> CreateAuctionAsync(CreateAuctionDto data, HttpContext context, IAuctionRepository auctionRepository, IPlatformRepository platformRepository)
         {
