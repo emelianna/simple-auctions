@@ -31,17 +31,25 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
-        await using (var command = new MySqlCommand(
-            "SELECT end_time FROM auctions WHERE id = @id;", connection))
+        await using var command = new MySqlCommand(
+            "SELECT end_time, seller_id FROM auctions WHERE id = @id;", connection);
         {
             command.Parameters.AddWithValue("@id", auctionId);
-            var endTimeResult = await command.ExecuteScalarAsync();
-            if (endTimeResult is null)
+            await using var reader = await command.ExecuteReaderAsync();
+            
+            if (!await reader.ReadAsync())
                 return (null, "Auction not found.", false);
-            var endTime = new DateTimeOffset(DateTime.SpecifyKind((DateTime)endTimeResult, DateTimeKind.Utc));
+            
+            var endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"),DateTimeKind.Utc));
+            int sellerId = reader.GetInt32("seller_id");
+            
             string? endedError = BidRules.ValidateNotEnded(endTime, DateTimeOffset.UtcNow);
             if (endedError is not null)
                 return (null, endedError, true);
+
+            string? sellerError = BidRules.ValidateNotSeller(sellerId, buyerId);
+            if (sellerError is not null)
+                return (null, sellerError, true);
         }
         await using var maxCommand = new MySqlCommand("SELECT MAX(amount) FROM bids WHERE auction_id = @auction;", connection);
         maxCommand.Parameters.AddWithValue("@auction", auctionId);

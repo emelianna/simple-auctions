@@ -59,11 +59,12 @@ public class BidRepositoryTests : DatabaseTestBase
     {
         // Setup
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
+        var bidderId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it2@test.test', 'x');");
         var auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(1), (int)userId);
-        await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
+        await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {bidderId}, {auctionId}), (300, NOW(), {bidderId}, {auctionId}), (200, NOW(), {bidderId}, {auctionId});");
 
         // When
-        var (bid, error, found) = await repository.Create((int)auctionId, 300m, (int)userId);
+        var (bid, error, found) = await repository.Create((int)auctionId, 300m, (int)bidderId);
 
         // Then
         Assert.True(found);
