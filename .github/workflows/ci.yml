@@ -11,6 +11,27 @@ permissions:
 
 jobs:
 
+  gitleaks:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | tar -xz gitleaks
+
+      # Scans every commit in the history, not only the latest files.
+      # --redact hides found secrets in the log.
+      - name: Scan git history for secrets
+        run: ./gitleaks git --redact --verbose .
+
   unit-tests:
     name: Unit Tests
     runs-on: ubuntu-latest
