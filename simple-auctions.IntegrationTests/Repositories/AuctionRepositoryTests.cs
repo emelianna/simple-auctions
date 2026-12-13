@@ -145,4 +145,27 @@ public class AuctionRepositoryTests : DatabaseTestBase
         var auctionsWithSameStatus = await repository.GetAll(status: status);
         Assert.Contains(auctionsWithSameStatus, a => a.Id == auctionId);
     }
+    
+    [Fact]
+    public async Task TM_ADM_07_Cancel_KeepsBidsOnAuction()
+    {
+        // Setup
+        var auctions = new AuctionRepository(Database.CreateConfiguration());
+        var bids = new BidRepository(Database.CreateConfiguration());
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("cancel-bids-seller@example.test", "Test1234!");
+        int bidderId = await Database.CreateUserAsync("cancel-bids-bidder@example.test", "Test1234!");
+        int auctionId = await Database.CreateAuctionAsync("Avbryts med bud", DateTime.UtcNow.AddDays(1), sellerId);
+        await Database.CreateBidAsync(auctionId, bidderId, 100);
+        await Database.CreateBidAsync(auctionId, bidderId, 200);
+
+        // When
+        bool cancelled = await auctions.Cancel(auctionId);
+
+        // Then
+        Assert.True(cancelled);
+        var bidsAfterCancel = await bids.GetByAuction(auctionId);
+        Assert.Equal(2, bidsAfterCancel.Count);
+    }
 }
