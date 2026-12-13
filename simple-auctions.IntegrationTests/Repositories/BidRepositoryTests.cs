@@ -106,4 +106,23 @@ public class BidRepositoryTests : DatabaseTestBase
         Assert.Equal("Sellers cannot bid on their own auction.", error);
         Assert.Empty(await repository.GetByAuction(auctionId));
     }
+
+    [Fact]
+    public async Task TM_BID_20_Create_AuctionNotOngoing_ReturnsErrorAndSavesNothing()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Sold auction", DateTime.UtcNow.AddDays(1), userId);
+        await Sql($"UPDATE auctions SET status = 'Sold' WHERE id = {auctionId}");
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 500m, bidderId);
+
+        // Then
+        Assert.True(found);
+        Assert.Null(bid);
+        Assert.Equal("Auction is not ongoing.", error);
+        Assert.Empty(await repository.GetByAuction(auctionId));
+    }
 }
