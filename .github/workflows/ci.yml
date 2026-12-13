@@ -158,6 +158,9 @@ jobs:
       - name: Initialize database
         run: mysql -h 127.0.0.1 -u root -pTest1234! < simple-auctions/Database/script.sql
 
+      - name: Seed test admin
+        run: mysql -h 127.0.0.1 -u root -pTest1234! simple_auctions < simple-auctions/Database/seed-admin.sql
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
