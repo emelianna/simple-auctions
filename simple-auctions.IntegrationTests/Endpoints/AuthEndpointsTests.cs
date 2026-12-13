@@ -436,4 +436,32 @@ public class AuthEndpointsTests : DatabaseTestBase
         // Then
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task TM_AUTH_23_SqlInjectionInEmail_ReturnsUnauthorized()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+        // Given
+        var email = "testlogin@example.test";
+        var password = "Test1234!";
+        // Classic SQL injection: with string concatenation this would match every user.
+        var injectedEmail = "' OR '1'='1";
+        await Database.CreateUserAsync(email, password);
+        // The correct password is used on purpose: if the email were injectable,
+        // the query would return the seeded user and the login would succeed (200).
+        // When
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(injectedEmail, password));
+        // Then
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+
+        using var checkResponse = await client.GetAsync("/api/auth/login");
+        Assert.Equal(HttpStatusCode.Unauthorized, checkResponse.StatusCode);
+    }
 }
