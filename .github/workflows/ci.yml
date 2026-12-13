@@ -11,8 +11,35 @@ permissions:
 
 jobs:
 
+  dependency-check:
+    name: Dependency Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      # Fail on high (NU1903) and critical (NU1904) vulnerabilities.
+      # Low and moderate stay warnings: a transitive package may have no fix yet
+      # and would otherwise block every PR.
+      # Also fail if the check itself could not run (NU1900, NU1905),
+      # so a missing answer from the vulnerability source is not treated as safe.
+      - name: Restore with vulnerability gate
+        run: dotnet restore -warnaserror:NU1900,NU1903,NU1904,NU1905
+
+      - name: List vulnerable packages
+        if: always()
+        run: dotnet list package --vulnerable --include-transitive
+
   unit-tests:
     name: Unit Tests
+    needs: [dependency-check]
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
