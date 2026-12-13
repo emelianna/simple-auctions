@@ -14,6 +14,7 @@ public static class AuctionEndpoints
         group.MapGet("/{id:int}", GetAuctionByIdAsync);
         group.MapGet("/my-bids", GetMyBidAuctionsAsync);
         group.MapPost("", CreateAuctionAsync);
+        group.MapPost("/{id:int}/cancel", CancelAuctionAsync);
     }
     public static async Task<IResult> GetAuctionByIdAsync(int id, IAuctionRepository auctions, IBidRepository bids)
     {
@@ -63,5 +64,12 @@ public static class AuctionEndpoints
         if (userId is null) return Results.Unauthorized();
         // Get the auctions where the logged-in user is the seller
         return Results.Ok(await repository.GetBySeller(userId.Value));
+    }
+
+    public static async Task<IResult> CancelAuctionAsync(int id, HttpContext context, IAuctionRepository auctions, IUserRepository users)
+    {
+        int? userId = context.Session.GetInt32("UserId");
+        if (userId is null) return Results.Unauthorized();
+        return Results.Ok();
     }
 }

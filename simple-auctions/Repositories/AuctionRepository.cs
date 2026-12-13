@@ -114,4 +114,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         }
         return auctions;
     }
+
+    // Implemented with an integration test in a later step
+    public Task Cancel(int id) => throw new NotImplementedException();
 }
