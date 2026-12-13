@@ -22,8 +22,8 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(30);
 });
 builder.Services.AddProblemDetails();
-builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new UtcDateTimeOffsetConverter()));
+// builder.Services.ConfigureHttpJsonOptions(options =>
+//    options.SerializerOptions.Converters.Add(new UtcDateTimeOffsetConverter()));
 var app = builder.Build();
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
