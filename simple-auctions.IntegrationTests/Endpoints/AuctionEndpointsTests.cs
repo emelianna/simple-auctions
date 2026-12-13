@@ -314,6 +314,46 @@ public class AuctionEndpointsTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task TM_AUC_47_ListAuctions_StatusPlatformAndSort_WorkTogether()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int buyerId = await Database.CreateUserAsync("buyer@example.test", "Test1234!");
+        int expensive = await Database.CreateAuctionAsync("Spel Zelda", DateTime.UtcNow.AddDays(1), sellerId);
+        int cheap = await Database.CreateAuctionAsync("Spel Tetris", DateTime.UtcNow.AddDays(1), sellerId);
+        int ongoing = await Database.CreateAuctionAsync("Spel Super Mario", DateTime.UtcNow.AddDays(1), sellerId);
+        int playStation2 = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+
+        // Three auctions are for Game Boy
+        await Database.SetAuctionPlatformAsync(expensive, 4);
+        await Database.SetAuctionPlatformAsync(cheap, 4);
+        await Database.SetAuctionPlatformAsync(ongoing, 4);
+
+        await Database.CreateBidAsync(expensive, buyerId, 200m);
+        await Database.CreateBidAsync(cheap, buyerId, 100m);
+
+        // Three auctions are sold
+        await Database.SetAuctionStatusAsync(expensive, "Sold");
+        await Database.SetAuctionStatusAsync(cheap, "Sold");
+        await Database.SetAuctionStatusAsync(playStation2, "Sold");
+
+        // When
+        using var response = await client.GetAsync("/api/auctions?status=Sold&platformId=4&sort=price");
+
+        // Then
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        List<Auction>? auctions = await response.Content.ReadFromJsonAsync<List<Auction>>();
+        Assert.NotNull(auctions);
+        Assert.Equal(2, auctions.Count);
+        Assert.Equal(cheap, auctions[0].Id);
+        Assert.Equal(expensive, auctions[1].Id);
+    }
+
+    [Fact]
     public async Task TM_AUC_19_PostAuction_EndTimeWithoutTimezone_IsTreatedAsUtc()
     {
         // Setup
