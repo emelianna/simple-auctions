@@ -73,6 +73,7 @@ public static class AuctionEndpoints
         if (!await users.IsAdmin(userId.Value)) return Results.StatusCode(403);
         var auction = await auctions.GetById(id);
         if (auction is null) return Results.NotFound();
+        if (!await auctions.Cancel(id)) return Results.BadRequest(new { message = "Auction is not ongoing." });
         return Results.Ok();
     }
 }

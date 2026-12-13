@@ -116,5 +116,5 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     }
 
     // Implemented with an integration test in a later step
-    public Task Cancel(int id) => throw new NotImplementedException();
+    public Task<bool> Cancel(int id) => throw new NotImplementedException();
 }
