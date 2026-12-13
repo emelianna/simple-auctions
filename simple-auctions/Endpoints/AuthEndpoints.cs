@@ -14,9 +14,6 @@ public static class AuthEndpoints
         group.MapPost("", LoginUserAsync);
         group.MapGet("", CheckCurrentLoginAsync);
         group.MapDelete("", Logout);
-        // Temporary: SAST experiment, removed by revert.
-        group.MapGet("/canary", async ([AsParameters] LoginDto data, IUserRepository repository) =>
-            await repository.GetByEmail(data.Email));
     }
 
     public static IResult Logout(HttpContext context)

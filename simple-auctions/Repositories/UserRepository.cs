@@ -13,7 +13,8 @@ public class UserRepository(IConfiguration configuration) : IUserRepository
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            "SELECT id, email, password_hash FROM users WHERE email = '" + email + "';", connection);
+            "SELECT id, email, password_hash FROM users WHERE email = @email;", connection);
+        command.Parameters.AddWithValue("@email", email);
         await using var reader = await command.ExecuteReaderAsync();
         return await reader.ReadAsync()
             ? new User(reader.GetInt32("id"), reader.GetString("email"), reader.GetString("password_hash"))
