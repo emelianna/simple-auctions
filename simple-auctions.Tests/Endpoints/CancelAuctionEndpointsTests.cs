@@ -24,4 +24,28 @@ public class CancelAuctionEndpointsTests
         Assert.Equal(401, statusResult.StatusCode);
         await auctions.DidNotReceive().Cancel(Arg.Any<int>());
     }
+
+    [Fact]
+    public async Task TM_ADM_02_LoggedInNotAdmin_ReturnsForbidden()
+    {
+        // Setup
+        var auctions = Substitute.For<IAuctionRepository>();
+        var users = Substitute.For<IUserRepository>();
+        var context = new DefaultHttpContext();
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] { 0, 0, 0, 1 }; return true; });
+        context.Session = session;
+
+        // Given
+        users.IsAdmin(1).Returns(false);
+
+        // When
+        var result = await AuctionEndpoints.CancelAuctionAsync(1, context, auctions, users);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(403, statusResult.StatusCode);
+        await auctions.DidNotReceive().Cancel(Arg.Any<int>());
+    }
 }
