@@ -143,4 +143,17 @@ public class TestDatabase
 
         return Convert.ToInt32(platformId);
     }
+
+    public async Task SetAuctionStatusAsync(int auctionId, string status)
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            @"UPDATE auctions SET status = @status WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("@status", status);
+        command.Parameters.AddWithValue("@id", auctionId);
+
+        await command.ExecuteNonQueryAsync();
+    }
 }

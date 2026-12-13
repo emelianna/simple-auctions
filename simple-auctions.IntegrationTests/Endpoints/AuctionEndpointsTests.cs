@@ -216,6 +216,30 @@ public class AuctionEndpointsTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task TM_AUC_43_ListAuctions_StatusSold_ReturnsOnlySoldAuctions()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int ongoing = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int sold = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        await Database.SetAuctionStatusAsync(sold, "Sold");
+
+        // When
+        using var response = await client.GetAsync("/api/auctions?status=Sold");
+
+        // Then
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        List<Auction>? auctions = await response.Content.ReadFromJsonAsync<List<Auction>>();
+        Assert.NotNull(auctions);
+        Auction auction = Assert.Single(auctions);
+        Assert.Equal(sold, auction.Id);
+    }
+
+    [Fact]
     public async Task TM_AUC_19_PostAuction_EndTimeWithoutTimezone_IsTreatedAsUtc()
     {
         // Setup
