@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using NSubstitute;
 using SimpleAuctions.Endpoints;
+using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
 
 namespace SimpleAuctions.Tests.Endpoints;
@@ -46,6 +47,31 @@ public class CancelAuctionEndpointsTests
         // Then
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(403, statusResult.StatusCode);
+        await auctions.DidNotReceive().Cancel(Arg.Any<int>());
+    }
+
+    [Fact]
+    public async Task TM_ADM_05_AuctionNotFound_ReturnsNotFound()
+    {
+        // Setup
+        var auctions = Substitute.For<IAuctionRepository>();
+        var users = Substitute.For<IUserRepository>();
+        var context = new DefaultHttpContext();
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] { 0, 0, 0, 1 }; return true; });
+        context.Session = session;
+
+        // Given
+        users.IsAdmin(1).Returns(true);
+        auctions.GetById(999999).Returns((Auction?)null);
+
+        // When
+        var result = await AuctionEndpoints.CancelAuctionAsync(999999, context, auctions, users);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(404, statusResult.StatusCode);
         await auctions.DidNotReceive().Cancel(Arg.Any<int>());
     }
 }
