@@ -128,6 +128,15 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         return auctions;
     }
 
-    // Implemented with an integration test in a later step
-    public Task<bool> Cancel(int id) => throw new NotImplementedException();
+    // Check and update in one statement, so two admins cannot cancel at the same time
+    public async Task<bool> Cancel(int id)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(
+            "UPDATE auctions SET status = 'Cancelled' WHERE id = @id AND status = 'Ongoing';", connection);
+        command.Parameters.AddWithValue("@id", id);
+        int rowsChanged = await command.ExecuteNonQueryAsync();
+        return rowsChanged == 1;
+    }
 }
