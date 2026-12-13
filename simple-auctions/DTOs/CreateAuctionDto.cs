@@ -1,3 +1,3 @@
 namespace SimpleAuctions.DTOs;
 
-public record CreateAuctionDto(string Name, DateTimeOffset EndTime);
+public record CreateAuctionDto(int PlatformId, string Name, DateTimeOffset EndTime);
