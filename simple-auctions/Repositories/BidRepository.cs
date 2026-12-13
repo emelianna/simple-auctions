@@ -32,7 +32,7 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            "SELECT end_time, seller_id FROM auctions WHERE id = @id;", connection);
+            "SELECT end_time, seller_id, status FROM auctions WHERE id = @id;", connection);
         {
             command.Parameters.AddWithValue("@id", auctionId);
             await using var reader = await command.ExecuteReaderAsync();
@@ -46,7 +46,12 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
             string? endedError = BidRules.ValidateNotEnded(endTime, DateTimeOffset.UtcNow);
             if (endedError is not null)
                 return (null, endedError, true);
-
+            
+            var status = reader.GetString("status");
+            string? statusError = BidRules.ValidateAuctionStatus(status);
+            if (statusError is not null)
+                return (null, statusError, true);
+                
             string? sellerError = BidRules.ValidateNotSeller(sellerId, buyerId);
             if (sellerError is not null)
                 return (null, sellerError, true);
