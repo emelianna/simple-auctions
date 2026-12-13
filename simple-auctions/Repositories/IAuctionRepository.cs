@@ -5,7 +5,7 @@ namespace SimpleAuctions.Repositories;
 
 public interface IAuctionRepository
 {
-    Task<List<Auction>> GetAll(string? sort = null);
+    Task<List<Auction>> GetAll(string? sort = null, string? status = null);
     Task<Auction?> GetById(int id);
     Task<Auction> Create(int platformId, string name, DateTimeOffset endTime, int sellerId);
     Task<List<Auction>> GetByBidder(int buyerId);
