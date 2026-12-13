@@ -74,4 +74,29 @@ public class CancelAuctionEndpointsTests
         Assert.Equal(404, statusResult.StatusCode);
         await auctions.DidNotReceive().Cancel(Arg.Any<int>());
     }
+
+    [Fact]
+    public async Task TM_ADM_06_AuctionNotOngoing_ReturnsBadRequest()
+    {
+        // Setup
+        var auctions = Substitute.For<IAuctionRepository>();
+        var users = Substitute.For<IUserRepository>();
+        var context = new DefaultHttpContext();
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] { 0, 0, 0, 1 }; return true; });
+        context.Session = session;
+
+        // Given
+        users.IsAdmin(1).Returns(true);
+        auctions.GetById(1).Returns(new Auction(1, "Gammal synt", DateTimeOffset.UtcNow.AddDays(1), 2));
+        auctions.Cancel(1).Returns(false);
+
+        // When
+        var result = await AuctionEndpoints.CancelAuctionAsync(1, context, auctions, users);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(400, statusResult.StatusCode);
+    }
 }
