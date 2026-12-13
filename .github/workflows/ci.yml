@@ -36,21 +36,25 @@ jobs:
           category: "/language:csharp"
 
       # CodeQL succeeds even with findings, so this step is the gate.
-      # Fails on open high and critical alerts. Dismissed alerts are not counted.
+      # Lists all open alerts, fails only on high and critical alerts. Dismissed alerts are not counted.
       - name: Fail on open high and critical alerts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          alerts=$(gh api --paginate \
+          all=$(gh api --paginate \
             "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$GITHUB_REF&state=open&tool_name=CodeQL" \
             --jq '.[]
-              | select(.rule.security_severity_level == "high" or .rule.security_severity_level == "critical")
-              | [.rule.security_severity_level, .rule.id, "\(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)", .html_url]
+              | [(.rule.security_severity_level // .rule.severity), .rule.id, "\(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)", .html_url]
               | @tsv')
 
-          if [ -n "$alerts" ]; then
+          echo "All open alerts:"
+          echo "${all:-none}"
+
+          blocking=$(echo "$all" | grep -E '^(high|critical)'$'\t' || true)
+
+          if [ -n "$blocking" ]; then
             echo "::error::SAST gate failed: open high or critical code scanning alerts"
-            echo "$alerts"
+            echo "$blocking"
             exit 1
           fi
 
