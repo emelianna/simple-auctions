@@ -11,6 +11,51 @@ permissions:
 
 jobs:
 
+  sast:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      security-events: write # upload results and read alerts
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+          build-mode: none
+
+      - name: Run CodeQL analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:csharp"
+
+      # CodeQL succeeds even with findings, so this step is the gate.
+      # Fails on open high and critical alerts. Dismissed alerts are not counted.
+      - name: Fail on open high and critical alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          alerts=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$GITHUB_REF&state=open&tool_name=CodeQL" \
+            --jq '.[]
+              | select(.rule.security_severity_level == "high" or .rule.security_severity_level == "critical")
+              | [.rule.security_severity_level, .rule.id, "\(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)", .html_url]
+              | @tsv')
+
+          if [ -n "$alerts" ]; then
+            echo "::error::SAST gate failed: open high or critical code scanning alerts"
+            echo "$alerts"
+            exit 1
+          fi
+
+          echo "SAST gate passed: no open high or critical alerts"
+
   unit-tests:
     name: Unit Tests
     runs-on: ubuntu-latest
