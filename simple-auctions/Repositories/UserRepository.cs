@@ -45,4 +45,7 @@ public class UserRepository(IConfiguration configuration) : IUserRepository
         await command.ExecuteNonQueryAsync();
         return new User(checked((int)command.LastInsertedId), email, passwordHash);
     }
+
+    // Implemented with an integration test in a later step
+    public Task<bool> IsAdmin(int userId) => throw new NotImplementedException();
 }
