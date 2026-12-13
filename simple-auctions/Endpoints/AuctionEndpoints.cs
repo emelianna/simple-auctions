@@ -71,6 +71,8 @@ public static class AuctionEndpoints
         int? userId = context.Session.GetInt32("UserId");
         if (userId is null) return Results.Unauthorized();
         if (!await users.IsAdmin(userId.Value)) return Results.StatusCode(403);
+        var auction = await auctions.GetById(id);
+        if (auction is null) return Results.NotFound();
         return Results.Ok();
     }
 }
