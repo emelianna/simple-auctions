@@ -290,6 +290,30 @@ public class AuctionEndpointsTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task TM_AUC_46_ListAuctions_PlatformId_ReturnsOnlyThatPlatform()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int playStation2 = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int gameBoy = await Database.CreateAuctionAsync("Spel Tetris", DateTime.UtcNow.AddDays(1), sellerId);
+        await Database.SetAuctionPlatformAsync(gameBoy, 4);
+
+        // When
+        using var response = await client.GetAsync("/api/auctions?platformId=4");
+
+        // Then
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        List<Auction>? auctions = await response.Content.ReadFromJsonAsync<List<Auction>>();
+        Assert.NotNull(auctions);
+        Auction auction = Assert.Single(auctions);
+        Assert.Equal(gameBoy, auction.Id);
+    }
+
+    [Fact]
     public async Task TM_AUC_19_PostAuction_EndTimeWithoutTimezone_IsTreatedAsUtc()
     {
         // Setup

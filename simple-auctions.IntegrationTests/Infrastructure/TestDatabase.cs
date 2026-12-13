@@ -156,4 +156,17 @@ public class TestDatabase
 
         await command.ExecuteNonQueryAsync();
     }
+
+    public async Task SetAuctionPlatformAsync(int auctionId, int platformId)
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            @"UPDATE auctions SET platform_id = @platform_id WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("@platform_id", platformId);
+        command.Parameters.AddWithValue("@id", auctionId);
+
+        await command.ExecuteNonQueryAsync();
+    }
 }
