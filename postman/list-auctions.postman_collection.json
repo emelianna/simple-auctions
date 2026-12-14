@@ -233,7 +233,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"platformId\": 1,\n    \"name\": \"{{longName}}\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
+              "raw": "{\n    \"platformId\": 4,\n    \"name\": \"{{longName}}\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -794,6 +794,91 @@
             {
               "key": "sort",
               "value": "price"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-43-FilterByStatusSold",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-43: Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUC-43: ?status=Sold does not show the ongoing auction from Setup\", function () {",
+              "    const ids = pm.response.json().map(auction => auction.id);",
+              "    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get(\"auctionId\")));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions?status=Sold",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "Sold"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-46-FilterByPlatform",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUC-46: Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TM-AUC-46: ?platformId=4 shows only the Game Boy auction from Setup\", function () {",
+              "    const ids = pm.response.json().map(auction => auction.id);",
+              "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"longId\")));",
+              "    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get(\"auctionId\")));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions?platformId=4",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ],
+          "query": [
+            {
+              "key": "platformId",
+              "value": "4"
             }
           ]
         }
