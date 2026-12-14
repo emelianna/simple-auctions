@@ -508,5 +508,34 @@ public class AuctionEndpointsTests
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
         await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     }
+
+        [Fact] //TM-AUC-48
+    public async Task CreateAuction_ReturnsBadRequest_WhenDescriptionIs2001Chars()
+    {
+        // Given
+        var description2001 = new string('a', 2001);
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+        
+        var data = new CreateAuctionDto(1, "Test game", DateTimeOffset.UtcNow.AddDays(1), description2001);
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
+
+        await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<string?>());
+    }
+
 }
 
