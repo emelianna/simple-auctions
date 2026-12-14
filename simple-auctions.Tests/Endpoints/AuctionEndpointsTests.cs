@@ -510,7 +510,7 @@ public class AuctionEndpointsTests
     }
 
         [Fact] //TM-AUC-48
-    public async Task CreateAuction_ReturnsBadRequest_WhenDescriptionIs2001Chars()
+    public async Task TM_AUC_48_CreateAuction_ReturnsBadRequest_WhenDescriptionIs2001Chars()
     {
         // Given
         var description2001 = new string('a', 2001);
@@ -538,8 +538,8 @@ public class AuctionEndpointsTests
     }
 
 
-    [Fact] //TM-AUC-49
-    public async Task CreateAuction_ReturnsCreated_WhenNameIs2000Chars()
+    [Fact]
+    public async Task TM_AUC_49_CreateAuction_ReturnsCreated_WhenDescriptionIs2000Chars()
     {
         // Given
         var description2000 = new string ('a', 2000);
@@ -569,6 +569,34 @@ public class AuctionEndpointsTests
 
     }
 
+    [Fact]
+    public async Task TM_AUC_50_CreateAuction_ReturnsCreated_WhenDescriptionIsMissing()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
+        var context = new DefaultHttpContext();
 
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+        
+        var data = new CreateAuctionDto(1, "Test game", DateTimeOffset.UtcNow.AddDays(1));
+
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<string?>()).Returns(new Auction(1, "Test game", data.EndTime, 1, null));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
+
+        await auctionRepo.Received(1).Create(1, "Test game", data.EndTime, 1, null);
+
+    }
 }
 
