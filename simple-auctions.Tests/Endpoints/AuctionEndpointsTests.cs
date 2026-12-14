@@ -542,7 +542,7 @@ public class AuctionEndpointsTests
     public async Task TM_AUC_49_CreateAuction_ReturnsCreated_WhenDescriptionIs2000Chars()
     {
         // Given
-        var description2000 = new string ('a', 2000);
+        var description2000 = new string('a', 2000);
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var platformRepo = Substitute.For<IPlatformRepository>();
         platformRepo.Exists(Arg.Any<int>()).Returns(true);
