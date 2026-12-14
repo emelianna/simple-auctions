@@ -86,11 +86,16 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
         if (isBuyNow)
         {
             await using var update = new MySqlCommand(
-                @"UPDATE auctions SET status = 'Sold' WHERE id = @auction_id
+                @"UPDATE auctions SET status = 'Sold' WHERE id = @auction_id AND status = 'Ongoing'
                 ", connection, transaction
             );
             update.Parameters.AddWithValue("@auction_id", auctionId);
-            await update.ExecuteNonQueryAsync();
+            int rowsChanged = await update.ExecuteNonQueryAsync();
+            if (rowsChanged == 0)
+            {
+                error = BidRules.ValidateAuctionStatus("Sold");
+                return (null, error, true);
+            }
         }
         await transaction.CommitAsync();
         var bid = new Bid(checked((int)insert.LastInsertedId), amount, now, buyerId, auctionId);
