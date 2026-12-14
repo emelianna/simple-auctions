@@ -155,4 +155,27 @@ public class BidRepositoryTests : DatabaseTestBase
         Assert.NotEmpty(await repository.GetByAuction(auctionId));
         Assert.Equal("Sold", status);
     }
+
+    [Fact]
+    public async Task TM_BID_16_Create_BuyNowBidAboveBuyNowPrice_SavesBuyNowPrice()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Update to sold", DateTime.UtcNow.AddDays(1), userId);
+        await Sql($"UPDATE auctions SET buy_now = 500.00 WHERE id = {auctionId}");
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 600m, bidderId);
+
+        // Then
+        var status = await Scalar($"SELECT status FROM auctions WHERE id = {auctionId}");
+        var savedBid = Assert.Single(await repository.GetByAuction(auctionId));
+
+        Assert.True(found);
+        Assert.NotNull(bid);
+        Assert.Null(error);
+        Assert.Equal("Sold", status);
+        Assert.Equal(500m, savedBid.Amount);
+    }
 }
