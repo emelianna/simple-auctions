@@ -1,7 +1,9 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+COPY simple-auctions/SimpleAuctions.csproj simple-auctions/
+RUN dotnet restore simple-auctions/SimpleAuctions.csproj
 COPY simple-auctions/ simple-auctions/
-RUN dotnet publish simple-auctions/SimpleAuctions.csproj -c Release -o /publish
+RUN dotnet publish --no-restore simple-auctions/SimpleAuctions.csproj -c Release -o /publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
