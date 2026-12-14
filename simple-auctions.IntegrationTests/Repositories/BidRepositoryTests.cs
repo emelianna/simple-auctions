@@ -22,6 +22,14 @@ public class BidRepositoryTests : DatabaseTestBase
         return command.LastInsertedId;
     }
 
+    private async Task<object?> Scalar(string query)
+    {
+        await using var connection = new MySqlConnection(Database.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(query, connection);
+        return await command.ExecuteScalarAsync(); 
+    }
+
     [Fact]
     public async Task TM_BID_02_GetByAuction_ReturnsBidsHighestFirst()
     {
@@ -124,5 +132,27 @@ public class BidRepositoryTests : DatabaseTestBase
         Assert.Null(bid);
         Assert.Equal("Auction is not ongoing.", error);
         Assert.Empty(await repository.GetByAuction(auctionId));
+    }
+
+    [Fact]
+    public async Task TM_BID_15_Create_BuyNowBid_SavesBidAndSetsAuctionSold()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Update to sold", DateTime.UtcNow.AddDays(1), userId);
+        await Sql($"UPDATE auctions SET buy_now = 500.00 WHERE id = {auctionId}");
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 500m, bidderId);
+
+        // Then
+        var status = await Scalar($"SELECT status FROM auctions WHERE id = {auctionId}");
+        
+        Assert.True(found);
+        Assert.NotNull(bid);
+        Assert.Null(error);
+        Assert.NotEmpty(await repository.GetByAuction(auctionId));
+        Assert.Equal("Sold", status);
     }
 }
