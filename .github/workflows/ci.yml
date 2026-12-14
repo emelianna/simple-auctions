@@ -1,8 +1,6 @@
 name: .NET CI - Tests
 
 on:
-  push:
-    branches: [dev]
   pull_request:
     branches: [dev]
 
@@ -10,6 +8,27 @@ permissions:
   contents: read
 
 jobs:
+
+  gitleaks:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | tar -xz gitleaks
+
+      # Scans every commit in the history, not only the latest files.
+      # --redact hides found secrets in the log.
+      - name: Scan git history for secrets
+        run: ./gitleaks git --redact --verbose .
 
   dependency-check:
     name: Dependency Check
@@ -37,9 +56,68 @@ jobs:
         if: always()
         run: dotnet list package --vulnerable --include-transitive
 
+  sast:
+    name: SAST (CodeQL)
+    needs: [dependency-check, gitleaks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      security-events: write # upload results and read alerts
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+          build-mode: manual
+
+      # CodeQL watches this build, so it knows all types and packages.
+      - name: Build
+        run: dotnet build SimpleAuctions.slnx
+
+      - name: Run CodeQL analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:csharp"
+
+      # CodeQL succeeds even with findings, so this step is the gate.
+      # Lists all open alerts, fails only on high and critical alerts. Dismissed alerts are not counted.
+      - name: Fail on open high and critical alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          all=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$GITHUB_REF&state=open&tool_name=CodeQL" \
+            --jq '.[]
+              | [(.rule.security_severity_level // .rule.severity), .rule.id, "\(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)", .html_url]
+              | @tsv')
+
+          echo "All open alerts:"
+          echo "${all:-none}"
+
+          blocking=$(echo "$all" | grep -E '^(high|critical)'$'\t' || true)
+
+          if [ -n "$blocking" ]; then
+            echo "::error::SAST gate failed: open high or critical code scanning alerts"
+            echo "$blocking"
+            exit 1
+          fi
+
+          echo "SAST gate passed: no open high or critical alerts"
+
   unit-tests:
     name: Unit Tests
-    needs: [dependency-check]
+    needs: [sast]
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
