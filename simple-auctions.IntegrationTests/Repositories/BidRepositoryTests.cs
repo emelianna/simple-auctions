@@ -178,4 +178,26 @@ public class BidRepositoryTests : DatabaseTestBase
         Assert.Equal("Sold", status);
         Assert.Equal(500m, savedBid.Amount);
     }
+
+    [Fact]
+    public async Task TM_BID_17_Create_NormalBid_SavesBidAndKeepsAuctionOngoing()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Normal auction without buyNow", DateTime.UtcNow.AddDays(1), userId);
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 100m, bidderId);
+
+        // Then
+        var status = await Scalar($"SELECT status FROM auctions WHERE id = {auctionId}");
+        var savedBid = Assert.Single(await repository.GetByAuction(auctionId));
+
+        Assert.True(found);
+        Assert.NotNull(bid);
+        Assert.Null(error);
+        Assert.Equal("Ongoing", status);
+        Assert.Equal(100m, savedBid.Amount);
+    }
 }
