@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS auctions (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     platform_id INT NOT NULL,
     name VARCHAR (200) NOT NULL,
+    description VARCHAR (2000),
     seller_id    INT NOT NULL,
     start_amount DECIMAL(12,2) NOT NULL DEFAULT 1,
     buy_now      DECIMAL(12,2),
