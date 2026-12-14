@@ -73,10 +73,11 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
             amount = buyNow.Value;
         }  
         var now = DateTimeOffset.UtcNow;
+        await using var transaction = await connection.BeginTransactionAsync();
         await using var insert = new MySqlCommand("""
             INSERT INTO bids (amount, time, buyer_id, auction_id)
             VALUES (@amount, @time, @buyer, @auction_id);
-            """, connection);
+            """, connection, transaction);
         insert.Parameters.AddWithValue("@amount", amount);
         insert.Parameters.AddWithValue("@time", now.UtcDateTime);
         insert.Parameters.AddWithValue("@buyer", buyerId);
@@ -86,11 +87,12 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
         {
             await using var update = new MySqlCommand(
                 @"UPDATE auctions SET status = 'Sold' WHERE id = @auction_id
-                ", connection
+                ", connection, transaction
             );
             update.Parameters.AddWithValue("@auction_id", auctionId);
             await update.ExecuteNonQueryAsync();
         }
+        await transaction.CommitAsync();
         var bid = new Bid(checked((int)insert.LastInsertedId), amount, now, buyerId, auctionId);
         return (bid, null, true);
     }
