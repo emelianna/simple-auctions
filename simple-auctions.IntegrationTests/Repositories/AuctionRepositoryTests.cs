@@ -17,14 +17,14 @@ public class AuctionRepositoryTests : DatabaseTestBase
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
         int platformId = await Database.GetPlatformIdAsync();
         // When
-        Auction auction = await repository.Create(platformId, "En gammal synt", DateTimeOffset.UtcNow.AddDays(1), sellerId);
+        Auction auction = await repository.Create(platformId, "An old synth", DateTimeOffset.UtcNow.AddDays(1), sellerId);
         // Then
         Assert.True(auction.Id > 0);
 
         Auction? savedAuction = await repository.GetById(auction.Id);
         Assert.NotNull(savedAuction);
         Assert.Equal(auction.Id, savedAuction.Id);
-        Assert.Equal("En gammal synt", savedAuction.Name);
+        Assert.Equal("An old synth", savedAuction.Name);
         Assert.Equal(sellerId, savedAuction.SellerId);
     }
 
