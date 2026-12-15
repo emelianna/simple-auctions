@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using NSubstitute;
 using SimpleAuctions.Endpoints;
@@ -48,6 +49,9 @@ public class CancelAuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(403, statusResult.StatusCode);
         await auctions.DidNotReceive().Cancel(Arg.Any<int>());
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        Assert.Equal("Only admins can cancel auctions.", json.GetProperty("message").GetString());
     }
 
     [Fact]

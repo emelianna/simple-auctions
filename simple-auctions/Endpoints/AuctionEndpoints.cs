@@ -72,7 +72,7 @@ public static class AuctionEndpoints
     {
         int? userId = context.Session.GetInt32("UserId");
         if (userId is null) return Results.Unauthorized();
-        if (!await users.IsAdmin(userId.Value)) return Results.StatusCode(403);
+        if (!await users.IsAdmin(userId.Value)) return Results.Json(new { message = "Only admins can cancel auctions." }, statusCode: 403);
         var auction = await auctions.GetById(id);
         if (auction is null) return Results.NotFound();
         if (!await auctions.Cancel(id)) return Results.BadRequest(new { message = "Auction is not ongoing." });
