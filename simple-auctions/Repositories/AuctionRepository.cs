@@ -105,15 +105,15 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand("""
-           SELECT a.id, a.name, a.description, a.end_time,
-                  COUNT(b.id) AS bid_count,
-                  MAX(b.amount) AS current_price
-           FROM auctions a
-           LEFT JOIN bids b ON b.auction_id = a.id
-           WHERE a.seller_id = @sellerId
-           GROUP BY a.id, a.name, a.end_time
-           ORDER BY a.id;
-           """, connection);
+                                                   SELECT a.id, a.name, a.description, a.end_time, a.status,
+                                                          COUNT(b.id) AS bid_count,
+                                                          MAX(b.amount) AS current_price
+                                                   FROM auctions a
+                                                   LEFT JOIN bids b ON b.auction_id = a.id
+                                                   WHERE a.seller_id = @sellerId
+                                                   GROUP BY a.id, a.name, a.end_time, a.status
+                                                   ORDER BY a.id;
+                                                   """, connection);
         command.Parameters.AddWithValue("@sellerId", sellerId);
         await using var reader = await command.ExecuteReaderAsync();
         List<MyAuctionDto> auctions = [];
@@ -125,11 +125,12 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
                 new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),
                 reader.GetInt32("bid_count"),
                 reader.IsDBNull(reader.GetOrdinal("current_price")) ? null : reader.GetDecimal("current_price"),
+                reader.GetString("status"),
                 reader.IsDBNull(reader.GetOrdinal("description")) ? null : reader.GetString("description")));
         }
         return auctions;
     }
-
+    
     // Check and update in one statement, so two admins cannot cancel at the same time
     public async Task<bool> Cancel(int id)
     {
