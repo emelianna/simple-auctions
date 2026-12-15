@@ -60,7 +60,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         return await reader.ReadAsync() ? ReadAuction(reader) : null;
     }
 
-    public async Task<Auction> Create(int platformId, string name, DateTimeOffset endTime, int sellerId, string? description = null, decimal startAmount = 1)
+    public async Task<Auction> Create(int platformId, string name, DateTimeOffset endTime, int sellerId, string? description = null, decimal startAmount = 1, decimal? buyNowAmount = null)
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
