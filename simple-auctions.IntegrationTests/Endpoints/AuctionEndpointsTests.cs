@@ -455,6 +455,33 @@ public class AuctionEndpointsTests : DatabaseTestBase
         Assert.NotNull(auction);
         Assert.Equal(1m, await Database.GetStartAmountAsync(auction.Id));
     }
+
+    [Fact]
+    public async Task TM_AUC_69_PostAuction_WithBuyNowAmount_SavesItInDatabase()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        var email = "seller@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+        var platformId = await Database.GetPlatformIdAsync();
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // When
+        using var response = await client.PostAsJsonAsync("/api/auctions",
+        new { platformId, name = "Old guitar", endTime = DateTimeOffset.UtcNow.AddDays(1), startAmount = 100, buyNowAmount = 300 });
+
+        // Then
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Auction? auction = await response.Content.ReadFromJsonAsync<Auction>();
+        Assert.NotNull(auction);
+        Assert.Equal(300m, await Database.GetBuyNowAmountAsync(auction.Id));
+    }
 }
 
 
