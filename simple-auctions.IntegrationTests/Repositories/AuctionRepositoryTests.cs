@@ -114,14 +114,14 @@ public class AuctionRepositoryTests : DatabaseTestBase
         int platformId = await Database.GetPlatformIdAsync();
         string description = "This is some description";
         // When
-        Auction auction = await repository.Create(platformId, "En gammal synt", DateTimeOffset.UtcNow.AddDays(1), sellerId, description);
+        Auction auction = await repository.Create(platformId, "An old synth", DateTimeOffset.UtcNow.AddDays(1), sellerId, description);
         // Then
         Assert.True(auction.Id > 0);
 
         Auction? savedAuction = await repository.GetById(auction.Id);
         Assert.NotNull(savedAuction);
         Assert.Equal(auction.Id, savedAuction.Id);
-        Assert.Equal("En gammal synt", savedAuction.Name);
+        Assert.Equal("An old synth", savedAuction.Name);
         Assert.Equal(sellerId, savedAuction.SellerId);
         Assert.Equal(description, savedAuction.Description);
     }
@@ -136,14 +136,14 @@ public class AuctionRepositoryTests : DatabaseTestBase
         int platformId = await Database.GetPlatformIdAsync();
         string? description = null;
         // When
-        Auction auction = await repository.Create(platformId, "En gammal synt", DateTimeOffset.UtcNow.AddDays(1), sellerId, description);
+        Auction auction = await repository.Create(platformId, "An old synth", DateTimeOffset.UtcNow.AddDays(1), sellerId, description);
         // Then
         Assert.True(auction.Id > 0);
 
         Auction? savedAuction = await repository.GetById(auction.Id);
         Assert.NotNull(savedAuction);
         Assert.Equal(auction.Id, savedAuction.Id);
-        Assert.Equal("En gammal synt", savedAuction.Name);
+        Assert.Equal("An old synth", savedAuction.Name);
         Assert.Equal(sellerId, savedAuction.SellerId);
         Assert.Equal(description, savedAuction.Description);
     }

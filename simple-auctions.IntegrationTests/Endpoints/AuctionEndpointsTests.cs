@@ -18,7 +18,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         using var client = factory.CreateClient();
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId = await Database.CreateAuctionAsync("Test game", DateTime.UtcNow.AddDays(1), sellerId);
         // When
         using var response = await client.GetAsync($"/api/auctions/{auctionId}");
         // Then
@@ -40,7 +40,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         using var client = factory.CreateClient();
         //Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(-1), sellerId);
+        int auctionId = await Database.CreateAuctionAsync("Test game", DateTime.UtcNow.AddDays(-1), sellerId);
         int buyer1Id = await Database.CreateUserAsync("buyer1@example.test", "Test1234!");
         int buyer2Id = await Database.CreateUserAsync("buyer2@example.test", "Test1234!");
         await Database.CreateBidAsync(auctionId, buyer1Id, 150m);
@@ -70,7 +70,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         using var client = factory.CreateClient();
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId = await Database.CreateAuctionAsync("Test game", DateTime.UtcNow.AddDays(1), sellerId);
         int buyer1Id = await Database.CreateUserAsync("buyer1@example.test", "Test1234!");
         int buyer2Id = await Database.CreateUserAsync("buyer2@example.test", "Test1234!");
         await Database.CreateBidAsync(auctionId, buyer1Id, 150m);
@@ -100,7 +100,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         using var client = factory.CreateClient();
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(-1), sellerId);
+        int auctionId = await Database.CreateAuctionAsync("Test game", DateTime.UtcNow.AddDays(-1), sellerId);
         // When
         using var response = await client.GetAsync($"/api/auctions/{auctionId}");
         // Then
@@ -390,7 +390,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
         string description = "This is some description";
-        int auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(1), sellerId, description);
+        int auctionId = await Database.CreateAuctionAsync("Test game", DateTime.UtcNow.AddDays(1), sellerId, description);
         // When
         using var response = await client.GetAsync($"/api/auctions/{auctionId}");
         // Then
