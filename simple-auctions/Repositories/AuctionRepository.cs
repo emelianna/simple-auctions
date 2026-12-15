@@ -129,4 +129,26 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         }
         return auctions;
     }
+
+    // Check and update in one statement, so two admins cannot cancel at the same time
+    public async Task<bool> Cancel(int id)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(
+            "UPDATE auctions SET status = 'Cancelled' WHERE id = @id AND status = 'Ongoing';", connection);
+        command.Parameters.AddWithValue("@id", id);
+        int rowsChanged = await command.ExecuteNonQueryAsync();
+        return rowsChanged == 1;
+    }
+
+    public async Task<string?> GetStatus(int id)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(
+            "SELECT status FROM auctions WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("@id", id);
+        return await command.ExecuteScalarAsync() as string;
+    }
 }

@@ -14,6 +14,7 @@ public static class AuctionEndpoints
         group.MapGet("/{id:int}", GetAuctionByIdAsync);
         group.MapGet("/my-bids", GetMyBidAuctionsAsync);
         group.MapPost("", CreateAuctionAsync);
+        group.MapPost("/{id:int}/cancel", CancelAuctionAsync);
     }
     public static async Task<IResult> GetAuctionByIdAsync(int id, IAuctionRepository auctions, IBidRepository bids)
     {
@@ -21,12 +22,15 @@ public static class AuctionEndpoints
         if (auction is null) return Results.NotFound();
         var history = await bids.GetByAuction(id);
         bool ended = DateTimeOffset.UtcNow >= auction.EndTime;
+        var status = await auctions.GetStatus(id);
+        bool cancelled = status == "Cancelled";
         var highest = history.FirstOrDefault();
         return Results.Ok(new
         {
             auction.Id, auction.Name, auction.Description, auction.EndTime, auction.SellerId,
             ended, currentPrice = highest?.Amount,
-            winnerId = ended ? highest?.BuyerId : null,
+            winnerId = ended && !cancelled ? highest?.BuyerId : null,
+            status,
             bids = history
         });
     }
@@ -65,5 +69,16 @@ public static class AuctionEndpoints
         if (userId is null) return Results.Unauthorized();
         // Get the auctions where the logged-in user is the seller
         return Results.Ok(await repository.GetBySeller(userId.Value));
+    }
+
+    public static async Task<IResult> CancelAuctionAsync(int id, HttpContext context, IAuctionRepository auctions, IUserRepository users)
+    {
+        int? userId = context.Session.GetInt32("UserId");
+        if (userId is null) return Results.Unauthorized();
+        if (!await users.IsAdmin(userId.Value)) return Results.Json(new { message = "Only admins can cancel auctions." }, statusCode: 403);
+        var auction = await auctions.GetById(id);
+        if (auction is null) return Results.NotFound();
+        if (!await auctions.Cancel(id)) return Results.BadRequest(new { message = "Auction is not ongoing." });
+        return Results.Ok();
     }
 }
