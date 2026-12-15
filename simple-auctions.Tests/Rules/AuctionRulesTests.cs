@@ -59,5 +59,72 @@ public class AuctionRulesTests
         Assert.Equal("Start amount must be at most 9999999999.99.", result);
     }
 
+    [Theory]
+    [InlineData("TM-AUC-62", 50, 100)]
+    [InlineData("TM-AUC-62", 99.99, 100)]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
+    public void ValidateBuyNowAmount_BelowStartAmount_ReturnsError(string tmId, decimal buyNowAmount, decimal startAmount)
+    {
+        // When
+        var result = AuctionRules.ValidateBuyNowAmount(buyNowAmount, startAmount);
 
+        // Then
+        Assert.Equal("Buy now amount must be at least the start amount.", result);
+    }
+
+    [Fact]
+    public void TM_AUC_63_ValidateBuyNowAmount_EqualStartAmount_ReturnsNull()
+    {
+        // Given
+        decimal buyNowAmount = 100m;
+        decimal startAmount = 100m;
+
+        // When
+        var result = AuctionRules.ValidateBuyNowAmount(buyNowAmount, startAmount);
+
+        // Then
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void TM_AUC_64_ValidateBuyNowAmount_ThreeDecimals_ReturnsError()
+    {
+        // Given
+        decimal buyNowAmount = 100.555m;
+        decimal startAmount = 100m;
+
+        // When
+        var result = AuctionRules.ValidateBuyNowAmount(buyNowAmount, startAmount);
+
+        // Then
+        Assert.Equal("Buy now amount must have at most two decimal places.", result);
+    }
+
+    [Fact]
+    public void TM_AUC_65_ValidateBuyNowAmount_TooLargeAmount_ReturnsError()
+    {
+        // Given
+        decimal buyNowAmount = 10000000000m;
+        decimal startAmount = 100m;
+
+        // When
+        var result = AuctionRules.ValidateBuyNowAmount(buyNowAmount, startAmount);
+
+        // Then
+        Assert.Equal("Buy now amount must be at most 9999999999.99.", result);
+    }
+
+    [Fact]
+    public void TM_AUC_66_ValidateBuyNowAmount_NoBuyNowAmount_ReturnsNull()
+    {
+        // Given
+        decimal? buyNowAmount = null;
+        decimal startAmount = 100m;
+
+        // When
+        var result = AuctionRules.ValidateBuyNowAmount(buyNowAmount, startAmount);
+
+        // Then
+        Assert.Null(result);
+    }
 }
