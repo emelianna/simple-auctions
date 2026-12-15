@@ -65,11 +65,12 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand("""
-            INSERT INTO auctions (platform_id, name, description, end_time, seller_id) VALUES (@platform_id, @name, @description, @end, @seller);
+            INSERT INTO auctions (platform_id, name, description, start_amount, end_time, seller_id) VALUES (@platform_id, @name, @description, @start_amount, @end, @seller);
             """, connection);
         command.Parameters.AddWithValue("@platform_id", platformId);
         command.Parameters.AddWithValue("@name", name);
         command.Parameters.AddWithValue("@description", description);
+        command.Parameters.AddWithValue("@start_amount", startAmount);
         command.Parameters.AddWithValue("@end", endTime.UtcDateTime);
         command.Parameters.AddWithValue("@seller", sellerId);
         
