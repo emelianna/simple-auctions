@@ -31,4 +31,17 @@ public class AuctionRulesTests
         // Then
         Assert.Null(result);
     }
+
+    [Theory]
+    [InlineData("TM-AUC-60", 1.001)]
+    [InlineData("TM-AUC-60", 99.999)]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
+    public void ValidateStartAmount_MoreThanTwoDecimals_ReturnsError(string tmId, decimal startAmount)
+    {
+        // When
+        var result = AuctionRules.ValidateStartAmount(startAmount);
+
+        // Then
+        Assert.Equal("Start amount must have at most two decimal places.", result);
+    }
 }
