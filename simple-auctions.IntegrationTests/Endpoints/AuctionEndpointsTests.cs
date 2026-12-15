@@ -400,6 +400,61 @@ public class AuctionEndpointsTests : DatabaseTestBase
         Assert.Equal(auctionId, json.GetProperty("id").GetInt32());
         Assert.Equal(description, json.GetProperty("description").GetString());
     }
+
+    
+    [Fact]
+    public async Task TM_AUC_58_PostAuction_WithStartAmount_SavesItInDatabase()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        var email = "seller@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+        var platformId = await Database.GetPlatformIdAsync();
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // When
+        using var response = await client.PostAsJsonAsync("/api/auctions",
+        new { platformId, name = "Old guitar", endTime = DateTimeOffset.UtcNow.AddDays(1), startAmount = 100 });
+
+        // Then
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Auction? auction = await response.Content.ReadFromJsonAsync<Auction>();
+        Assert.NotNull(auction);
+        Assert.Equal(100m, await Database.GetStartAmountAsync(auction.Id));
+    }
+
+    [Fact]
+    public async Task TM_AUC_59_PostAuction_WithoutStartAmount_SavesOne()
+    {
+        // Setup
+        using var factory = new ApiFactory(Database);
+        using var client = factory.CreateClient();
+
+        // Given
+        var email = "seller@example.test";
+        var password = "Test1234!";
+        await Database.CreateUserAsync(email, password);
+        var platformId = await Database.GetPlatformIdAsync();
+        using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        // Guard: checking that login succeeded
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // When
+        using var response = await client.PostAsJsonAsync("/api/auctions",
+        new { platformId, name = "Old guitar", endTime = DateTimeOffset.UtcNow.AddDays(1) });
+
+        // Then
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Auction? auction = await response.Content.ReadFromJsonAsync<Auction>();
+        Assert.NotNull(auction);
+        Assert.Equal(1m, await Database.GetStartAmountAsync(auction.Id));
+    }
 }
 
 
