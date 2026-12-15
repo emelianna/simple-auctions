@@ -33,8 +33,8 @@ public class MyAuctionsTests
         var repository = Substitute.For<IAuctionRepository>();
         var auctions = new List<MyAuctionDto>
         {
-            new(1, "Ej påbörjad", DateTimeOffset.UtcNow.AddDays(1), 0, null),    // no bids
-            new(2, "Avslutad", DateTimeOffset.UtcNow.AddDays(-1), 2, 250m)       // 2 bids, highest 250
+            new(1, "Not started", DateTimeOffset.UtcNow.AddDays(1), 0, null, "Ongoing"),   // no bids
+            new(2, "Ended", DateTimeOffset.UtcNow.AddDays(-1), 2, 250m, "Ended")            // 2 bids, highest 250
         };
         repository.GetBySeller(2).Returns(auctions); // auctions where user 2 is the seller
 
