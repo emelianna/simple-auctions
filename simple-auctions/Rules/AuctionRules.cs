@@ -8,7 +8,10 @@ public static class AuctionRules
             return "Start amount must be at least 1.";
 
         if (decimal.Round(startAmount, 2) != startAmount)
-            return "Start amount must have at most two decimal places.";  
+            return "Start amount must have at most two decimal places.";
+            
+        if (startAmount > 9999999999.99m)
+            return "Start amount must be at most 9999999999.99.";  
 
         return null;
     }
