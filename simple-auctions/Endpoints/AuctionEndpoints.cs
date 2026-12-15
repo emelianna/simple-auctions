@@ -22,12 +22,14 @@ public static class AuctionEndpoints
         if (auction is null) return Results.NotFound();
         var history = await bids.GetByAuction(id);
         bool ended = DateTimeOffset.UtcNow >= auction.EndTime;
+        var status = await auctions.GetStatus(id);
+        bool cancelled = status == "Cancelled";
         var highest = history.FirstOrDefault();
         return Results.Ok(new
         {
             auction.Id, auction.Name, auction.EndTime, auction.SellerId,
             ended, currentPrice = highest?.Amount,
-            winnerId = ended ? highest?.BuyerId : null,
+            winnerId = ended && !cancelled ? highest?.BuyerId : null,
             bids = history
         });
     }

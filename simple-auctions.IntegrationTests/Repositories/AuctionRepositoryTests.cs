@@ -168,4 +168,24 @@ public class AuctionRepositoryTests : DatabaseTestBase
         var bidsAfterCancel = await bids.GetByAuction(auctionId);
         Assert.Equal(2, bidsAfterCancel.Count);
     }
+
+    [Theory]
+    [InlineData("Ongoing")]
+    [InlineData("Cancelled")]
+    public async Task TM_ADM_08_GetStatus_ReturnsStatusFromDatabase(string status)
+    {
+        // Setup
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+
+        // Given
+        int sellerId = await Database.CreateUserAsync($"status-{status}@example.test", "Test1234!");
+        int auctionId = await Database.CreateAuctionAsync("Status", DateTime.UtcNow.AddDays(1), sellerId);
+        await Database.SetAuctionStatusAsync(auctionId, status);
+
+        // When
+        string? result = await repository.GetStatus(auctionId);
+
+        // Then
+        Assert.Equal(status, result);
+    }
 }

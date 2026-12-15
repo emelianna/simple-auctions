@@ -11,4 +11,5 @@ public interface IAuctionRepository
     Task<List<Auction>> GetByBidder(int buyerId);
     Task<List<MyAuctionDto>> GetBySeller(int sellerId);
     Task<bool> Cancel(int id);
+    Task<string?> GetStatus(int id);
 }

@@ -139,4 +139,14 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         int rowsChanged = await command.ExecuteNonQueryAsync();
         return rowsChanged == 1;
     }
+
+    public async Task<string?> GetStatus(int id)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(
+            "SELECT status FROM auctions WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("@id", id);
+        return await command.ExecuteScalarAsync() as string;
+    }
 }
