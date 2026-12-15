@@ -35,7 +35,7 @@ public class BidRepositoryTests : DatabaseTestBase
     {
         // Setup
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
-        var auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(1), (int)userId);
+        var auctionId = await Database.CreateAuctionAsync("Test game", DateTime.UtcNow.AddDays(1), (int)userId);
         await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
 
         // When
@@ -53,7 +53,7 @@ public class BidRepositoryTests : DatabaseTestBase
     {
         // Setup
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
-        var auctionId = await Database.CreateAuctionAsync("Spel utan bud", DateTime.UtcNow.AddDays(1), (int)userId);
+        var auctionId = await Database.CreateAuctionAsync("Game without bids", DateTime.UtcNow.AddDays(1), (int)userId);
 
         // When
         var bids = await repository.GetByAuction((int)auctionId);
@@ -68,7 +68,7 @@ public class BidRepositoryTests : DatabaseTestBase
         // Setup
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
         var bidderId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it2@test.test', 'x');");
-        var auctionId = await Database.CreateAuctionAsync("Testspel", DateTime.UtcNow.AddDays(1), (int)userId);
+        var auctionId = await Database.CreateAuctionAsync("Test game", DateTime.UtcNow.AddDays(1), (int)userId);
         await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {bidderId}, {auctionId}), (300, NOW(), {bidderId}, {auctionId}), (200, NOW(), {bidderId}, {auctionId});");
 
         // When
@@ -86,7 +86,7 @@ public class BidRepositoryTests : DatabaseTestBase
     {
         // Setup
         var userId = await Database.CreateUserAsync("ended@test.test", "Test1234!");
-        var auctionId = await Database.CreateAuctionAsync("Slutad auktion", DateTime.UtcNow.AddMinutes(-1), userId);
+        var auctionId = await Database.CreateAuctionAsync("Ended auction", DateTime.UtcNow.AddMinutes(-1), userId);
 
         // When
         var (bid, error, found) = await repository.Create(auctionId, 500m, userId);

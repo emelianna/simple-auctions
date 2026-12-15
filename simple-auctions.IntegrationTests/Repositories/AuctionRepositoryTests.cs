@@ -156,7 +156,7 @@ public class AuctionRepositoryTests : DatabaseTestBase
 
         // Given
         int sellerId = await Database.CreateUserAsync("cancel-seller@example.test", "Test1234!");
-        int auctionId = await Database.CreateAuctionAsync("Avbryts", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId = await Database.CreateAuctionAsync("To be cancelled", DateTime.UtcNow.AddDays(1), sellerId);
 
         // When
         bool cancelled = await repository.Cancel(auctionId);
@@ -178,7 +178,7 @@ public class AuctionRepositoryTests : DatabaseTestBase
 
         // Given
         int sellerId = await Database.CreateUserAsync($"cancel-{status}@example.test", "Test1234!");
-        int auctionId = await Database.CreateAuctionAsync("Inte pågående", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId = await Database.CreateAuctionAsync("Not ongoing", DateTime.UtcNow.AddDays(1), sellerId);
         await Database.SetAuctionStatusAsync(auctionId, status);
 
         // When
@@ -200,7 +200,7 @@ public class AuctionRepositoryTests : DatabaseTestBase
         // Given
         int sellerId = await Database.CreateUserAsync("cancel-bids-seller@example.test", "Test1234!");
         int bidderId = await Database.CreateUserAsync("cancel-bids-bidder@example.test", "Test1234!");
-        int auctionId = await Database.CreateAuctionAsync("Avbryts med bud", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId = await Database.CreateAuctionAsync("Cancelled with bids", DateTime.UtcNow.AddDays(1), sellerId);
         await Database.CreateBidAsync(auctionId, bidderId, 100);
         await Database.CreateBidAsync(auctionId, bidderId, 200);
 
