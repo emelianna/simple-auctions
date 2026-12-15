@@ -1041,6 +1041,244 @@
       "response": []
     },
     {
+      "name": "TM-AUC-48-Description2001Chars",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Felmeddelandet är rätt\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.message).to.eql(\"Description can be at most 2000 characters.\");",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"description2001\", \"0123456789\".repeat(200) + \"0\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"description\": \"{{description2001}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-49-Description2000Chars",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status är 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Beskrivningen sparas med 2000 tecken\", function () {",
+              "    const auction = pm.response.json();",
+              "    pm.expect(auction.description).to.eql(pm.collectionVariables.get(\"description2000\"));",
+              "    pm.expect(auction.description.length).to.eql(2000);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"description2000\", \"0123456789\".repeat(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"description\": \"{{description2000}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-50-MissingDescription",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status är 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Beskrivningen är null när den saknas\", function () {",
+              "    const auction = pm.response.json();",
+              "    pm.expect(auction.description).to.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-51-WithDescription",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status är 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Beskrivningen sparas utan mellanslag runt\", function () {",
+              "    const auction = pm.response.json();",
+              "    pm.expect(auction.description).to.eql(\"Fin gitarr i gott skick\");",
+              "    pm.collectionVariables.set(\"descriptionAuctionId\", auction.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"description\": \"  Fin gitarr i gott skick  \"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-53-GetByIdReturnsDescription",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status är 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"GET visar beskrivningen\", function () {",
+              "    const auction = pm.response.json();",
+              "    pm.expect(auction.id).to.eql(Number(pm.collectionVariables.get(\"descriptionAuctionId\")));",
+              "    pm.expect(auction.description).to.eql(\"Fin gitarr i gott skick\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{descriptionAuctionId}}",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{descriptionAuctionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Logout",
       "event": [
         {
@@ -1148,6 +1386,18 @@
     },
     {
       "key": "expectedEndTimeUtc",
+      "value": ""
+    },
+    {
+      "key": "description2000",
+      "value": ""
+    },
+    {
+      "key": "description2001",
+      "value": ""
+    },
+    {
+      "key": "descriptionAuctionId",
       "value": ""
     }
   ]

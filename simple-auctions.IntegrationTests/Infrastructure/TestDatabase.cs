@@ -91,17 +91,18 @@ public class TestDatabase
         return await command.ExecuteNonQueryAsync();
     }
 
-    public async Task<int> CreateAuctionAsync(string name, DateTime endTimeUtc, int sellerId)
+    public async Task<int> CreateAuctionAsync(string name, DateTime endTimeUtc, int sellerId, string? description = null)
     {
         await using var connection = new MySqlConnection(ConnectionString);
         await connection.OpenAsync();
 
         await using var command = new MySqlCommand(
             @"
-            INSERT INTO auctions (platform_id, name, created_at, end_time, seller_id)
-            VALUES ((SELECT MIN(id) FROM platforms), @name, @created_at, @end_time, @seller_id);", connection);
+            INSERT INTO auctions (platform_id, name, description, created_at, end_time, seller_id)
+            VALUES ((SELECT MIN(id) FROM platforms), @name, @description, @created_at, @end_time, @seller_id);", connection);
 
         command.Parameters.AddWithValue("@name", name);
+        command.Parameters.AddWithValue("@description", description);
         command.Parameters.AddWithValue("@end_time", endTimeUtc);
         command.Parameters.AddWithValue("@seller_id", sellerId);
         command.Parameters.AddWithValue("@created_at", endTimeUtc.AddDays(-1));

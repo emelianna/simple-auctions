@@ -7,7 +7,7 @@ public interface IAuctionRepository
 {
     Task<List<Auction>> GetAll(string? sort = null, string? status = null, int? platformId = null);
     Task<Auction?> GetById(int id);
-    Task<Auction> Create(int platformId, string name, DateTimeOffset endTime, int sellerId);
+    Task<Auction> Create(int platformId, string name, DateTimeOffset endTime, int sellerId, string? description = null);
     Task<List<Auction>> GetByBidder(int buyerId);
     Task<List<MyAuctionDto>> GetBySeller(int sellerId);
     Task<bool> Cancel(int id);

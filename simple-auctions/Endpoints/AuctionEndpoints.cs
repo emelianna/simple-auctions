@@ -27,7 +27,7 @@ public static class AuctionEndpoints
         var highest = history.FirstOrDefault();
         return Results.Ok(new
         {
-            auction.Id, auction.Name, auction.EndTime, auction.SellerId,
+            auction.Id, auction.Name, auction.Description, auction.EndTime, auction.SellerId,
             ended, currentPrice = highest?.Amount,
             winnerId = ended && !cancelled ? highest?.BuyerId : null,
             status,
@@ -45,13 +45,15 @@ public static class AuctionEndpoints
         if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
+        if (data.Description?.Trim().Length > 2000)
+            return Results.BadRequest(new { message = "Description can be at most 2000 characters." });
         if (data.EndTime > DateTimeOffset.UtcNow.AddDays(7))
                 return Results.BadRequest(new { message = "endTime can be at most 7 days from now." });
         if (!PlatformRules.Validate(data.PlatformId))
             return Results.BadRequest(new { message = "PlatformId number has to be higher than 0."});
         if (!await platformRepository.Exists(data.PlatformId))
             return Results.BadRequest(new { message = "Platform does not exist."});
-        var auction = await auctionRepository.Create(data.PlatformId ,data.Name.Trim(), data.EndTime, sellerId.Value);
+        var auction = await auctionRepository.Create(data.PlatformId, data.Name.Trim(), data.EndTime, sellerId.Value, data.Description?.Trim());
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
     public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)
