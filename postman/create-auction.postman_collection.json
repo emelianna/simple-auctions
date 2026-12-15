@@ -106,14 +106,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 201 Created\", function () {",
+              "pm.test(\"Status is 201 Created\", function () {",
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"Svaret innehåller den nya auktionen\", function () {",
+              "pm.test(\"Response contains the new auction\", function () {",
               "    const auction = pm.response.json();",
               "    pm.expect(auction.id).to.be.a(\"number\");",
-              "    pm.expect(auction.name).to.eql(\"En gammal synt\");",
+              "    pm.expect(auction.name).to.eql(\"An old synth\");",
               "    pm.expect(auction.sellerId).to.be.a(\"number\");",
               "});"
             ]
@@ -125,7 +125,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"An old synth\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -153,11 +153,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});",
               "",
-              "pm.test(\"Felmeddelandet är rätt\", function () {",
+              "pm.test(\"Error message is correct\", function () {",
               "    const body = pm.response.json();",
               "    pm.expect(body.message).to.eql(\"Name (1–200 characters) and a future endTime are required.\");",
               "});"
@@ -198,11 +198,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});",
               "",
-              "pm.test(\"Felmeddelandet är rätt\", function () {",
+              "pm.test(\"Error message is correct\", function () {",
               "    const body = pm.response.json();",
               "    pm.expect(body.message).to.eql(\"Name (1–200 characters) and a future endTime are required.\");",
               "});"
@@ -243,11 +243,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});",
               "",
-              "pm.test(\"Felmeddelandet är rätt\", function () {",
+              "pm.test(\"Error message is correct\", function () {",
               "    const body = pm.response.json();",
               "    pm.expect(body.message).to.eql(\"Name (1–200 characters) and a future endTime are required.\");",
               "});"
@@ -288,11 +288,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 201 Created\", function () {",
+              "pm.test(\"Status is 201 Created\", function () {",
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"Namnet sparas med 200 tecken\", function () {",
+              "pm.test(\"Name is saved with 200 characters\", function () {",
               "    const auction = pm.response.json();",
               "    pm.expect(auction.name).to.eql(pm.collectionVariables.get(\"name200\"));",
               "    pm.expect(auction.name.length).to.eql(200);",
@@ -343,11 +343,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});",
               "",
-              "pm.test(\"Felmeddelandet är rätt\", function () {",
+              "pm.test(\"Error message is correct\", function () {",
               "    const body = pm.response.json();",
               "    pm.expect(body.message).to.eql(\"Name (1–200 characters) and a future endTime are required.\");",
               "});"
@@ -397,14 +397,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 201 Created\", function () {",
+              "pm.test(\"Status is 201 Created\", function () {",
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"Mellanslagen runt namnet tas bort\", function () {",
+              "pm.test(\"Spaces around the name are removed\", function () {",
               "    const auction = pm.response.json();",
-              "    pm.expect(auction.name).to.eql(\"Gammal gitarr\");",
-              "    pm.expect(auction.name.length).to.eql(13);",
+              "    pm.expect(auction.name).to.eql(\"Old guitar\");",
+              "    pm.expect(auction.name.length).to.eql(10);",
               "});"
             ]
           }
@@ -415,7 +415,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"  Gammal gitarr  \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"  Old guitar  \",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -443,11 +443,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});",
               "",
-              "pm.test(\"Felmeddelandet är rätt\", function () {",
+              "pm.test(\"Error message is correct\", function () {",
               "    const body = pm.response.json();",
               "    pm.expect(body.message).to.eql(\"Name (1–200 characters) and a future endTime are required.\");",
               "});"
@@ -469,7 +469,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"2020-01-01T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Old guitar\",\r\n    \"endTime\": \"2020-01-01T12:00:00Z\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -515,7 +515,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTimeWithOffset}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Old guitar\",\r\n    \"endTime\": \"{{futureEndTimeWithOffset}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -560,7 +560,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTimeWithoutTimezone}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Old guitar\",\r\n    \"endTime\": \"{{futureEndTimeWithoutTimezone}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -588,7 +588,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -609,7 +609,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"imorgon\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Old guitar\",\r\n    \"endTime\": \"tomorrow\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -637,11 +637,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});",
               "",
-              "pm.test(\"Felmeddelandet är rätt\", function () {",
+              "pm.test(\"Error message is correct\", function () {",
               "    const body = pm.response.json();",
               "    pm.expect(body.message).to.eql(\"Name (1–200 characters) and a future endTime are required.\");",
               "});"
@@ -663,7 +663,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Old guitar\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -691,13 +691,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 201 Created\", function () {",
+              "pm.test(\"Status is 201 Created\", function () {",
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"Säljaren är den inloggade, inte den i body\", function () {",
+              "pm.test(\"Seller is the logged-in user, not the one in the body\", function () {",
               "    const auction = pm.response.json();",
-              "    pm.expect(auction.name).to.eql(\"Lurad auktion\");",
+              "    pm.expect(auction.name).to.eql(\"Fake auction\");",
               "    pm.expect(auction.sellerId).to.not.eql(4);",
               "    pm.expect(auction.sellerId).to.eql(Number(pm.collectionVariables.get(\"userId\")));",
               "});"
@@ -710,7 +710,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Lurad auktion\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"sellerId\": 4\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Fake auction\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"sellerId\": 4\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -738,7 +738,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -750,7 +750,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": null\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Old guitar\",\r\n    \"endTime\": null\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -778,7 +778,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -863,11 +863,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 201 Created\", function () {",
+              "pm.test(\"Status is 201 Created\", function () {",
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"Namnet sparas utan mellanslag och är 200 tecken\", function () {",
+              "pm.test(\"Name is saved without spaces and is 200 characters\", function () {",
               "    const auction = pm.response.json();",
               "    pm.expect(auction.name).to.eql(pm.collectionVariables.get(\"name200\"));",
               "    pm.expect(auction.name.length).to.eql(200);",
@@ -918,11 +918,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 201 Created\", function () {",
+              "pm.test(\"Status is 201 Created\", function () {",
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"Namnet sparas exakt som det skickades\", function () {",
+              "pm.test(\"Swedish and special characters are saved exactly as sent\", function () {",
               "    const auction = pm.response.json();",
               "    pm.expect(auction.name).to.eql(\"Åsas gamla gitarr; 'bästa' köpet -- öäå\");",
               "});"
@@ -963,7 +963,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 400 Bad Request\", function () {",
+              "pm.test(\"Status is 400 Bad Request\", function () {",
               "    pm.response.to.have.status(400);",
               "});"
             ]
@@ -975,7 +975,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Gammal gitarr\",\r\n    \"endTime\": \"{{futureEndTime}}\"",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Old guitar\",\r\n    \"endTime\": \"{{futureEndTime}}\"",
           "options": {
             "raw": {
               "language": "json"
@@ -1020,7 +1020,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Evighetsauktion\",\r\n    \"endTime\": \"9999-12-31T12:00:00Z\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Eternal auction\",\r\n    \"endTime\": \"9999-12-31T12:00:00Z\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1286,7 +1286,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 204 No Content\", function () {",
+              "pm.test(\"Status is 204 No Content\", function () {",
               "    pm.response.to.have.status(204);",
               "});"
             ]
@@ -1318,7 +1318,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status är 401 Unauthorized\", function () {",
+              "pm.test(\"Status is 401 Unauthorized\", function () {",
               "    pm.response.to.have.status(401);",
               "});"
             ]
@@ -1330,7 +1330,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"En gammal synt\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
+          "raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"An old synth\",\r\n    \"endTime\": \"{{futureEndTime}}\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
