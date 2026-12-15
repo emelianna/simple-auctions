@@ -142,9 +142,9 @@ public class AuctionEndpointsTests : DatabaseTestBase
 
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int auctionId1 = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
-        int auctionId2 = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
-        int auctionId3 = await Database.CreateAuctionAsync("Spel Modern Warfare 4", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId1 = await Database.CreateAuctionAsync("Game Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId2 = await Database.CreateAuctionAsync("Game Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int auctionId3 = await Database.CreateAuctionAsync("Game Modern Warfare 4", DateTime.UtcNow.AddDays(1), sellerId);
 
         // When
         using var response = await client.GetAsync("/api/auctions");
@@ -168,9 +168,9 @@ public class AuctionEndpointsTests : DatabaseTestBase
 
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int endsLast = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(3), sellerId);
-        int endsFirst = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
-        int endsSecond = await Database.CreateAuctionAsync("Spel Modern Warfare 4", DateTime.UtcNow.AddDays(2), sellerId);
+        int endsLast = await Database.CreateAuctionAsync("Game Gears of War", DateTime.UtcNow.AddDays(3), sellerId);
+        int endsFirst = await Database.CreateAuctionAsync("Game Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int endsSecond = await Database.CreateAuctionAsync("Game Modern Warfare 4", DateTime.UtcNow.AddDays(2), sellerId);
 
         // When
         using var response = await client.GetAsync("/api/auctions?sort=endTime");
@@ -195,9 +195,9 @@ public class AuctionEndpointsTests : DatabaseTestBase
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
         int buyerId = await Database.CreateUserAsync("buyer@example.test", "Test1234!");
-        int noBids = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
-        int highPrice = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
-        int lowPrice = await Database.CreateAuctionAsync("Spel Modern Warfare 4", DateTime.UtcNow.AddDays(1), sellerId);
+        int noBids = await Database.CreateAuctionAsync("Game Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int highPrice = await Database.CreateAuctionAsync("Game Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int lowPrice = await Database.CreateAuctionAsync("Game Modern Warfare 4", DateTime.UtcNow.AddDays(1), sellerId);
         await Database.CreateBidAsync(highPrice, buyerId, 100m);
         await Database.CreateBidAsync(highPrice, buyerId, 500m);
         await Database.CreateBidAsync(lowPrice, buyerId, 200m);
@@ -224,8 +224,8 @@ public class AuctionEndpointsTests : DatabaseTestBase
 
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int ongoing = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
-        int sold = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int ongoing = await Database.CreateAuctionAsync("Game Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int sold = await Database.CreateAuctionAsync("Game Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
         await Database.SetAuctionStatusAsync(sold, "Sold");
 
         // When
@@ -248,8 +248,8 @@ public class AuctionEndpointsTests : DatabaseTestBase
 
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int ongoing = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
-        int sold = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int ongoing = await Database.CreateAuctionAsync("Game Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int sold = await Database.CreateAuctionAsync("Game Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
         await Database.SetAuctionStatusAsync(sold, "Sold");
 
         // When
@@ -274,8 +274,8 @@ public class AuctionEndpointsTests : DatabaseTestBase
 
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int ongoing = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
-        int other = await Database.CreateAuctionAsync("Spel Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
+        int ongoing = await Database.CreateAuctionAsync("Game Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int other = await Database.CreateAuctionAsync("Game Modern Warfare", DateTime.UtcNow.AddDays(1), sellerId);
         await Database.SetAuctionStatusAsync(other, status);
 
         // When
@@ -298,8 +298,8 @@ public class AuctionEndpointsTests : DatabaseTestBase
 
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
-        int playStation2 = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
-        int gameBoy = await Database.CreateAuctionAsync("Spel Tetris", DateTime.UtcNow.AddDays(1), sellerId);
+        int playStation2 = await Database.CreateAuctionAsync("Game Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int gameBoy = await Database.CreateAuctionAsync("Game Tetris", DateTime.UtcNow.AddDays(1), sellerId);
         await Database.SetAuctionPlatformAsync(gameBoy, 4);
 
         // When
@@ -323,10 +323,10 @@ public class AuctionEndpointsTests : DatabaseTestBase
         // Given
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
         int buyerId = await Database.CreateUserAsync("buyer@example.test", "Test1234!");
-        int expensive = await Database.CreateAuctionAsync("Spel Zelda", DateTime.UtcNow.AddDays(1), sellerId);
-        int cheap = await Database.CreateAuctionAsync("Spel Tetris", DateTime.UtcNow.AddDays(1), sellerId);
-        int ongoing = await Database.CreateAuctionAsync("Spel Super Mario", DateTime.UtcNow.AddDays(1), sellerId);
-        int playStation2 = await Database.CreateAuctionAsync("Spel Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
+        int expensive = await Database.CreateAuctionAsync("Game Zelda", DateTime.UtcNow.AddDays(1), sellerId);
+        int cheap = await Database.CreateAuctionAsync("Game Tetris", DateTime.UtcNow.AddDays(1), sellerId);
+        int ongoing = await Database.CreateAuctionAsync("Game Super Mario", DateTime.UtcNow.AddDays(1), sellerId);
+        int playStation2 = await Database.CreateAuctionAsync("Game Gears of War", DateTime.UtcNow.AddDays(1), sellerId);
 
         // Three auctions are for Game Boy
         await Database.SetAuctionPlatformAsync(expensive, 4);
@@ -372,7 +372,7 @@ public class AuctionEndpointsTests : DatabaseTestBase
         // When
         var endTime = DateTime.UtcNow.Date.AddDays(2).AddHours(12);
         using var response = await client.PostAsJsonAsync("/api/auctions",
-        new { platformId,  name = "En gammal synt", endTime = endTime.ToString("yyyy-MM-ddTHH:mm:ss") });
+        new { platformId,  name = "An old synth", endTime = endTime.ToString("yyyy-MM-ddTHH:mm:ss") });
 
         // Then
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
