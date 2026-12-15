@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "2105147a-a8d1-44c8-aa38-7a7c8b77b408",
+    "_postman_id": "0490f70e-70d0-4dd3-bfaf-529856713823",
     "name": "Danial – Lägg bud",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60285763",
-    "_collection_link": "https://go.postman.co/collection/60285763-2105147a-a8d1-44c8-aa38-7a7c8b77b408?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60285763-0490f70e-70d0-4dd3-bfaf-529856713823?source=collection_link"
   },
   "item": [
     {
@@ -138,6 +138,60 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"platformId\": 1,\n  \"name\": \"Testspel POST-bud\",\n  \"endTime\":\"{{futureEndTime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-23 Setup – Auktion med startpris 100",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Setup: auction with start amount created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set(\"startAmountAuctionId\", pm.response.json().id);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set(\"futureEndTime\", new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"Test game start amount\",\n  \"endTime\": \"{{futureEndTime}}\",\n  \"startAmount\": 100\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -530,6 +584,54 @@
       "response": []
     },
     {
+      "name": "TM-BID-23 First bid below start amount returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"TM-BID-23 First bid below start amount returns 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"TM-BID-23 Error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Bid must be at least the start amount.\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{startAmountAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{startAmountAuctionId}}",
+            "bids"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "TM-BID-10 Auction not found returns 404",
       "event": [
         {
@@ -784,6 +886,10 @@
     },
     {
       "key": "bidderEmail",
+      "value": ""
+    },
+    {
+      "key": "startAmountAuctionId",
       "value": ""
     }
   ]
