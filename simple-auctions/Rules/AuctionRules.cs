@@ -15,4 +15,22 @@ public static class AuctionRules
 
         return null;
     }
+
+    public static string? ValidateBuyNowAmount(decimal? buyNowAmount, decimal startAmount)
+    {
+        if (buyNowAmount is null)
+            return null;
+
+        decimal amount = buyNowAmount.Value;
+        if (decimal.Round(amount, 2) != amount)
+            return "Buy now amount must have at most two decimal places.";
+
+        if (amount < startAmount)
+            return "Buy now amount must be at least the start amount.";
+
+        if (amount > 9999999999.99m)
+            return "Buy now amount must be at most 9999999999.99.";
+
+        return null;
+    }
 }

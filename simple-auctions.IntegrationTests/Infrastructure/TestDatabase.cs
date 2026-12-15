@@ -184,4 +184,17 @@ public class TestDatabase
 
         return Convert.ToDecimal(await command.ExecuteScalarAsync());
     }
+
+    public async Task<decimal?> GetBuyNowAmountAsync(int auctionId)
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            "SELECT buy_now FROM auctions WHERE id = @id;", connection);
+
+        command.Parameters.AddWithValue("@id", auctionId);
+        var amount = await command.ExecuteScalarAsync();
+        return amount is null or DBNull ? null : Convert.ToDecimal(amount);
+    }
 }
