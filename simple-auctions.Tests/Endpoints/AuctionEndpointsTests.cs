@@ -508,5 +508,27 @@ public class AuctionEndpointsTests
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
         await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     }
+    [Fact] // TM-ADM-08
+    public async Task TM_ADM_08_CancelledAuctionAfterEndTime_HasNoWinner()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(3, "Oljemåleri", DateTimeOffset.UtcNow.AddHours(-1), 1);
+        var bids = new List<Bid> { new(2, 320m, DateTimeOffset.UtcNow.AddHours(-2), 4, 3) };
+        auctionRepo.GetById(3).Returns(auction);
+        auctionRepo.GetStatus(3).Returns("Cancelled");
+        bidRepo.GetByAuction(3).Returns(bids);
+
+        // When
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(3, auctionRepo, bidRepo);
+
+        // Then
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
+        Assert.Equal("Cancelled", json.GetProperty("status").GetString());
+    }
+
 }
 

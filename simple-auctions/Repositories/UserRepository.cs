@@ -45,4 +45,15 @@ public class UserRepository(IConfiguration configuration) : IUserRepository
         await command.ExecuteNonQueryAsync();
         return new User(checked((int)command.LastInsertedId), email, passwordHash);
     }
+
+    public async Task<bool> IsAdmin(int userId)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(
+            "SELECT is_admin FROM users WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("@id", userId);
+        var result = await command.ExecuteScalarAsync();
+        return result is not null && Convert.ToBoolean(result);
+    }
 }
