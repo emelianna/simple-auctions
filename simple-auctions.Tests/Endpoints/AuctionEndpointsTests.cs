@@ -527,6 +527,7 @@ public class AuctionEndpointsTests
         var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
         var json = JsonSerializer.SerializeToElement(valueResult.Value);
         Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
+        Assert.Equal("Cancelled", json.GetProperty("status").GetString());
     }
 
 }

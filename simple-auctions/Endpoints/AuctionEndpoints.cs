@@ -30,6 +30,7 @@ public static class AuctionEndpoints
             auction.Id, auction.Name, auction.EndTime, auction.SellerId,
             ended, currentPrice = highest?.Amount,
             winnerId = ended && !cancelled ? highest?.BuyerId : null,
+            status,
             bids = history
         });
     }
