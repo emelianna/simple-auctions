@@ -56,7 +56,7 @@ public class UtcDateTimeOffsetConverterTests
     public void TM_AUC_20_Read_TextInsteadOfDate_ThrowsJsonException()
     {
         // Given
-        string json = "\"imorgon\"";
+        string json = "\"tomorrow\"";
         // When
         var exception = Record.Exception(() => JsonSerializer.Deserialize<DateTimeOffset>(json, Options));
         // Then

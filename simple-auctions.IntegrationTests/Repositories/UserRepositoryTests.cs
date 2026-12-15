@@ -20,4 +20,22 @@ public class UserRepositoryTests : DatabaseTestBase
         // Then
         Assert.Equal(1062, ex.Number);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TM_ADM_02_IsAdmin_ReturnsValueFromDatabase(bool isAdmin)
+    {
+        // Setup
+        var repository = new UserRepository(Database.CreateConfiguration());
+
+        // Given
+        var userId = await Database.CreateUserAsync($"admin-{isAdmin}@test.test", "hash", isAdmin);
+
+        // When
+        var result = await repository.IsAdmin(userId);
+
+        // Then
+        Assert.Equal(isAdmin, result);
+    }
 }
