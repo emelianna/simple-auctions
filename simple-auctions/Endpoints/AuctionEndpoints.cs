@@ -49,7 +49,10 @@ public static class AuctionEndpoints
             return Results.BadRequest(new { message = "PlatformId number has to be higher than 0."});
         if (!await platformRepository.Exists(data.PlatformId))
             return Results.BadRequest(new { message = "Platform does not exist."});
-        var auction = await auctionRepository.Create(data.PlatformId, data.Name.Trim(), data.EndTime, sellerId.Value, data.Description?.Trim());
+        string? startAmountError = AuctionRules.ValidateStartAmount(data.StartAmount);
+        if (startAmountError is not null)
+            return Results.BadRequest(new { message = startAmountError });
+        var auction = await auctionRepository.Create(data.PlatformId, data.Name.Trim(), data.EndTime, sellerId.Value, data.Description?.Trim(), data.StartAmount);
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
     public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)
