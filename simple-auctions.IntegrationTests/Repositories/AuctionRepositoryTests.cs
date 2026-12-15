@@ -103,7 +103,27 @@ public class AuctionRepositoryTests : DatabaseTestBase
         Assert.Equal(0, endedNoBids.BidCount);
         Assert.Null(endedNoBids.CurrentPrice);
     }
+    [Fact]
+    public async Task TM_MYAUC_06_GetBySeller_ReturnsStatusForEachAuction()
+    {
+        // Setup: one seller with two auctions
+        int sellerId = await Database.CreateUserAsync("seller06@test.test", "Test1234");
+        int ongoingId = await Database.CreateAuctionAsync("Ongoing auction", DateTime.UtcNow.AddDays(1), sellerId);
+        int cancelledId = await Database.CreateAuctionAsync("Cancelled auction", DateTime.UtcNow.AddDays(1), sellerId);
 
+        // Given: an admin has cancelled the second auction
+        await Database.SetAuctionStatusAsync(cancelledId, "Cancelled");
+
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+
+        // When
+        var result = await repository.GetBySeller(sellerId);
+
+        // Then: each auction shows its own status from the database
+        Assert.Equal("Ongoing", result.Single(a => a.Id == ongoingId).Status);
+        Assert.Equal("Cancelled", result.Single(a => a.Id == cancelledId).Status);
+    }
+   
     [Fact]
     public async Task TM_AUC_51_Create_SavesAuctionInDatabase_WhenDescriptionIsNotNull()
     {
