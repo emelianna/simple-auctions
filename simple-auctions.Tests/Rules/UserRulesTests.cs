@@ -1,5 +1,5 @@
 
-
+using System.Diagnostics.CodeAnalysis;
 namespace SimpleAuctions.Tests.Rules;
 using SimpleAuctions.Rules;
 
@@ -12,6 +12,7 @@ public class UserRulesTests
     [Theory]
     [InlineData("TM-USER-01", "test2@example.com", "Hemligt123")]
     [InlineData("TM-USER-23", "test23@example.com", "abcdefgh")] // 8 characters: exactly at the lower limit
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public void Validate_ValidInput_ReturnsNull(string tmId, string email, string password)
     {
         //when
@@ -61,6 +62,7 @@ public class UserRulesTests
     [InlineData("TM-USER-22", "test22@example.com", "abcdefg")] // 7 characters: just below the lower limit
     [InlineData("TM-USER-13", "", "Hemligt123")]
     [InlineData("TM-USER-14", "test13@example.com", null)]
+    [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public void Validate_InvalidInput_ReturnsError(string tmId, string email, string? password)
     {
         //when
