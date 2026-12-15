@@ -152,9 +152,9 @@ public class AuctionEndpointsTests
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var auctions = new List<Auction>
         {
-            new(5, "Spel Gears of War", DateTimeOffset.UtcNow.AddDays(1), 1),
-            new(2, "Spel Modern Warfare", DateTimeOffset.UtcNow.AddDays(1), 2),
-            new(1, "Spel Modern Warfare 4", DateTimeOffset.UtcNow.AddDays(1), 4)
+            new(5, "Game Gears of War", DateTimeOffset.UtcNow.AddDays(1), 1),
+            new(2, "Game Modern Warfare", DateTimeOffset.UtcNow.AddDays(1), 2),
+            new(1, "Game Modern Warfare 4", DateTimeOffset.UtcNow.AddDays(1), 4)
         };
 
         auctionRepo.GetAll().Returns(auctions);
@@ -179,7 +179,7 @@ public class AuctionEndpointsTests
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var auctions = new List<Auction>
         {
-            new(12, "Avslutad testauktion", new DateTimeOffset(2020, 1, 1, 12, 0, 0, TimeSpan.Zero), 1)
+            new(12, "Ended test auction", new DateTimeOffset(2020, 1, 1, 12, 0, 0, TimeSpan.Zero), 1)
         };
 
         auctionRepo.GetAll().Returns(auctions);
@@ -208,7 +208,7 @@ public class AuctionEndpointsTests
         var session = Substitute.For<ISession>();
         context.Session = session;
 
-        var data = new CreateAuctionDto(1, "En gammal synt", DateTimeOffset.UtcNow.AddDays(1));
+        var data = new CreateAuctionDto(1, "An old synth", DateTimeOffset.UtcNow.AddDays(1));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
@@ -234,9 +234,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto(1, "En gammal synt", DateTimeOffset.UtcNow.AddDays(1));
+        var data = new CreateAuctionDto(1, "An old synth", DateTimeOffset.UtcNow.AddDays(1));
 
-        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "En gammal synt", data.EndTime, 1));
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "An old synth", data.EndTime, 1));
         
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
@@ -245,7 +245,7 @@ public class AuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
 
-        await auctionRepo.Received(1).Create(1,"En gammal synt", data.EndTime, 1);
+        await auctionRepo.Received(1).Create(1,"An old synth", data.EndTime, 1);
 
     }
 
@@ -280,8 +280,8 @@ public class AuctionEndpointsTests
     }
 
     [Theory]
-    [InlineData("TM-AUC-17", "Gammal gitarr", 2020)]
-    [InlineData("TM-AUC-21", "Gammal gitarr", 1)]
+    [InlineData("TM-AUC-17", "Old guitar", 2020)]
+    [InlineData("TM-AUC-21", "Old guitar", 1)]
     [SuppressMessage("Usage", "xUnit1026", Justification = "TM id is shown in the test output")]
     public async Task CreateAuction_ReturnsBadRequest_WhenEndTimeIsInvalid(string tmId, string? name, int endYear)
     {
@@ -323,9 +323,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
         
-        var data = new CreateAuctionDto(1, " Gammal gitarr ", DateTimeOffset.UtcNow.AddDays(1));
+        var data = new CreateAuctionDto(1, " Old guitar ", DateTimeOffset.UtcNow.AddDays(1));
 
-        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "Gammal gitarr", data.EndTime, 1));
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "Old guitar", data.EndTime, 1));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
@@ -334,7 +334,7 @@ public class AuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
 
-        await auctionRepo.Received(1).Create(1,"Gammal gitarr", data.EndTime, 1);
+        await auctionRepo.Received(1).Create(1,"Old guitar", data.EndTime, 1);
 
     } 
 
@@ -442,7 +442,7 @@ public class AuctionEndpointsTests
         context.Session = session;
 
         var endTime = DateTimeOffset.UtcNow.AddDays(7).AddMinutes(1);
-        var data = new CreateAuctionDto(1, "En gammal synt", endTime);
+        var data = new CreateAuctionDto(1, "An old synth", endTime);
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
@@ -469,9 +469,9 @@ public class AuctionEndpointsTests
 
         context.Session = session;
 
-        var data = new CreateAuctionDto(1, "En gammal synt", DateTimeOffset.UtcNow.AddDays(7));
+        var data = new CreateAuctionDto(1, "An old synth", DateTimeOffset.UtcNow.AddDays(7));
 
-        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "En gammal synt", data.EndTime, 1));
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>()).Returns(new Auction(1, "An old synth", data.EndTime, 1));
 
         // When
         IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
@@ -480,7 +480,7 @@ public class AuctionEndpointsTests
         var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
 
-        await auctionRepo.Received(1).Create(1, "En gammal synt", data.EndTime, 1);
+        await auctionRepo.Received(1).Create(1, "An old synth", data.EndTime, 1);
     }
     
     [Fact]
@@ -508,5 +508,27 @@ public class AuctionEndpointsTests
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
         await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     }
+    [Fact] // TM-ADM-08
+    public async Task TM_ADM_08_CancelledAuctionAfterEndTime_HasNoWinner()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(3, "Oljemåleri", DateTimeOffset.UtcNow.AddHours(-1), 1);
+        var bids = new List<Bid> { new(2, 320m, DateTimeOffset.UtcNow.AddHours(-2), 4, 3) };
+        auctionRepo.GetById(3).Returns(auction);
+        auctionRepo.GetStatus(3).Returns("Cancelled");
+        bidRepo.GetByAuction(3).Returns(bids);
+
+        // When
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(3, auctionRepo, bidRepo);
+
+        // Then
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("winnerId").ValueKind);
+        Assert.Equal("Cancelled", json.GetProperty("status").GetString());
+    }
+
 }
 

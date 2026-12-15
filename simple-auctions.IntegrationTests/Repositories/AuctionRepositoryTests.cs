@@ -17,14 +17,14 @@ public class AuctionRepositoryTests : DatabaseTestBase
         int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
         int platformId = await Database.GetPlatformIdAsync();
         // When
-        Auction auction = await repository.Create(platformId, "En gammal synt", DateTimeOffset.UtcNow.AddDays(1), sellerId);
+        Auction auction = await repository.Create(platformId, "An old synth", DateTimeOffset.UtcNow.AddDays(1), sellerId);
         // Then
         Assert.True(auction.Id > 0);
 
         Auction? savedAuction = await repository.GetById(auction.Id);
         Assert.NotNull(savedAuction);
         Assert.Equal(auction.Id, savedAuction.Id);
-        Assert.Equal("En gammal synt", savedAuction.Name);
+        Assert.Equal("An old synth", savedAuction.Name);
         Assert.Equal(sellerId, savedAuction.SellerId);
     }
 
@@ -102,5 +102,90 @@ public class AuctionRepositoryTests : DatabaseTestBase
         var endedNoBids = result.Single(a => a.Id == endedNoBidsId);
         Assert.Equal(0, endedNoBids.BidCount);
         Assert.Null(endedNoBids.CurrentPrice);
+    }
+
+    [Fact]
+    public async Task TM_ADM_04_Cancel_OngoingAuction_SetsStatusCancelled()
+    {
+        // Setup
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("cancel-seller@example.test", "Test1234!");
+        int auctionId = await Database.CreateAuctionAsync("Avbryts", DateTime.UtcNow.AddDays(1), sellerId);
+
+        // When
+        bool cancelled = await repository.Cancel(auctionId);
+
+        // Then
+        Assert.True(cancelled);
+        var cancelledAuctions = await repository.GetAll(status: "Cancelled");
+        Assert.Contains(cancelledAuctions, a => a.Id == auctionId);
+    }
+
+    [Theory]
+    [InlineData("Ended")]
+    [InlineData("Sold")]
+    [InlineData("Cancelled")]
+    public async Task TM_ADM_06_Cancel_NotOngoingAuction_ReturnsFalseAndKeepsStatus(string status)
+    {
+        // Setup
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+
+        // Given
+        int sellerId = await Database.CreateUserAsync($"cancel-{status}@example.test", "Test1234!");
+        int auctionId = await Database.CreateAuctionAsync("Inte pågående", DateTime.UtcNow.AddDays(1), sellerId);
+        await Database.SetAuctionStatusAsync(auctionId, status);
+
+        // When
+        bool cancelled = await repository.Cancel(auctionId);
+
+        // Then
+        Assert.False(cancelled);
+        var auctionsWithSameStatus = await repository.GetAll(status: status);
+        Assert.Contains(auctionsWithSameStatus, a => a.Id == auctionId);
+    }
+    
+    [Fact]
+    public async Task TM_ADM_07_Cancel_KeepsBidsOnAuction()
+    {
+        // Setup
+        var auctions = new AuctionRepository(Database.CreateConfiguration());
+        var bids = new BidRepository(Database.CreateConfiguration());
+
+        // Given
+        int sellerId = await Database.CreateUserAsync("cancel-bids-seller@example.test", "Test1234!");
+        int bidderId = await Database.CreateUserAsync("cancel-bids-bidder@example.test", "Test1234!");
+        int auctionId = await Database.CreateAuctionAsync("Avbryts med bud", DateTime.UtcNow.AddDays(1), sellerId);
+        await Database.CreateBidAsync(auctionId, bidderId, 100);
+        await Database.CreateBidAsync(auctionId, bidderId, 200);
+
+        // When
+        bool cancelled = await auctions.Cancel(auctionId);
+
+        // Then
+        Assert.True(cancelled);
+        var bidsAfterCancel = await bids.GetByAuction(auctionId);
+        Assert.Equal(2, bidsAfterCancel.Count);
+    }
+
+    [Theory]
+    [InlineData("Ongoing")]
+    [InlineData("Cancelled")]
+    public async Task TM_ADM_08_GetStatus_ReturnsStatusFromDatabase(string status)
+    {
+        // Setup
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+
+        // Given
+        int sellerId = await Database.CreateUserAsync($"status-{status}@example.test", "Test1234!");
+        int auctionId = await Database.CreateAuctionAsync("Status", DateTime.UtcNow.AddDays(1), sellerId);
+        await Database.SetAuctionStatusAsync(auctionId, status);
+
+        // When
+        string? result = await repository.GetStatus(auctionId);
+
+        // Then
+        Assert.Equal(status, result);
     }
 }
