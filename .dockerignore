@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+simple-auctions.IntegrationTests/
+simple-auctions.Tests/
+.git/
+.gitignore
+SimpleAuctions.slnx
+postman/
+.github/
+.vscode/
+**/.idea/
+.dockerignore
+README.md
+LICENSE
+Dockerfile
