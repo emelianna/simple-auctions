@@ -16,7 +16,7 @@ public class AuctionEndpointsTests
         //Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var bidRepo = Substitute.For<IBidRepository>();
-        var auction = new Auction(3, "Oljemåleri", DateTimeOffset.UtcNow.AddHours(-1), 1);
+        var auction = new Auction(3, "Oil painting", DateTimeOffset.UtcNow.AddHours(-1), 1);
         var bids = new List<Bid>
         {
             new(2, 320m, DateTimeOffset.UtcNow.AddHours(-2), 4, 3),
@@ -508,6 +508,97 @@ public class AuctionEndpointsTests
         Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
         await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>());
     }
+
+        [Fact] //TM-AUC-48
+    public async Task TM_AUC_48_CreateAuction_ReturnsBadRequest_WhenDescriptionIs2001Chars()
+    {
+        // Given
+        var description2001 = new string('a', 2001);
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+        
+        var data = new CreateAuctionDto(1, "Test game", DateTimeOffset.UtcNow.AddDays(1), description2001);
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
+
+        await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<string?>());
+    }
+
+
+    [Fact]
+    public async Task TM_AUC_49_CreateAuction_ReturnsCreated_WhenDescriptionIs2000Chars()
+    {
+        // Given
+        var description2000 = new string('a', 2000);
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+        
+        var data = new CreateAuctionDto(1, "Test game", DateTimeOffset.UtcNow.AddDays(1), description2000);
+
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<string?>()).Returns(new Auction(1, "Test game", data.EndTime, 1, description2000));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
+
+        await auctionRepo.Received(1).Create(1, "Test game", data.EndTime, 1, description2000);
+
+    }
+
+    [Fact]
+    public async Task TM_AUC_50_CreateAuction_ReturnsCreated_WhenDescriptionIsMissing()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+        
+        var data = new CreateAuctionDto(1, "Test game", DateTimeOffset.UtcNow.AddDays(1));
+
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<string?>()).Returns(new Auction(1, "Test game", data.EndTime, 1, null));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
+
+        await auctionRepo.Received(1).Create(1, "Test game", data.EndTime, 1, null);
+
+    }
+
     [Fact] // TM-ADM-08
     public async Task TM_ADM_08_CancelledAuctionAfterEndTime_HasNoWinner()
     {

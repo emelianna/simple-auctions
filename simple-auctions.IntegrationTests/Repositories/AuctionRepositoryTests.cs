@@ -105,6 +105,50 @@ public class AuctionRepositoryTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task TM_AUC_51_Create_SavesAuctionInDatabase_WhenDescriptionIsNotNull()
+    {
+        // Setup
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int platformId = await Database.GetPlatformIdAsync();
+        string description = "This is some description";
+        // When
+        Auction auction = await repository.Create(platformId, "An old synth", DateTimeOffset.UtcNow.AddDays(1), sellerId, description);
+        // Then
+        Assert.True(auction.Id > 0);
+
+        Auction? savedAuction = await repository.GetById(auction.Id);
+        Assert.NotNull(savedAuction);
+        Assert.Equal(auction.Id, savedAuction.Id);
+        Assert.Equal("An old synth", savedAuction.Name);
+        Assert.Equal(sellerId, savedAuction.SellerId);
+        Assert.Equal(description, savedAuction.Description);
+    }
+
+    [Fact]
+    public async Task TM_AUC_52_Create_SavesAuctionInDatabase_WhenDescriptionIsNull()
+    {
+        // Setup
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+        // Given
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int platformId = await Database.GetPlatformIdAsync();
+        string? description = null;
+        // When
+        Auction auction = await repository.Create(platformId, "An old synth", DateTimeOffset.UtcNow.AddDays(1), sellerId, description);
+        // Then
+        Assert.True(auction.Id > 0);
+
+        Auction? savedAuction = await repository.GetById(auction.Id);
+        Assert.NotNull(savedAuction);
+        Assert.Equal(auction.Id, savedAuction.Id);
+        Assert.Equal("An old synth", savedAuction.Name);
+        Assert.Equal(sellerId, savedAuction.SellerId);
+        Assert.Equal(description, savedAuction.Description);
+    }
+
+    [Fact]
     public async Task TM_ADM_04_Cancel_OngoingAuction_SetsStatusCancelled()
     {
         // Setup

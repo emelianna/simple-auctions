@@ -22,6 +22,14 @@ public class BidRepositoryTests : DatabaseTestBase
         return command.LastInsertedId;
     }
 
+    private async Task<object?> Scalar(string query)
+    {
+        await using var connection = new MySqlConnection(Database.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(query, connection);
+        return await command.ExecuteScalarAsync(); 
+    }
+
     [Fact]
     public async Task TM_BID_02_GetByAuction_ReturnsBidsHighestFirst()
     {
@@ -59,11 +67,12 @@ public class BidRepositoryTests : DatabaseTestBase
     {
         // Setup
         var userId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it@test.test', 'x');");
+        var bidderId = await Sql("INSERT INTO users (email, password_hash) VALUES ('it2@test.test', 'x');");
         var auctionId = await Database.CreateAuctionAsync("Test game", DateTime.UtcNow.AddDays(1), (int)userId);
-        await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {userId}, {auctionId}), (300, NOW(), {userId}, {auctionId}), (200, NOW(), {userId}, {auctionId});");
+        await Sql($"INSERT INTO bids (amount, time, buyer_id, auction_id) VALUES (100, NOW(), {bidderId}, {auctionId}), (300, NOW(), {bidderId}, {auctionId}), (200, NOW(), {bidderId}, {auctionId});");
 
         // When
-        var (bid, error, found) = await repository.Create((int)auctionId, 300m, (int)userId);
+        var (bid, error, found) = await repository.Create((int)auctionId, 300m, (int)bidderId);
 
         // Then
         Assert.True(found);
@@ -87,5 +96,108 @@ public class BidRepositoryTests : DatabaseTestBase
         Assert.Null(bid);
         Assert.Equal("Auction has ended.", error);
         Assert.Empty(await repository.GetByAuction(auctionId));
+    }
+
+    [Fact]
+    public async Task TM_BID_21_Create_SellerBidsOnOwnAuction_ReturnsErrorAndSavesNothing()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Ongoing auction", DateTime.UtcNow.AddDays(1), userId);
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 500m, userId);
+
+        // Then
+        Assert.True(found);
+        Assert.Null(bid);
+        Assert.Equal("Sellers cannot bid on their own auction.", error);
+        Assert.Empty(await repository.GetByAuction(auctionId));
+    }
+
+    [Fact]
+    public async Task TM_BID_20_Create_AuctionNotOngoing_ReturnsErrorAndSavesNothing()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Sold auction", DateTime.UtcNow.AddDays(1), userId);
+        await Sql($"UPDATE auctions SET status = 'Sold' WHERE id = {auctionId}");
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 500m, bidderId);
+
+        // Then
+        Assert.True(found);
+        Assert.Null(bid);
+        Assert.Equal("Auction is not ongoing.", error);
+        Assert.Empty(await repository.GetByAuction(auctionId));
+    }
+
+    [Fact]
+    public async Task TM_BID_15_Create_BuyNowBid_SavesBidAndSetsAuctionSold()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Update to sold", DateTime.UtcNow.AddDays(1), userId);
+        await Sql($"UPDATE auctions SET buy_now = 500.00 WHERE id = {auctionId}");
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 500m, bidderId);
+
+        // Then
+        var status = await Scalar($"SELECT status FROM auctions WHERE id = {auctionId}");
+        
+        Assert.True(found);
+        Assert.NotNull(bid);
+        Assert.Null(error);
+        Assert.NotEmpty(await repository.GetByAuction(auctionId));
+        Assert.Equal("Sold", status);
+    }
+
+    [Fact]
+    public async Task TM_BID_16_Create_BuyNowBidAboveBuyNowPrice_SavesBuyNowPrice()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Update to sold", DateTime.UtcNow.AddDays(1), userId);
+        await Sql($"UPDATE auctions SET buy_now = 500.00 WHERE id = {auctionId}");
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 600m, bidderId);
+
+        // Then
+        var status = await Scalar($"SELECT status FROM auctions WHERE id = {auctionId}");
+        var savedBid = Assert.Single(await repository.GetByAuction(auctionId));
+
+        Assert.True(found);
+        Assert.NotNull(bid);
+        Assert.Null(error);
+        Assert.Equal("Sold", status);
+        Assert.Equal(500m, savedBid.Amount);
+    }
+
+    [Fact]
+    public async Task TM_BID_17_Create_NormalBid_SavesBidAndKeepsAuctionOngoing()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Normal auction without buyNow", DateTime.UtcNow.AddDays(1), userId);
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 100m, bidderId);
+
+        // Then
+        var status = await Scalar($"SELECT status FROM auctions WHERE id = {auctionId}");
+        var savedBid = Assert.Single(await repository.GetByAuction(auctionId));
+
+        Assert.True(found);
+        Assert.NotNull(bid);
+        Assert.Null(error);
+        Assert.Equal("Ongoing", status);
+        Assert.Equal(100m, savedBid.Amount);
     }
 }
