@@ -60,16 +60,17 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         return await reader.ReadAsync() ? ReadAuction(reader) : null;
     }
 
-    public async Task<Auction> Create(int platformId, string name, DateTimeOffset endTime, int sellerId, string? description = null)
+    public async Task<Auction> Create(int platformId, string name, DateTimeOffset endTime, int sellerId, string? description = null, decimal startAmount = 1)
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand("""
-            INSERT INTO auctions (platform_id, name, description, end_time, seller_id) VALUES (@platform_id, @name, @description, @end, @seller);
+            INSERT INTO auctions (platform_id, name, description, start_amount, end_time, seller_id) VALUES (@platform_id, @name, @description, @start_amount, @end, @seller);
             """, connection);
         command.Parameters.AddWithValue("@platform_id", platformId);
         command.Parameters.AddWithValue("@name", name);
         command.Parameters.AddWithValue("@description", description);
+        command.Parameters.AddWithValue("@start_amount", startAmount);
         command.Parameters.AddWithValue("@end", endTime.UtcDateTime);
         command.Parameters.AddWithValue("@seller", sellerId);
         

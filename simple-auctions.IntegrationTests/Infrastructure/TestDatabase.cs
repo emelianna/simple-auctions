@@ -171,4 +171,17 @@ public class TestDatabase
 
         await command.ExecuteNonQueryAsync();
     }
+
+    public async Task<decimal> GetStartAmountAsync(int auctionId)
+    {
+        await using var connection = new MySqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            "SELECT start_amount FROM auctions WHERE id = @id;", connection);
+
+        command.Parameters.AddWithValue("@id", auctionId);
+
+        return Convert.ToDecimal(await command.ExecuteScalarAsync());
+    }
 }
