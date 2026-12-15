@@ -21,6 +21,13 @@ public static class BidRules
         return null;
     }
 
+    public static string? ValidateFirstBid(decimal amount, decimal? highestBid, decimal startAmount)
+    {
+        if (!highestBid.HasValue && amount < startAmount)
+            return "Bid must be at least the start amount.";
+        return null;
+    }
+
     public static bool IsBuyNow(decimal amount, decimal? buyNow = null)
     {
         if (buyNow.HasValue && amount >= buyNow.Value) return true;

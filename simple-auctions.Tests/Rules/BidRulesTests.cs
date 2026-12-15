@@ -194,4 +194,48 @@ public class BidRulesTests
         // Then
         Assert.Equal("Amount must be greater than zero.", result);
     }
+
+    [Theory]
+    [InlineData(50.0)]
+    [InlineData(99.99)]
+    public void TM_BID_23_ValidateFirstBid_BelowStartAmount_ReturnsError(double amount)
+    {
+        // Setup
+        decimal startAmount = 100m;
+
+        // When
+        var result = BidRules.ValidateFirstBid((decimal)amount, null, startAmount);
+
+        // Then
+        Assert.Equal("Bid must be at least the start amount.", result);
+    }
+
+    [Theory]
+    [InlineData(100.0)]
+    [InlineData(150.0)]
+    public void TM_BID_23_ValidateFirstBid_AtOrAboveStartAmount_ReturnsNull(double amount)
+    {
+        // Setup
+        decimal startAmount = 100m;
+
+        // When
+        var result = BidRules.ValidateFirstBid((decimal)amount, null, startAmount);
+
+        // Then
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void TM_BID_23_ValidateFirstBid_WhenBidsExist_ReturnsNull()
+    {
+        // Setup
+        decimal startAmount = 100m;
+        decimal highestBid = 40m;
+
+        // When
+        var result = BidRules.ValidateFirstBid(50m, highestBid, startAmount);
+
+        // Then
+        Assert.Null(result);
+    }
 }

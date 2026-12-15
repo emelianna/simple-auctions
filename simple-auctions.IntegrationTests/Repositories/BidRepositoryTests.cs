@@ -200,4 +200,23 @@ public class BidRepositoryTests : DatabaseTestBase
         Assert.Equal("Ongoing", status);
         Assert.Equal(100m, savedBid.Amount);
     }
+
+    [Fact]
+    public async Task TM_BID_23_Create_FirstBidBelowStartAmount_ReturnsErrorAndSavesNothing()
+    {
+        // Setup
+        var userId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var bidderId = await Database.CreateUserAsync("bidder@test.test", "Test1234!");
+        var auctionId = await Database.CreateAuctionAsync("Auction with start amount", DateTime.UtcNow.AddDays(1), userId);
+        await Sql($"UPDATE auctions SET start_amount = 100 WHERE id = {auctionId}");
+
+        // When
+        var (bid, error, found) = await repository.Create(auctionId, 50m, bidderId);
+
+        // Then
+        Assert.True(found);
+        Assert.Null(bid);
+        Assert.Equal("Bid must be at least the start amount.", error);
+        Assert.Empty(await repository.GetByAuction(auctionId));
+    }
 }

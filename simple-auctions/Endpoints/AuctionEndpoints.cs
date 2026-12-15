@@ -21,8 +21,8 @@ public static class AuctionEndpoints
         var auction = await auctions.GetById(id);
         if (auction is null) return Results.NotFound();
         var history = await bids.GetByAuction(id);
-        bool ended = DateTimeOffset.UtcNow >= auction.EndTime;
         var status = await auctions.GetStatus(id);
+        bool ended = DateTimeOffset.UtcNow >= auction.EndTime || status == "Sold";
         bool cancelled = status == "Cancelled";
         var highest = history.FirstOrDefault();
         return Results.Ok(new
@@ -56,7 +56,10 @@ public static class AuctionEndpoints
         string? startAmountError = AuctionRules.ValidateStartAmount(data.StartAmount);
         if (startAmountError is not null)
             return Results.BadRequest(new { message = startAmountError });
-        var auction = await auctionRepository.Create(data.PlatformId, data.Name.Trim(), data.EndTime, sellerId.Value, data.Description?.Trim(), data.StartAmount);
+        string? buyNowAmountError = AuctionRules.ValidateBuyNowAmount(data.BuyNowAmount, data.StartAmount);
+        if (buyNowAmountError is not null)
+            return Results.BadRequest(new { message = buyNowAmountError });
+        var auction = await auctionRepository.Create(data.PlatformId, data.Name.Trim(), data.EndTime, sellerId.Value, data.Description?.Trim(), data.StartAmount, data.BuyNowAmount);
         return Results.Created($"/api/auctions/{auction.Id}", auction);
     }
     public static async Task<IResult> GetMyBidAuctionsAsync(HttpContext context, IAuctionRepository repository)

@@ -677,5 +677,82 @@ public class AuctionEndpointsTests
         Assert.Equal("Cancelled", json.GetProperty("status").GetString());
     }
 
+    [Fact]
+    public async Task TM_AUC_71_SoldAuctionBeforeEndTime_HasWinner()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(3, "Oil painting", DateTimeOffset.UtcNow.AddHours(1), 1);
+        var bids = new List<Bid> { new(2, 320m, DateTimeOffset.UtcNow.AddHours(-2), 4, 3) };
+        auctionRepo.GetById(3).Returns(auction);
+        auctionRepo.GetStatus(3).Returns("Sold");
+        bidRepo.GetByAuction(3).Returns(bids);
+
+        // When
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(3, auctionRepo, bidRepo);
+
+        // Then
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        Assert.Equal(4, json.GetProperty("winnerId").GetInt32());
+        Assert.True(json.GetProperty("ended").GetBoolean());
+    }
+
+    [Fact]
+    public async Task TM_AUC_67_CreateAuction_ReturnsBadRequest_WhenBuyNowIsLessThanStartAmount()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+
+        var data = new CreateAuctionDto(1, "Old guitar", DateTimeOffset.UtcNow.AddDays(1), StartAmount: 100.00m, BuyNowAmount: 99.99m);
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status400BadRequest, statusResult.StatusCode);
+
+        await auctionRepo.DidNotReceive().Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<string?>(), Arg.Any<decimal>(), Arg.Any<decimal?>());
+    }
+
+    [Fact]
+    public async Task TM_AUC_68_CreateAuction_SendsBuyNowAmountToRepository()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var platformRepo = Substitute.For<IPlatformRepository>();
+        platformRepo.Exists(Arg.Any<int>()).Returns(true);
+        var context = new DefaultHttpContext();
+
+        var session = Substitute.For<ISession>();
+        session.TryGetValue("UserId", out Arg.Any<byte[]?>())
+            .Returns(x => { x[1] = new byte[] {0, 0, 0, 1}; return true; });
+
+        context.Session = session;
+
+        var data = new CreateAuctionDto(1, "Old guitar", DateTimeOffset.UtcNow.AddDays(1), StartAmount: 100, BuyNowAmount: 150);
+
+        auctionRepo.Create(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<string?>(), Arg.Any<decimal>(), Arg.Any<decimal?>()).Returns(new Auction(1, "Old guitar", data.EndTime, 1));
+
+        // When
+        IResult result = await AuctionEndpoints.CreateAuctionAsync(data, context, auctionRepo, platformRepo);
+
+        // Then
+        var statusResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
+        Assert.Equal(StatusCodes.Status201Created, statusResult.StatusCode);
+
+        await auctionRepo.Received(1).Create(1, "Old guitar", data.EndTime, 1, null, data.StartAmount, data.BuyNowAmount);
+    }
 }
 

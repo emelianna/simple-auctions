@@ -32,9 +32,10 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            "SELECT end_time, seller_id, status, buy_now FROM auctions WHERE id = @id;", connection);
+            "SELECT end_time, seller_id, status, buy_now, start_amount FROM auctions WHERE id = @id;", connection);
         bool isBuyNow = false;
         decimal? buyNow;
+        decimal startAmount;
         {
             command.Parameters.AddWithValue("@id", auctionId);
             await using var reader = await command.ExecuteReaderAsync();
@@ -43,6 +44,7 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
                 return (null, "Auction not found.", false);
             
             buyNow = reader.IsDBNull(reader.GetOrdinal("buy_now")) ? null : reader.GetDecimal("buy_now");
+            startAmount = reader.GetDecimal("start_amount");
             isBuyNow = BidRules.IsBuyNow(amount, buyNow);
             
             var endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"),DateTimeKind.Utc));
@@ -68,6 +70,9 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
         string? error = BidRules.Validate(amount, highestBid, isBuyNow);
         if (error is not null)
             return (null, error, true);
+        string? firstBidError = BidRules.ValidateFirstBid(amount, highestBid, startAmount);
+        if (firstBidError is not null)
+            return (null, firstBidError, true);
         if (isBuyNow && buyNow != null)
         {
             amount = buyNow.Value;
