@@ -605,7 +605,7 @@ public class AuctionEndpointsTests
         // Given
         var auctionRepo = Substitute.For<IAuctionRepository>();
         var bidRepo = Substitute.For<IBidRepository>();
-        var auction = new Auction(3, "Oljemåleri", DateTimeOffset.UtcNow.AddHours(-1), 1);
+        var auction = new Auction(3, "Oil painting", DateTimeOffset.UtcNow.AddHours(-1), 1);
         var bids = new List<Bid> { new(2, 320m, DateTimeOffset.UtcNow.AddHours(-2), 4, 3) };
         auctionRepo.GetById(3).Returns(auction);
         auctionRepo.GetStatus(3).Returns("Cancelled");

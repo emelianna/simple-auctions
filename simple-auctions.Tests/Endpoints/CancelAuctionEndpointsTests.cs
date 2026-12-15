@@ -93,7 +93,7 @@ public class CancelAuctionEndpointsTests
 
         // Given
         users.IsAdmin(1).Returns(true);
-        auctions.GetById(1).Returns(new Auction(1, "Gammal synt", DateTimeOffset.UtcNow.AddDays(1), 2));
+        auctions.GetById(1).Returns(new Auction(1, "Old synth", DateTimeOffset.UtcNow.AddDays(1), 2));
         auctions.Cancel(1).Returns(false);
 
         // When
@@ -118,7 +118,7 @@ public class CancelAuctionEndpointsTests
 
         // Given
         users.IsAdmin(1).Returns(true);
-        auctions.GetById(1).Returns(new Auction(1, "Gammal synt", DateTimeOffset.UtcNow.AddDays(1), 2));
+        auctions.GetById(1).Returns(new Auction(1, "Old synth", DateTimeOffset.UtcNow.AddDays(1), 2));
         auctions.Cancel(1).Returns(true);
 
         // When
