@@ -677,5 +677,26 @@ public class AuctionEndpointsTests
         Assert.Equal("Cancelled", json.GetProperty("status").GetString());
     }
 
+    [Fact]
+    public async Task TM_AUC_71_SoldAuctionBeforeEndTime_HasWinner()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(3, "Oil painting", DateTimeOffset.UtcNow.AddHours(1), 1);
+        var bids = new List<Bid> { new(2, 320m, DateTimeOffset.UtcNow.AddHours(-2), 4, 3) };
+        auctionRepo.GetById(3).Returns(auction);
+        auctionRepo.GetStatus(3).Returns("Sold");
+        bidRepo.GetByAuction(3).Returns(bids);
+
+        // When
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(3, auctionRepo, bidRepo);
+
+        // Then
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        Assert.Equal(4, json.GetProperty("winnerId").GetInt32());
+        Assert.True(json.GetProperty("ended").GetBoolean());
+    }
 }
 
