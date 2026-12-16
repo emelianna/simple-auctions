@@ -16,11 +16,13 @@ flowchart LR
     A[Secret Scan] --> C[SAST]
     B[Dependency Check] --> C
     C --> D[Unit Tests] --> E[Integration Tests] --> F[API Tests]
-    F --> G[Test report]
+    D --> G[Test report]
+    E --> G
+    F --> G
     F --> H["Deploy (bara push till main)"]
 ```
 
-Principen är att billiga och kritiska kontroller körs först. Varje jobb startar bara om jobben före är gröna (`needs:`), så inga tester körs på kod som inte klarar säkerhetskontrollerna, och ingenting driftsätts som inte klarat allt. Testrapporten körs alltid, även när ett testjobb är rött.
+Principen är att billiga och kritiska kontroller körs först. Varje jobb startar bara om jobben före är gröna (`needs:`), så inga tester körs på kod som inte klarar säkerhetskontrollerna, och ingenting driftsätts som inte klarat allt. Testrapporten väntar på alla tre testjobben och körs även när ett av dem är rött (`if: !cancelled()`), men inte om körningen avbryts.
 
 SAST och alla testjobb bygger hela solution (`dotnet build SimpleAuctions.slnx`), så även testprojekt som inte körs i jobbet måste kompilera.
 
