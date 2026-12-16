@@ -31,8 +31,12 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
+        // The transaction starts before anything is read. FOR UPDATE locks the auction row,
+        // so a second bid on the same auction waits here until this bid is saved or rolled back.
+        await using var transaction = await connection.BeginTransactionAsync();
         await using var command = new MySqlCommand(
-            "SELECT end_time, seller_id, status, buy_now, start_amount FROM auctions WHERE id = @id;", connection);
+            "SELECT end_time, seller_id, status, buy_now, start_amount FROM auctions WHERE id = @id FOR UPDATE;",
+            connection, transaction);
         bool isBuyNow = false;
         decimal? buyNow;
         decimal startAmount;
@@ -63,7 +67,7 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
             if (sellerError is not null)
                 return (null, sellerError, true);
         }
-        await using var maxCommand = new MySqlCommand("SELECT MAX(amount) FROM bids WHERE auction_id = @auction;", connection);
+        await using var maxCommand = new MySqlCommand("SELECT MAX(amount) FROM bids WHERE auction_id = @auction;", connection, transaction);
         maxCommand.Parameters.AddWithValue("@auction", auctionId);
         var maxResult = await maxCommand.ExecuteScalarAsync();
         decimal? highestBid = maxResult is null or DBNull ? null : Convert.ToDecimal(maxResult);
@@ -78,7 +82,6 @@ public class BidRepository(IConfiguration configuration) : IBidRepository
             amount = buyNow.Value;
         }  
         var now = DateTimeOffset.UtcNow;
-        await using var transaction = await connection.BeginTransactionAsync();
         await using var insert = new MySqlCommand("""
             INSERT INTO bids (amount, time, buyer_id, auction_id)
             VALUES (@amount, @time, @buyer, @auction_id);
