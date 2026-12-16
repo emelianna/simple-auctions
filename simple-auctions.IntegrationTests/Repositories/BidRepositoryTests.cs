@@ -219,4 +219,29 @@ public class BidRepositoryTests : DatabaseTestBase
         Assert.Equal("Bid must be at least the start amount.", error);
         Assert.Empty(await repository.GetByAuction(auctionId));
     }
+    [Fact]
+    public async Task TM_BID_24_Create_TwoBidsAtTheSameTime_OnlyOneIsSaved()
+    {
+        // Setup: two buyers bid the same amount at the same time on several auctions.
+        // Without a lock both bids usually pass the 5 % rule, so we repeat it to make the test reliable.
+        const int rounds = 10;
+        var sellerId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var buyerOneId = await Database.CreateUserAsync("buyer1@test.test", "Test1234!");
+        var buyerTwoId = await Database.CreateUserAsync("buyer2@test.test", "Test1234!");
+
+        for (int round = 1; round <= rounds; round++)
+        {
+            var auctionId = await Database.CreateAuctionAsync($"Race auction {round}", DateTime.UtcNow.AddDays(1), sellerId);
+
+            // When: both bids are sent at the same time
+            var results = await Task.WhenAll(
+                repository.Create(auctionId, 110m, buyerOneId),
+                repository.Create(auctionId, 110m, buyerTwoId));
+
+            // Then: only one bid is saved, the other one gets the 5 % error
+            Assert.Single(await repository.GetByAuction(auctionId));
+            Assert.Single(results, r => r.Bid is not null);
+            Assert.Single(results, r => r.Error == "Bid must be at least 5% higher than the highest bid.");
+        }
+    }
 }
