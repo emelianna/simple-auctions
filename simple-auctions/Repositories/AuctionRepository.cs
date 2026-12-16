@@ -111,7 +111,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand("""
-                                                   SELECT a.id, a.platform_id, a.name, a.description, a.end_time, a.buy_now, a.status,
+                                                   SELECT a.id, a.name, a.description, a.end_time, a.status,
                                                           COUNT(b.id) AS bid_count,
                                                           MAX(b.amount) AS current_price
                                                    FROM auctions a
