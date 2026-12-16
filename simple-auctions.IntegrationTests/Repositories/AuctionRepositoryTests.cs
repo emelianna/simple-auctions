@@ -123,7 +123,47 @@ public class AuctionRepositoryTests : DatabaseTestBase
         Assert.Equal("Ongoing", result.Single(a => a.Id == ongoingId).Status);
         Assert.Equal("Cancelled", result.Single(a => a.Id == cancelledId).Status);
     }
-   
+
+    [Fact]
+    public async Task TM_MYAUC_07_GetBySeller_ReturnsPlatformDescriptionAndBuyNow()
+    {
+        // Setup: a seller with one auction that has platform, description and buy now
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+        int sellerId = await Database.CreateUserAsync("seller07@test.test", "Test1234!");
+        int platformId = await Database.GetPlatformIdAsync();
+        Auction created = await repository.Create(platformId, "Synth with buy now", DateTimeOffset.UtcNow.AddDays(1), sellerId,
+            description: "Small scratches on the lid", startAmount: 100m, buyNowAmount: 500.25m);
+
+        // When
+        var result = await repository.GetBySeller(sellerId);
+
+        // Then: the seller's list shows the saved values
+        var auction = Assert.Single(result);
+        Assert.Equal(created.Id, auction.Id);
+        Assert.Equal(platformId, auction.PlatformId);
+        Assert.Equal("Small scratches on the lid", auction.Description);
+        Assert.Equal(500.25m, auction.BuyNow);
+    }
+
+    [Fact]
+    public async Task TM_MYAUC_08_GetBySeller_WithoutDescriptionAndBuyNow_ReturnsNull()
+    {
+        // Setup: a seller with one auction without description and buy now
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+        int sellerId = await Database.CreateUserAsync("seller08@test.test", "Test1234!");
+        int platformId = await Database.GetPlatformIdAsync();
+        await repository.Create(platformId, "Synth without buy now", DateTimeOffset.UtcNow.AddDays(1), sellerId);
+
+        // When
+        var result = await repository.GetBySeller(sellerId);
+
+        // Then: platform is shown, description and buy now are empty (null)
+        var auction = Assert.Single(result);
+        Assert.Equal(platformId, auction.PlatformId);
+        Assert.Null(auction.Description);
+        Assert.Null(auction.BuyNow);
+    }
+
     [Fact]
     public async Task TM_AUC_51_Create_SavesAuctionInDatabase_WhenDescriptionIsNotNull()
     {
