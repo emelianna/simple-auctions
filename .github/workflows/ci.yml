@@ -140,7 +140,8 @@ jobs:
 
       - name: Run unit tests
         run: |
-         dotnet test simple-auctions.Tests/SimpleAuctions.Tests.csproj --no-build \
+         dotnet test simple-auctions.Tests/SimpleAuctions.Tests.csproj --collect:"XPlat Code Coverage" \
+         --no-build \
          --logger "trx;LogFileName=unit.trx" \
          --results-directory "$RUNNER_TEMP/test-results" \
           -- RunConfiguration.TreatNoTestsAsError=true
@@ -202,7 +203,8 @@ jobs:
           SIMPLE_AUCTIONS_TEST_CONNECTION_STRING:
             "Server=127.0.0.1;Port=3306;Database=simple_auctions_test;User=auctionuser_test;Password=Testuser1234!;"
         run: |
-          dotnet test simple-auctions.IntegrationTests/SimpleAuctions.IntegrationTests.csproj --no-build \
+          dotnet test simple-auctions.IntegrationTests/SimpleAuctions.IntegrationTests.csproj --collect:"XPlat Code Coverage" \
+          --no-build \
           --logger "trx;LogFileName=integration.trx" \
           --results-directory "$RUNNER_TEMP/test-results" \
           -- RunConfiguration.TreatNoTestsAsError=true

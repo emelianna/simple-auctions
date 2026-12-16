@@ -10,11 +10,12 @@ $dotnetJobs = @(
 
 foreach ($job in $dotnetJobs)
 {
-    $path = Join-Path $ResultsDir $job.Folder | Join-Path -ChildPath $job.File
+    $folder = Join-Path $ResultsDir $job.Folder
+    $path = Join-Path $folder $job.File
 
     if (-not (Test-Path $path))
     {
-        $rows += "| $($job.Name) | Not run | - | - | - |"
+        $rows += "| $($job.Name) | Not run | - | - | - | - |"
         continue
     }
     
@@ -27,7 +28,17 @@ foreach ($job in $dotnetJobs)
         $failures += "- **$($job.Name)**: $($result.testName)"
     }
 
-    $rows += "| $($job.Name) | $($c.total) | $($c.passed) | $($c.failed) | $other |"
+    $coverageFile = Get-ChildItem $folder -Recurse -Filter "coverage.cobertura.xml" | Select-Object -First 1
+
+    $coverage = "-"
+    if ($coverageFile)
+    {
+        $cobertura = [xml](Get-Content $coverageFile.FullName -Raw)
+        $rate = [double]$cobertura.coverage.'line-rate'
+        $coverage = "{0:N1} %" -f ($rate * 100)
+    }
+
+    $rows += "| $($job.Name) | $($c.total) | $($c.passed) | $($c.failed) | $other | $coverage |"
 }
 
 
@@ -35,7 +46,7 @@ $apiDir = Join-Path $ResultsDir "api-test-results"
 
 if (-not (Test-Path $apiDir))
 {
-    $rows += "| API tests | Not run | - | - | - |"
+    $rows += "| API tests | Not run | - | - | - | - |"
 } 
 else 
 {
@@ -61,15 +72,15 @@ else
         }
     }
 
-    $rows += "| API tests | $total | $($total - $failed) | $failed | 0 |"
+    $rows += "| API tests | $total | $($total - $failed) | $failed | 0 | - |"
 }
 
 
 $lines = @(
     "## Test results",
     "",
-    "| Job | Total | Passed | Failed | Other |",
-    "|---|---|---|---|---|"
+    "| Job | Total | Passed | Failed | Other | Line coverage |",
+    "|---|---|---|---|---|---|"
 ) + $rows
 
 if ($failures.Count -gt 0)
