@@ -754,5 +754,28 @@ public class AuctionEndpointsTests
 
         await auctionRepo.Received(1).Create(1, "Old guitar", data.EndTime, 1, null, data.StartAmount, data.BuyNowAmount);
     }
+
+    [Fact]
+    public async Task TM_AUC_75_GetAuctionById_ReturnsStartAmountBuyNowAndPlatformId()
+    {
+        // Given
+        var auctionRepo = Substitute.For<IAuctionRepository>();
+        var bidRepo = Substitute.For<IBidRepository>();
+        var auction = new Auction(3, "Oil painting", DateTimeOffset.UtcNow.AddHours(1), 1,
+            StartAmount: 199.50m, BuyNow: 500.25m, PlatformId: 2, Status: "Ongoing");
+        auctionRepo.GetById(3).Returns(auction);
+        auctionRepo.GetStatus(3).Returns("Ongoing");
+        bidRepo.GetByAuction(3).Returns(new List<Bid>());
+
+        // When
+        IResult result = await AuctionEndpoints.GetAuctionByIdAsync(3, auctionRepo, bidRepo);
+
+        // Then
+        var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
+        var json = JsonSerializer.SerializeToElement(valueResult.Value);
+        Assert.Equal(199.50m, json.GetProperty("StartAmount").GetDecimal());
+        Assert.Equal(500.25m, json.GetProperty("BuyNow").GetDecimal());
+        Assert.Equal(2, json.GetProperty("PlatformId").GetInt32());
+    }
 }
 

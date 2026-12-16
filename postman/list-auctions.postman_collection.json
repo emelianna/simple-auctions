@@ -552,10 +552,10 @@
               "    pm.response.to.have.status(200);",
               "});",
               "",
-              "pm.test(\"TM-AUC-34: Every auction has id, name, description, endTime and sellerId\", function () {",
+              "pm.test(\"TM-AUC-34: Every auction has id, name, description, endTime, sellerId, startAmount, buyNow, platformId and status\", function () {",
               "    const auctions = pm.response.json();",
               "    for (let i = 0; i < auctions.length; i++) {",
-              "        pm.expect(auctions[i]).to.have.all.keys(\"id\", \"name\", \"description\", \"endTime\", \"sellerId\");",
+              "        pm.expect(auctions[i]).to.have.all.keys(\"id\", \"name\", \"description\", \"endTime\", \"sellerId\", \"startAmount\", \"buyNow\", \"platformId\", \"status\");",
               "    }",
               "});"
             ]
