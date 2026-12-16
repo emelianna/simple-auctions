@@ -117,7 +117,7 @@ Inga riktiga lösenord eller nycklar finns i källkoden.
 
 ## Skydd av brancherna
 
-**`dev`:** merge kräver en pull request med en granskning, att branchen är uppdaterad mot `dev`, och sex gröna checkar: Secret Scan, Dependency Check, SAST (CodeQL), Unit Tests, Integration Tests och API Tests. Alla sex måste vara obligatoriska. En check som hoppats över räknas som godkänd, så annars skulle en röd säkerhetskontroll inte stoppa en merge.
+**`dev`:** merge kräver en pull request med en granskning, att branchen är uppdaterad mot `dev`, och sex gröna checkar: Secret Scan, Dependency Check, SAST (CodeQL), Unit Tests, Integration Tests och API Tests. Alla sex är obligatoriska, eftersom en check som hoppats över räknas som godkänd. Med bara testjobben obligatoriska skulle en röd säkerhetskontroll alltså inte stoppa en merge.
 
 **`main`:** merge kräver en pull request med två godkännanden. Ingen kan gå förbi reglerna, inte heller repots ägare, och force push och radering är blockerade. `main` har inga obligatoriska checkar, eftersom CI inte körs på PR:er mot `main`. Skyddet är i stället att hela kedjan körs igen vid push till `main` och stoppar deployen om något är rött. Regel: bara `dev` mergas till `main`.
 
