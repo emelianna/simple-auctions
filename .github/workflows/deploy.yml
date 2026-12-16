@@ -12,6 +12,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment: production
     concurrency:
       group: render-production
       cancel-in-progress: false
