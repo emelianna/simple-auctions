@@ -60,11 +60,16 @@ Varje testjobb laddar upp sina resultat som artefakter, även när testerna är 
 
 | Jobb | Format | Artefakt |
 |---|---|---|
-| Unit Tests | TRX | `unit-test-results` |
-| Integration Tests | TRX | `integration-test-results` |
+| Unit Tests | TRX och täckningsgrad (Cobertura XML) | `unit-test-results` |
+| Integration Tests | TRX och täckningsgrad (Cobertura XML) | `integration-test-results` |
 | API Tests | JUnit XML, en fil per Postman-samling | `api-test-results` |
 
-Jobbet **Test report** läser filerna och skriver en sammanfattning direkt på körningens sida: totalt, godkända och misslyckade per jobb, plus en lista över tester som misslyckats.
+Jobbet **Test report** läser filerna och skriver en sammanfattning direkt på körningens sida: totalt, godkända och misslyckade per jobb, täckningsgrad (andel kodrader som körts) för enhets- och integrationstesterna, plus en lista över tester som misslyckats.
+
+### Täckningsgrad (coverage)
+Enhets- och integrationstesterna körs med `--collect:"XPlat Code Coverage"` (`coverlet.collector`, PR #87). Bara rapport, ingen gräns som stoppar bygget: siffran visar vad som saknar tester, och en gräns kan locka till tester som kör kod utan att kontrollera något. API-testerna mäts inte, eftersom API:et körs som en egen process.
+
+Första mätningen (2026-12-16): enhetstesterna **34,3 %**, integrationstesterna **85,3 %**. Enhetstesterna ligger lägre med avsikt: repositories (SQL) och `Program.cs` testas mot en riktig databas i integrationstesterna, eftersom ett enhetstest med fejkad databas bara skulle testa fejken.
 
 ## Deployment
 
@@ -142,7 +147,7 @@ Fler risker står i `docs/begransningar-och-risker.md`.
 
 ## Nästa steg och förbättringar
 
-- **Täckningsgrad (coverage):** rapport per testjobb med `coverlet.collector`, som redan finns i testprojekten. Ingen gräns som stoppar bygget. Planerad före inlämning.
+- **Mutationstestning** (till exempel Stryker.NET): visar om testerna faktiskt upptäcker ändringar i koden, inte bara om raderna körs.
 - **Testa Release-bygget** i CI (`-c Release`), så att det som testas är det som driftsätts.
 - **Flera miljöer:** dev → test/staging → produktion, var och en med egen databas.
 - **Sessioner som överlever en omstart:** spara nycklarna till sessionscookien utanför containern.
