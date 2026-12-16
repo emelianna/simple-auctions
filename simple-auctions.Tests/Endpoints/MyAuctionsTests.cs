@@ -33,8 +33,8 @@ public class MyAuctionsTests
         var repository = Substitute.For<IAuctionRepository>();
         var auctions = new List<MyAuctionDto>
         {
-            new(1, "Not started", DateTimeOffset.UtcNow.AddDays(1), 0, null, "Ongoing"),   // no bids
-            new(2, "Ended", DateTimeOffset.UtcNow.AddDays(-1), 2, 250m, "Ended")            // 2 bids, highest 250
+            new(1, 2, "Not started", DateTimeOffset.UtcNow.AddDays(1), 0, null, "Ongoing", "Small scratches test.", null),   // no bids
+            new(2, 3, "Ended", DateTimeOffset.UtcNow.AddDays(-1), 2, 250m, "Ended", "Small scratches test.", 1000.50m)       // 2 bids, highest 250
         };
         repository.GetBySeller(2).Returns(auctions); // auctions where user 2 is the seller
 
@@ -53,5 +53,31 @@ public class MyAuctionsTests
         Assert.Equal(StatusCodes.Status200OK, statusResult.StatusCode);
         var valueResult = Assert.IsAssignableFrom<IValueHttpResult>(result);
         Assert.Same(auctions, valueResult.Value);
+
+        // Then: every field of both auctions is returned, including platform, description and buy now
+        var returned = Assert.IsAssignableFrom<List<MyAuctionDto>>(valueResult.Value);
+        Assert.Equal(2, returned.Count);
+
+        var notStarted = returned[0];
+        Assert.Equal(1, notStarted.Id);
+        Assert.Equal(2, notStarted.PlatformId);
+        Assert.Equal("Not started", notStarted.Name);
+        Assert.Equal(auctions[0].EndTime, notStarted.EndTime);
+        Assert.Equal(0, notStarted.BidCount);
+        Assert.Null(notStarted.CurrentPrice);
+        Assert.Equal("Ongoing", notStarted.Status);
+        Assert.Equal("Small scratches test.", notStarted.Description);
+        Assert.Null(notStarted.BuyNow);
+
+        var ended = returned[1];
+        Assert.Equal(2, ended.Id);
+        Assert.Equal(3, ended.PlatformId);
+        Assert.Equal("Ended", ended.Name);
+        Assert.Equal(auctions[1].EndTime, ended.EndTime);
+        Assert.Equal(2, ended.BidCount);
+        Assert.Equal(250m, ended.CurrentPrice);
+        Assert.Equal("Ended", ended.Status);
+        Assert.Equal("Small scratches test.", ended.Description);
+        Assert.Equal(1000.50m, ended.BuyNow);
     }
 }

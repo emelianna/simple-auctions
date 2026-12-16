@@ -104,22 +104,23 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
 
     private static Auction ReadAuction(MySqlDataReader reader) => new(
         reader.GetInt32("id"), reader.GetString("name"), new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),
-        reader.GetInt32("seller_id"), reader.IsDBNull(reader.GetOrdinal("description")) ? null : reader.GetString("description"), reader.GetDecimal("start_amount"), reader.IsDBNull(reader.GetOrdinal("buy_now")) ? null : reader.GetDecimal("buy_now"), reader.IsDBNull(reader.GetOrdinal("platform_id")) ? null : reader.GetInt32("platform_id"), reader.IsDBNull(reader.GetOrdinal("status")) ? null : reader.GetString("status"));
+        reader.GetInt32("seller_id"), reader.IsDBNull(reader.GetOrdinal("description")) ? null : reader.GetString("description"), reader.GetDecimal("start_amount"),
+        reader.IsDBNull(reader.GetOrdinal("buy_now")) ? null : reader.GetDecimal("buy_now"), reader.IsDBNull(reader.GetOrdinal("platform_id")) ? null : reader.GetInt32("platform_id"), 
+        reader.IsDBNull(reader.GetOrdinal("status")) ? null : reader.GetString("status"));
 
     public async Task<List<MyAuctionDto>> GetBySeller(int sellerId)
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand("""
-                                                   SELECT a.id, a.name, a.description, a.end_time, a.status,
-                                                          COUNT(b.id) AS bid_count,
-                                                          MAX(b.amount) AS current_price
-                                                   FROM auctions a
-                                                   LEFT JOIN bids b ON b.auction_id = a.id
-                                                   WHERE a.seller_id = @sellerId
-                                                   GROUP BY a.id, a.name, a.end_time, a.status
-                                                   ORDER BY a.id;
-                                                   """, connection);
+                                                SELECT a.id, a.platform_id, a.name, a.description, a.end_time, 
+                                                    COUNT(b.id) AS bid_count, MAX(b.amount) AS current_price, a.buy_now, a.status
+                                                FROM auctions a
+                                                LEFT JOIN bids b ON b.auction_id = a.id
+                                                WHERE a.seller_id = @sellerId
+                                                GROUP BY a.id, a.name, a.end_time, a.status
+                                                ORDER BY a.id;
+                                                """, connection);
         command.Parameters.AddWithValue("@sellerId", sellerId);
         await using var reader = await command.ExecuteReaderAsync();
         List<MyAuctionDto> auctions = [];
@@ -127,12 +128,14 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         {
             auctions.Add(new MyAuctionDto(
                 reader.GetInt32("id"),
+                reader.GetInt32("platform_id"),
                 reader.GetString("name"),
                 new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),
                 reader.GetInt32("bid_count"),
                 reader.IsDBNull(reader.GetOrdinal("current_price")) ? null : reader.GetDecimal("current_price"),
                 reader.GetString("status"),
-                reader.IsDBNull(reader.GetOrdinal("description")) ? null : reader.GetString("description")));
+                reader.IsDBNull(reader.GetOrdinal("description")) ? null : reader.GetString("description"),
+                reader.IsDBNull(reader.GetOrdinal("buy_now")) ? null : reader.GetDecimal("buy_now")));
         }
         return auctions;
     }

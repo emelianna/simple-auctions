@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "0f2122ca-a52a-4688-a206-10fe10a945e0",
 		"name": "My pages",
-		"description": "Mina sidor: GET /api/auctions/my-auctions och GET /api/auctions/my-bids. Kontrollerar bara adressen och riktig inloggning (200 inloggad, 401 utloggad). Innehållet testas i integrationstesterna TM-MYAUC-03 och TM-MYBID-03.",
+		"description": "Mina sidor: GET /api/auctions/my-auctions och GET /api/auctions/my-bids. Kontrollerar adressen och riktig inloggning (200 inloggad, 401 utloggad), och att mina auktioner visar plattform, beskrivning och Köp nu (TM-MYAUC-09). Innehållet testas i integrationstesterna TM-MYAUC-03 och TM-MYBID-03.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -111,6 +111,102 @@
 							"",
 							"pm.test(\"TM-MYAUC-04: Response is a list\", function () {",
 							"    pm.expect(pm.response.json()).to.be.an(\"array\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{BASE_URL}}/api/auctions/my-auctions",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"auctions",
+						"my-auctions"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Setup – Skapa auktion med plattform, beskrivning och Köp nu",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// End time one day ahead, so the auction is ongoing",
+							"pm.collectionVariables.set(\"futureEndTime\", new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Setup: auction created\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"",
+							"pm.collectionVariables.set(\"auctionId\", pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"platformId\": 1,\r\n    \"name\": \"Old synth\",\r\n    \"description\": \"Small scratches on the lid\",\r\n    \"endTime\": \"{{futureEndTime}}\",\r\n    \"startAmount\": 100,\r\n    \"buyNowAmount\": 500.25\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{BASE_URL}}/api/auctions",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"auctions"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "TM-MYAUC-09 Mina auktioner visar plattform, beskrivning och Köp nu",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"TM-MYAUC-09: Status is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"const auction = pm.response.json().find(a => a.id === pm.collectionVariables.get(\"auctionId\"));",
+							"",
+							"pm.test(\"TM-MYAUC-09: The created auction is in the list\", function () {",
+							"    pm.expect(auction).to.not.be.undefined;",
+							"});",
+							"",
+							"pm.test(\"TM-MYAUC-09: Platform, description and buy now are shown\", function () {",
+							"    pm.expect(auction.platformId).to.eql(1);",
+							"    pm.expect(auction.description).to.eql(\"Small scratches on the lid\");",
+							"    pm.expect(auction.buyNow).to.eql(500.25);",
 							"});"
 						]
 					}
@@ -273,6 +369,14 @@
 		},
 		{
 			"key": "email",
+			"value": ""
+		},
+		{
+			"key": "futureEndTime",
+			"value": ""
+		},
+		{
+			"key": "auctionId",
 			"value": ""
 		}
 	]
