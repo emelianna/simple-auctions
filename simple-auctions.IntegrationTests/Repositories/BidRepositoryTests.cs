@@ -244,4 +244,34 @@ public class BidRepositoryTests : DatabaseTestBase
             Assert.Single(results, r => r.Error == "Bid must be at least 5% higher than the highest bid.");
         }
     }
+        [Fact]
+    public async Task TM_BID_25_Create_TwoBuyNowBidsAtTheSameTime_OnlyOneIsSaved()
+    {
+        // Setup: two buyers use buy now on the same auction at the same time.
+        // We repeat it on several auctions, because the timing is not the same every time.
+        const int rounds = 10;
+        var sellerId = await Database.CreateUserAsync("seller@test.test", "Test1234!");
+        var buyerOneId = await Database.CreateUserAsync("buyer1@test.test", "Test1234!");
+        var buyerTwoId = await Database.CreateUserAsync("buyer2@test.test", "Test1234!");
+
+        for (int round = 1; round <= rounds; round++)
+        {
+            var auctionId = await Database.CreateAuctionAsync($"Buy now race {round}", DateTime.UtcNow.AddDays(1), sellerId);
+            await Sql($"UPDATE auctions SET buy_now = 500.00 WHERE id = {auctionId}");
+
+            // When: both buy now bids are sent at the same time
+            var results = await Task.WhenAll(
+                repository.Create(auctionId, 500m, buyerOneId),
+                repository.Create(auctionId, 500m, buyerTwoId));
+
+            // Then: only one bid is saved, the auction is sold and the other buyer gets the status error
+            var status = await Scalar($"SELECT status FROM auctions WHERE id = {auctionId}");
+            Assert.Single(await repository.GetByAuction(auctionId));
+            Assert.Equal("Sold", status);
+            Assert.Single(results, r => r.Bid is not null);
+            Assert.Single(results, r => r.Error == "Auction is not ongoing.");
+        }
+    }
+   
+    
 }
