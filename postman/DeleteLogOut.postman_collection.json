@@ -1,0 +1,307 @@
+{
+  "info": {
+    "_postman_id": "9cf1b46a-70a2-44f4-8dbd-d4846152f457",
+    "name": "DeleteLogOut",
+    "description": "Core tests for DELETE /api/auth/login (TM-AUTH-19 to TM-AUTH-22) using the active buyer session and savedCookie created by the shared Setup folder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60279824",
+    "_collection_link": "https://go.postman.co/collection/60279824-9cf1b46a-70a2-44f4-8dbd-d4846152f457?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01-RegisterSeller",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.collectionVariables.get(\"BASE_URL\"), function () {});",
+              "pm.collectionVariables.set(\"savedCookie\", \"\");",
+              "",
+              "const runId = Date.now();",
+              "const futureEndTime = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();",
+              "",
+              "pm.collectionVariables.set(\"sellerEmail\", `seller_${runId}@example.test`);",
+              "",
+              "pm.globals.set(\"sellerEmail\", `seller_${runId}@example.test`);",
+              "pm.collectionVariables.set(\"buyerEmail\", `buyer_${runId}@example.test`);",
+              "pm.globals.set(\"buyerEmail\", `buyer_${runId}@example.test`);",
+              "pm.collectionVariables.set(\"testPassword\", \"DemoPassword123!\");",
+              "pm.globals.set(\"testPassword\", \"DemoPassword123!\");",
+              "pm.collectionVariables.set(\"futureEndTime\", futureEndTime);",
+              "pm.globals.set(\"futureEndTime\", futureEndTime);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: seller created (201)\", () => {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a(\"number\");",
+              "  pm.collectionVariables.set(\"sellerId\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{sellerEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/users",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02-LoginSeller",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Setup: seller logged in (200) and session cookie saved\", () => {",
+              "    pm.response.to.have.status(200);",
+              "    const setCookie = pm.response.headers.get(\"Set-Cookie\") || \"\";",
+              "    pm.expect(setCookie).to.include(\"SimpleAuctions.Session=\");",
+              "    pm.collectionVariables.set(\"savedCookie\", setCookie.split(\";\")[0]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{sellerEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "01-TM-AUTH-19-LogoutWhenLoggedIn",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-19: Status code is 204 No Content\", () => {",
+              "  pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"TM-AUTH-19: Response body is empty\", () => {",
+              "  pm.expect(pm.response.text()).to.eql(\"\");",
+              "});",
+              "",
+              "pm.test(\"TM-AUTH-19: Set-Cookie clears SimpleAuctions.Session\", () => {",
+              "  const setCookie = pm.response.headers.get(\"Set-Cookie\") || \"\";",
+              "  pm.expect(setCookie).to.include(\"SimpleAuctions.Session=\");",
+              "  pm.expect(setCookie.toLowerCase()).to.include(\"expires=thu, 01 jan 1970\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02-TM-AUTH-20-VerifySessionClearedAfterLogout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-20: GET /api/auth/login returns 401 after logout\", () => {",
+              "  pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03-TM-AUTH-21-LogoutWhenNotLoggedIn",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-21: Logout when not logged in is idempotent (204 No Content)\", () => {",
+              "  pm.response.to.have.status(204);",
+              "  pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04-TM-AUTH-22-OldCookieRejectedAfterLogout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TM-AUTH-22: Replaying old session cookie after logout returns 401\", () => {",
+              "    pm.expect(pm.collectionVariables.get(\"savedCookie\")).to.include(\"SimpleAuctions.Session=\");",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "{{savedCookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auth/login",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "sellerEmail",
+      "value": ""
+    },
+    {
+      "key": "buyerEmail",
+      "value": ""
+    },
+    {
+      "key": "testPassword",
+      "value": ""
+    },
+    {
+      "key": "futureEndTime",
+      "value": ""
+    },
+    {
+      "key": "sellerId",
+      "value": ""
+    },
+    {
+      "key": "savedCookie",
+      "value": ""
+    }
+  ]
+}

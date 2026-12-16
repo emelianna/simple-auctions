@@ -1,0 +1,112 @@
+using MySqlConnector;
+using SimpleAuctions.Models;
+using SimpleAuctions.Rules;
+
+namespace SimpleAuctions.Repositories;
+
+public class BidRepository(IConfiguration configuration) : IBidRepository
+{
+    private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
+        ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
+
+    public async Task<List<Bid>> GetByAuction(int auctionId)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("""
+            SELECT id, amount, time, buyer_id, auction_id FROM bids
+            WHERE auction_id = @auction ORDER BY amount DESC, id;
+            """, connection);
+        command.Parameters.AddWithValue("@auction", auctionId);
+        await using var reader = await command.ExecuteReaderAsync();
+        List<Bid> bids = [];
+        while (await reader.ReadAsync())
+            bids.Add(new Bid(reader.GetInt32("id"), reader.GetDecimal("amount"),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("time"), DateTimeKind.Utc)),
+                reader.GetInt32("buyer_id"), reader.GetInt32("auction_id")));
+        return bids;
+    }
+
+    public async Task<(Bid? Bid, string? Error, bool Found)> Create(int auctionId, decimal amount, int buyerId)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        // The transaction starts before anything is read. FOR UPDATE locks the auction row,
+        // so a second bid on the same auction waits here until this bid is saved or rolled back.
+        await using var transaction = await connection.BeginTransactionAsync();
+        await using var command = new MySqlCommand(
+            "SELECT end_time, seller_id, status, buy_now, start_amount FROM auctions WHERE id = @id FOR UPDATE;",
+            connection, transaction);
+        bool isBuyNow = false;
+        decimal? buyNow;
+        decimal startAmount;
+        {
+            command.Parameters.AddWithValue("@id", auctionId);
+            await using var reader = await command.ExecuteReaderAsync();
+            
+            if (!await reader.ReadAsync())
+                return (null, "Auction not found.", false);
+            
+            buyNow = reader.IsDBNull(reader.GetOrdinal("buy_now")) ? null : reader.GetDecimal("buy_now");
+            startAmount = reader.GetDecimal("start_amount");
+            isBuyNow = BidRules.IsBuyNow(amount, buyNow);
+            
+            var endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"),DateTimeKind.Utc));
+            int sellerId = reader.GetInt32("seller_id");
+            
+            string? endedError = BidRules.ValidateNotEnded(endTime, DateTimeOffset.UtcNow);
+            if (endedError is not null)
+                return (null, endedError, true);
+            
+            var status = reader.GetString("status");
+            string? statusError = BidRules.ValidateAuctionStatus(status);
+            if (statusError is not null)
+                return (null, statusError, true);
+                
+            string? sellerError = BidRules.ValidateNotSeller(sellerId, buyerId);
+            if (sellerError is not null)
+                return (null, sellerError, true);
+        }
+        await using var maxCommand = new MySqlCommand("SELECT MAX(amount) FROM bids WHERE auction_id = @auction;", connection, transaction);
+        maxCommand.Parameters.AddWithValue("@auction", auctionId);
+        var maxResult = await maxCommand.ExecuteScalarAsync();
+        decimal? highestBid = maxResult is null or DBNull ? null : Convert.ToDecimal(maxResult);
+        string? error = BidRules.Validate(amount, highestBid, isBuyNow);
+        if (error is not null)
+            return (null, error, true);
+        string? firstBidError = BidRules.ValidateFirstBid(amount, highestBid, startAmount);
+        if (firstBidError is not null)
+            return (null, firstBidError, true);
+        if (isBuyNow && buyNow != null)
+        {
+            amount = buyNow.Value;
+        }  
+        var now = DateTimeOffset.UtcNow;
+        await using var insert = new MySqlCommand("""
+            INSERT INTO bids (amount, time, buyer_id, auction_id)
+            VALUES (@amount, @time, @buyer, @auction_id);
+            """, connection, transaction);
+        insert.Parameters.AddWithValue("@amount", amount);
+        insert.Parameters.AddWithValue("@time", now.UtcDateTime);
+        insert.Parameters.AddWithValue("@buyer", buyerId);
+        insert.Parameters.AddWithValue("@auction_id", auctionId);
+        await insert.ExecuteNonQueryAsync();
+        if (isBuyNow)
+        {
+            await using var update = new MySqlCommand(
+                @"UPDATE auctions SET status = 'Sold' WHERE id = @auction_id AND status = 'Ongoing'
+                ", connection, transaction
+            );
+            update.Parameters.AddWithValue("@auction_id", auctionId);
+            int rowsChanged = await update.ExecuteNonQueryAsync();
+            if (rowsChanged == 0)
+            {
+                error = BidRules.ValidateAuctionStatus("Sold");
+                return (null, error, true);
+            }
+        }
+        await transaction.CommitAsync();
+        var bid = new Bid(checked((int)insert.LastInsertedId), amount, now, buyerId, auctionId);
+        return (bid, null, true);
+    }
+}

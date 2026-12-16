@@ -1,0 +1,336 @@
+name: .NET CI - Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+
+  gitleaks:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | tar -xz gitleaks
+
+      # Scans every commit in the history, not only the latest files.
+      # --redact hides found secrets in the log.
+      - name: Scan git history for secrets
+        run: ./gitleaks git --redact --verbose .
+
+  dependency-check:
+    name: Dependency Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      # Fail on high (NU1903) and critical (NU1904) vulnerabilities.
+      # Low and moderate stay warnings: a transitive package may have no fix yet
+      # and would otherwise block every PR.
+      # Also fail if the check itself could not run (NU1900, NU1905),
+      # so a missing answer from the vulnerability source is not treated as safe.
+      - name: Restore with vulnerability gate
+        run: dotnet restore -warnaserror:NU1900,NU1903,NU1904,NU1905
+
+      - name: List vulnerable packages
+        if: always()
+        run: dotnet list package --vulnerable --include-transitive
+
+  sast:
+    name: SAST (CodeQL)
+    needs: [dependency-check, gitleaks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      security-events: write # upload results and read alerts
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+          build-mode: manual
+
+      # CodeQL watches this build, so it knows all types and packages.
+      - name: Build
+        run: dotnet build SimpleAuctions.slnx
+
+      - name: Run CodeQL analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:csharp"
+
+      # CodeQL succeeds even with findings, so this step is the gate.
+      # Lists all open alerts, fails only on high and critical alerts. Dismissed alerts are not counted.
+      - name: Fail on open high and critical alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          all=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$GITHUB_REF&state=open&tool_name=CodeQL" \
+            --jq '.[]
+              | [(.rule.security_severity_level // .rule.severity), .rule.id, "\(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)", .html_url]
+              | @tsv')
+
+          echo "All open alerts:"
+          echo "${all:-none}"
+
+          blocking=$(echo "$all" | grep -E '^(high|critical)'$'\t' || true)
+
+          if [ -n "$blocking" ]; then
+            echo "::error::SAST gate failed: open high or critical code scanning alerts"
+            echo "$blocking"
+            exit 1
+          fi
+
+          echo "SAST gate passed: no open high or critical alerts"
+
+  unit-tests:
+    name: Unit Tests
+    needs: [sast]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build SimpleAuctions.slnx --no-restore
+
+      - name: Run unit tests
+        run: |
+         dotnet test simple-auctions.Tests/SimpleAuctions.Tests.csproj --no-build \
+         --logger "trx;LogFileName=unit.trx" \
+         --results-directory "$RUNNER_TEMP/test-results" \
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-results
+          path: ${{ runner.temp }}/test-results
+
+  integration-tests:
+    name: Integration Tests
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Stockholm
+
+    services:
+      mysql:
+        image: mysql:8.4
+        # Throwaway CI container, not a real secret
+        env:
+          MYSQL_ROOT_PASSWORD: Test1234!
+          MYSQL_DATABASE: simple_auctions_test
+          MYSQL_USER: auctionuser_test
+          MYSQL_PASSWORD: Testuser1234!
+
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize database
+        run: mysql -h 127.0.0.1 -u root -pTest1234! < simple-auctions.Tests/TestDatabase/test-database.sql
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build SimpleAuctions.slnx --no-restore
+
+      - name: Run Integration Tests
+        env:
+          SIMPLE_AUCTIONS_TEST_CONNECTION_STRING:
+            "Server=127.0.0.1;Port=3306;Database=simple_auctions_test;User=auctionuser_test;Password=Testuser1234!;"
+        run: |
+          dotnet test simple-auctions.IntegrationTests/SimpleAuctions.IntegrationTests.csproj --no-build \
+          --logger "trx;LogFileName=integration.trx" \
+          --results-directory "$RUNNER_TEMP/test-results" \
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+      - name: Upload integration test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-test-results
+          path: ${{ runner.temp }}/test-results
+
+  api-tests:
+    name: API Tests
+    needs: integration-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Stockholm
+
+    services:
+      mysql:
+        image: mysql:8.4
+        # Throwaway CI container, not a real secret
+        env:
+          MYSQL_ROOT_PASSWORD: Test1234!
+          MYSQL_DATABASE: simple_auctions
+          MYSQL_USER: auctionuser
+          MYSQL_PASSWORD: User1234!
+
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize database
+        run: mysql -h 127.0.0.1 -u root -pTest1234! < simple-auctions/Database/script.sql
+
+      - name: Seed test admin
+        run: mysql -h 127.0.0.1 -u root -pTest1234! simple_auctions < simple-auctions.Tests/TestDatabase/seed-admin.sql
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build SimpleAuctions.slnx --no-restore
+
+      - name: Start REST API
+        env:
+          ConnectionStrings__AuctionDatabase:
+            "Server=127.0.0.1;Port=3306;Database=simple_auctions;User=auctionuser;Password=User1234!;"
+        run:
+          dotnet run --project simple-auctions/SimpleAuctions.csproj --no-build > "$RUNNER_TEMP/api.log" 2>&1 &
+
+      - name: Wait for REST API
+        run: |
+          for i in {1..30}; do
+            if curl --silent --fail --max-time 2 http://localhost:5000/; then
+              echo "API is ready"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "API failed to start"
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+
+      - name: Install Newman
+        run: npm install -g newman@6
+
+      - name: Run API tests (Newman)
+        run: |
+          failed=0
+          for collection in postman/*.postman_collection.json postman/*/*.postman_collection.json; do
+            name=$(basename "$collection" .postman_collection.json)
+            echo "=== $collection ==="
+            newman run "$collection" \
+              --reporters cli,junit \
+              --reporter-junit-export "$RUNNER_TEMP/test-results/$name.xml" \
+              || failed=1
+          done
+          exit $failed
+
+      - name: Upload API test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-test-results
+          path: ${{ runner.temp }}/test-results
+
+  report:
+    name: Test report
+    needs: [unit-tests, integration-tests, api-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download test results
+        uses: actions/download-artifact@v8
+        with:
+          path: results
+
+      - name: Write test report
+        shell: pwsh
+        run: ./.github/scripts/test-report.ps1 results
+
+  deploy:
+    name: Deploy
+    needs: [gitleaks, dependency-check, sast, unit-tests, integration-tests, api-tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
