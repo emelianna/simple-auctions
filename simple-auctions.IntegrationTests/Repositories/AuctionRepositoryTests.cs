@@ -252,4 +252,69 @@ public class AuctionRepositoryTests : DatabaseTestBase
         // Then
         Assert.Equal(status, result);
     }
+
+    [Fact]
+    public async Task TM_AUC_72_GetById_ReturnsStartAmountBuyNowPlatformAndStatus()
+    {
+        // Setup
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int platformId = await Database.GetPlatformIdAsync();
+        Auction created = await repository.Create(platformId, "Synth with buy now", DateTimeOffset.UtcNow.AddDays(1), sellerId,
+            startAmount: 200.50m, buyNowAmount: 900.50m);
+
+        // When
+        Auction? auction = await repository.GetById(created.Id);
+
+        // Then: the values saved in the database are returned
+        Assert.NotNull(auction);
+        Assert.Equal(200.50m, auction.StartAmount);
+        Assert.Equal(900.50m, auction.BuyNow);
+        Assert.Equal(platformId, auction.PlatformId);
+        Assert.Equal("Ongoing", auction.Status);
+    }
+
+    [Fact]
+    public async Task TM_AUC_73_GetAll_ReturnsStartAmountBuyNowPlatformAndStatus()
+    {
+        // Setup: one auction without buy now
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int platformId = await Database.GetPlatformIdAsync();
+        await repository.Create(platformId, "Synth without buy now", DateTimeOffset.UtcNow.AddDays(1), sellerId, startAmount: 50m);
+
+        // When
+        List<Auction> auctions = await repository.GetAll();
+
+        // Then: buy now is empty (null) when the seller did not set it
+        Auction auction = Assert.Single(auctions);
+        Assert.Equal(50m, auction.StartAmount);
+        Assert.Null(auction.BuyNow);
+        Assert.Equal(platformId, auction.PlatformId);
+        Assert.Equal("Ongoing", auction.Status);
+    }
+
+    [Fact]
+    public async Task TM_AUC_74_GetByBidder_ReturnsStartAmountBuyNowPlatformAndStatus()
+    {
+        // Setup: a seller, a bidder and one auction the bidder has bid on
+        var repository = new AuctionRepository(Database.CreateConfiguration());
+        int sellerId = await Database.CreateUserAsync("seller@example.test", "Test1234!");
+        int bidderId = await Database.CreateUserAsync("bidder@example.test", "Test1234!");
+        int platformId = await Database.GetPlatformIdAsync();
+        Auction created = await repository.Create(platformId, "Synth with bids", DateTimeOffset.UtcNow.AddDays(1), sellerId,
+            startAmount: 120.75m, buyNowAmount: 500.25m);
+        await Database.CreateBidAsync(created.Id, bidderId, 150m);
+
+        // When
+        List<Auction> auctions = await repository.GetByBidder(bidderId);
+
+        // Then: the auction the bidder bid on comes back with all saved values
+        Auction auction = Assert.Single(auctions);
+        Assert.Equal(created.Id, auction.Id);
+        Assert.Equal(120.75m, auction.StartAmount);
+        Assert.Equal(500.25m, auction.BuyNow);
+        Assert.Equal(platformId, auction.PlatformId);
+        Assert.Equal("Ongoing", auction.Status);
+    }
 }
