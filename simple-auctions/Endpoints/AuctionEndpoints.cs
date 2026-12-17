@@ -28,6 +28,7 @@ public static class AuctionEndpoints
         return Results.Ok(new
         {
             auction.Id, auction.Name, auction.Description, auction.EndTime, auction.SellerId,
+            auction.StartAmount, auction.BuyNow, auction.PlatformId,
             ended, currentPrice = highest?.Amount,
             winnerId = ended && !cancelled ? highest?.BuyerId : null,
             status,
