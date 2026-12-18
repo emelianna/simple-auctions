@@ -1278,7 +1278,7 @@
       },
       "response": []
     },
-        {
+    {
       "name": "TM-AUC-56-StartAmountBelowOne",
       "event": [
         {
@@ -1442,6 +1442,457 @@
             "api",
             "auctions"
           ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-59-WithoutStartAmountSavesOne",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-59: status is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"TM-AUC-59: start amount is 1 when none is given\", function () {",
+              "    pm.expect(pm.response.json().startAmount).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Old guitar\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-70-WithoutBuyNowSavesNull",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-70: status is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"TM-AUC-70: buyNow is null when none is given\", function () {",
+              "    pm.expect(pm.response.json().buyNow).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Old guitar\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-60-StartAmountThreeDecimals",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-60: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-AUC-60: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Start amount must have at most two decimal places.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Old guitar\",\n    \"endTime\": \"{{futureEndTime}}\",\n    \"startAmount\": 100.123\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-61-StartAmountTooLarge",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-61: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-AUC-61: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Start amount must be at most 9999999999.99.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Old guitar\",\n    \"endTime\": \"{{futureEndTime}}\",\n    \"startAmount\": 10000000000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-63-BuyNowEqualToStartAmount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-63: status is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set(\"buyNowAuctionId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Old guitar\",\n    \"endTime\": \"{{futureEndTime}}\",\n    \"startAmount\": 100,\n    \"buyNowAmount\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-75-GetByIdShowsStartAmountBuyNowAndPlatform",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-75: status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"TM-AUC-75: start amount, buy now, platform and status are shown\", function () {",
+              "    const auction = pm.response.json();",
+              "    pm.expect(auction.startAmount).to.eql(100);",
+              "    pm.expect(auction.buyNow).to.eql(100);",
+              "    pm.expect(auction.platformId).to.eql(1);",
+              "    pm.expect(auction.status).to.eql(\"Ongoing\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{buyNowAuctionId}}",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{buyNowAuctionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-64-BuyNowThreeDecimals",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-64: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-AUC-64: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Buy now amount must have at most two decimal places.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Old guitar\",\n    \"endTime\": \"{{futureEndTime}}\",\n    \"startAmount\": 100,\n    \"buyNowAmount\": 300.123\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-65-BuyNowTooLarge",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-65: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-AUC-65: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Buy now amount must be at most 9999999999.99.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Old guitar\",\n    \"endTime\": \"{{futureEndTime}}\",\n    \"startAmount\": 100,\n    \"buyNowAmount\": 10000000000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-39-EndTime7DaysAnd1Minute",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "const sevenDaysAndOneMinute = (7 * 24 * 60 + 1) * 60 * 1000;",
+              "pm.collectionVariables.set(\"endTimeTooFar\", new Date(Date.now() + sevenDaysAndOneMinute).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-39: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-AUC-39: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"endTime can be at most 7 days from now.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Old guitar\",\n    \"endTime\": \"{{endTimeTooFar}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "response": []
