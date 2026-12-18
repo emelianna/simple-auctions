@@ -68,7 +68,7 @@ Gemensamt för alla: **Förutsättning** API:et körs lokalt och e-posten är ny
 - **Förväntat:** 409 med tydligt felmeddelande
 - **Faktiskt:** 409, "Email is already registered."
 - **Resultat:** PASS
-- **Automatiserat som:** integrationstest, `TM_USER_02_Create_DuplicateEmail_ThrowsDuplicateKey` (UserRepositoryTests)
+- **Automatiserat som:** integrationstest, `TM_USER_02_Create_DuplicateEmail_ThrowsDuplicateKey` (UserRepositoryTests). Postman, "TM-USER-02 Samma e-post igen ger 409" (`postman/users.postman_collection.json`)
 
 ### TM-USER-03: E-post utan \@
 
@@ -77,7 +77,7 @@ Gemensamt för alla: **Förutsättning** API:et körs lokalt och e-posten är ny
 - **Förväntat:** 400 med felmeddelande om ogiltig e-post
 - **Faktiskt:** 400, generellt meddelande
 - **Resultat:** PASS. Anmärkning: meddelandet säger inte vilket fält som är fel.
-- **Automatiserat som:** xUnit, `Validate_InvalidInput_ReturnsError`, rad TM-USER-03 (UserRulesTests). xUnit, `CreateUser_InvalidInput_ReturnsBadRequest`, rad TM-USER-03 (UserEndpointsTests)
+- **Automatiserat som:** xUnit, `Validate_InvalidInput_ReturnsError`, rad TM-USER-03 (UserRulesTests). xUnit, `CreateUser_InvalidInput_ReturnsBadRequest`, rad TM-USER-03 (UserEndpointsTests). Postman, "TM-USER-03 E-post utan @ ger 400" (`postman/users.postman_collection.json`)
 
 ### TM-USER-04: E-post utan text efter \@
 
@@ -113,7 +113,7 @@ Gemensamt för alla: **Förutsättning** API:et körs lokalt och e-posten är ny
 - **Förväntat:** 400
 - **Faktiskt:** 400
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit, `Validate_InvalidInput_ReturnsError`, rad TM-USER-07 (UserRulesTests). xUnit, `CreateUser_InvalidInput_ReturnsBadRequest`, rad TM-USER-07 (UserEndpointsTests)
+- **Automatiserat som:** xUnit, `Validate_InvalidInput_ReturnsError`, rad TM-USER-07 (UserRulesTests). xUnit, `CreateUser_InvalidInput_ReturnsBadRequest`, rad TM-USER-07 (UserEndpointsTests). Postman, "TM-USER-07 Tomt lösenord ger 400" (`postman/users.postman_collection.json`)
 
 ### TM-USER-08: Lösenord på 1 tecken
 
@@ -140,7 +140,7 @@ Gemensamt för alla: **Förutsättning** API:et körs lokalt och e-posten är ny
 - **Förväntat:** 400
 - **Faktiskt:** 400
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit, `TM_USER_10_EmailAboveMaxLength_ReturnsError` (UserRulesTests)
+- **Automatiserat som:** xUnit, `TM_USER_10_EmailAboveMaxLength_ReturnsError` (UserRulesTests). Postman, "TM-USER-10 E-post på 255 tecken ger 400" (`postman/users.postman_collection.json`)
 
 ### TM-USER-11: Lösenord på 128 tecken
 
@@ -167,7 +167,7 @@ Gemensamt för alla: **Förutsättning** API:et körs lokalt och e-posten är ny
 - **Förväntat:** 400
 - **Faktiskt:** 400, generellt meddelande
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit, `Validate_InvalidInput_ReturnsError`, rad TM-USER-13 (UserRulesTests). xUnit, `CreateUser_InvalidInput_ReturnsBadRequest`, rad TM-USER-13 (UserEndpointsTests)
+- **Automatiserat som:** xUnit, `Validate_InvalidInput_ReturnsError`, rad TM-USER-13 (UserRulesTests). xUnit, `CreateUser_InvalidInput_ReturnsBadRequest`, rad TM-USER-13 (UserEndpointsTests). Postman, "TM-USER-13 Fältet email saknas ger 400" (`postman/users.postman_collection.json`)
 
 ### TM-USER-14: Fältet password saknas
 
@@ -195,7 +195,7 @@ Gemensamt för alla: **Förutsättning** API:et körs lokalt och e-posten är ny
 - **Förväntat:** 400 (valideringsfel)
 - **Faktiskt:** valideringsfel
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit, `Validate_InvalidInput_ReturnsError`, rad TM-USER-22 (UserRulesTests). xUnit, `CreateUser_InvalidInput_ReturnsBadRequest`, rad TM-USER-22 (UserEndpointsTests)
+- **Automatiserat som:** xUnit, `Validate_InvalidInput_ReturnsError`, rad TM-USER-22 (UserRulesTests). xUnit, `CreateUser_InvalidInput_ReturnsBadRequest`, rad TM-USER-22 (UserEndpointsTests). Postman, "TM-USER-22 Lösenord på 7 tecken ger 400" (`postman/users.postman_collection.json`)
 
 ### TM-USER-23: Lösenord på 8 tecken
 
@@ -204,7 +204,7 @@ Gemensamt för alla: **Förutsättning** API:et körs lokalt och e-posten är ny
 - **Förväntat:** 201 (inget valideringsfel)
 - **Faktiskt:** inget valideringsfel
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit, `Validate_ValidInput_ReturnsNull`, rad TM-USER-23 (UserRulesTests). xUnit, `TM_USER_23_PasswordAtMinLength_ReturnsCreated` (UserEndpointsTests)
+- **Automatiserat som:** xUnit, `Validate_ValidInput_ReturnsNull`, rad TM-USER-23 (UserRulesTests). xUnit, `TM_USER_23_PasswordAtMinLength_ReturnsCreated` (UserEndpointsTests). Postman, "TM-USER-23 Lösenord på 8 tecken ger 201" (`postman/users.postman_collection.json`)
 
 ## USER (GET /api/users/{id})
 
@@ -314,7 +314,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt (http://localhost:5000), inge
 - **Förväntat:** 401, avslöjar inte om e-posten finns, ingen cookie
 - **Faktiskt:** 401, tom body, ingen cookie
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit, `TM_AUTH_02_WrongPassword_ReturnsUnauthorized` (kontrollerar också att lösenordet verkligen prövas). Integrationstest, `TM_AUTH_02_WrongPassword_ReturnsUnauthorized` (riktig HTTP: status 401, tom body, ingen Set-Cookie, GET med samma klient ger 401).
+- **Automatiserat som:** xUnit, `TM_AUTH_02_WrongPassword_ReturnsUnauthorized` (kontrollerar också att lösenordet verkligen prövas). Integrationstest, `TM_AUTH_02_WrongPassword_ReturnsUnauthorized` (riktig HTTP: status 401, tom body, ingen Set-Cookie, GET med samma klient ger 401). Postman, "TM-AUTH-02 Wrong password returns 401" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-03: E-post som inte är registrerad
 
@@ -323,7 +323,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt (http://localhost:5000), inge
 - **Förväntat:** 401, samma svar som TM-AUTH-02
 - **Faktiskt:** 401, tom body, ingen cookie; identiskt med TM-AUTH-02
 - **Resultat:** PASS. Anmärkning: samma svar för okänd e-post och fel lösenord, så API:et avslöjar inte vilka e-postadresser som är registrerade. Svarstiden skiljer sig dock, eftersom lösenordet inte hashas för okänd e-post (accepterad risk, se Risk 4 i docs/begransningar-och-risker.md).
-- **Automatiserat som:** xUnit, `TM_AUTH_03_UnknownEmail_ReturnsUnauthorized` (kontrollerar att hashern inte anropas). Integrationstest, `TM_AUTH_03_UnknownEmail_ReturnsUnauthorized` (riktig HTTP med en annan användare i databasen: samma kontroller som TM-AUTH-02).
+- **Automatiserat som:** xUnit, `TM_AUTH_03_UnknownEmail_ReturnsUnauthorized` (kontrollerar att hashern inte anropas). Integrationstest, `TM_AUTH_03_UnknownEmail_ReturnsUnauthorized` (riktig HTTP med en annan användare i databasen: samma kontroller som TM-AUTH-02). Postman, "TM-AUTH-03 Unknown email returns 401" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-04: Tom e-post
 
@@ -333,7 +333,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt (http://localhost:5000), inge
 - **Faktiskt (2026-11-28):** 400, "Email and password are required."
 - **Resultat (2026-11-28):** PASS. Anmärkning: meddelandet säger inte vilket fält som är fel (jfr TM-USER-03).
 - **Omkörning 2026-12-01 (nytt meddelande):** 400, "A valid email and password are required." – PASS
-- **Automatiserat som:** xUnit, `TM_AUTH_04_EmptyEmail_ReturnsError` (LoginRules) och `EmptyOrWhiteSpaceInput_ReturnsBadRequest`, rad TM-AUTH-04 (endpoint)
+- **Automatiserat som:** xUnit, `TM_AUTH_04_EmptyEmail_ReturnsError` (LoginRules) och `EmptyOrWhiteSpaceInput_ReturnsBadRequest`, rad TM-AUTH-04 (endpoint). Postman, "TM-AUTH-04 Empty email returns 400" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-05: Tomt lösenord
 
@@ -343,7 +343,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt (http://localhost:5000), inge
 - **Faktiskt (2026-11-28):** 400, "Email and password are required."
 - **Resultat (2026-11-28):** PASS
 - **Omkörning 2026-12-01 (nytt meddelande):** 400, "A valid email and password are required." – PASS
-- **Automatiserat som:** xUnit, `TM_AUTH_05_EmptyPassword_ReturnsError` (LoginRules) och `EmptyOrWhiteSpaceInput_ReturnsBadRequest`, rad TM-AUTH-05 (endpoint)
+- **Automatiserat som:** xUnit, `TM_AUTH_05_EmptyPassword_ReturnsError` (LoginRules) och `EmptyOrWhiteSpaceInput_ReturnsBadRequest`, rad TM-AUTH-05 (endpoint). Postman, "TM-AUTH-05 Empty password returns 400" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-06: Lösenord med bara mellanslag
 
@@ -355,7 +355,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt (http://localhost:5000), inge
 - **Rättning:** commit 2f38cf4, lösenordet kontrolleras med IsNullOrWhiteSpace i Rules/LoginRules.cs. Enhetstestet var rött före rättningen och grönt efter.
 - **Omkörning 2026-11-29:** 400, "Email and password are required." – PASS
 - **Omkörning 2026-12-01 (nytt meddelande):** 400, "A valid email and password are required." – PASS
-- **Automatiserat som:** xUnit, `TM_AUTH_06_WhiteSpacePassword_ReturnsError` (LoginRules) och `EmptyOrWhiteSpaceInput_ReturnsBadRequest`, rad TM-AUTH-06 (endpoint)
+- **Automatiserat som:** xUnit, `TM_AUTH_06_WhiteSpacePassword_ReturnsError` (LoginRules) och `EmptyOrWhiteSpaceInput_ReturnsBadRequest`, rad TM-AUTH-06 (endpoint). Postman, "TM-AUTH-06 Password with only spaces returns 400" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-07: E-post på 254 tecken
 
@@ -374,7 +374,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt (http://localhost:5000), inge
 - **Faktiskt (2026-11-28):** 400, "Email and password are required."
 - **Resultat (2026-11-28):** PASS. Anmärkning: meddelandet säger att e-post och lösenord krävs, men båda skickades – felet gäller längden.
 - **Omkörning 2026-12-01 (nytt meddelande):** 400, "A valid email and password are required." – PASS. Anmärkningen är åtgärdad.
-- **Automatiserat som:** xUnit, `TM_AUTH_08_EmailAboveMaxLength_ReturnsError` (LoginRules) och `TooLongInput_ReturnsBadRequest`, rad TM-AUTH-08 (endpoint)
+- **Automatiserat som:** xUnit, `TM_AUTH_08_EmailAboveMaxLength_ReturnsError` (LoginRules) och `TooLongInput_ReturnsBadRequest`, rad TM-AUTH-08 (endpoint). Postman, "TM-AUTH-08 Email with 255 characters returns 400" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-09: Lösenord på 128 och 129 tecken
 
@@ -395,7 +395,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt (http://localhost:5000), inge
 - **Resultat (2026-11-28):** FAIL. Anmärkning: loggen visar BadHttpRequestException från modellbindningen, som UseExceptionHandler() i Program.cs gör om till 500. Troligen samma för alla endpoints med JSON-body (ej verifierat). Bugg: "BUGG: Anrop utan body ger 500 i stället för 400".
 - **Rättning:** PR #42. Integrationstestet först (commit 40975b7, rött med 500), sedan StatusCodeSelector på UseExceptionHandler i Program.cs (commit 4f62868), så att BadHttpRequestException får sin egen statuskod (400). Buggen fanns bara i miljön Development (ThrowOnBadRequest), därför hittade integrationstesterna (miljön Testing) den inte förut. Samma rättning gav 400 för TM-AUC-20, 23, 24 och 28.
 - **Omkörning 2026-12-10:** 400 – PASS, lokalt och med Newman i CI.
-- **Automatiserat som:** integrationstest, `TM_AUTH_10_MissingBody_ReturnsBadRequest` (API:et i Development: status 400). Postman, "TM-AUTH-10: Missing body returns 400" (buggnoteringen i namnet borttagen i PR #45). Kan inte enhetstestas, eftersom felet uppstår i modellbindningen innan handlern körs.
+- **Automatiserat som:** integrationstest, `TM_AUTH_10_MissingBody_ReturnsBadRequest` (API:et i Development: status 400). Postman, "TM-AUTH-10 Missing body returns 400" (buggnoteringen i namnet borttagen i PR #45). Kan inte enhetstestas, eftersom felet uppstår i modellbindningen innan handlern körs.
 
 ### Integrationstester (TM-AUTH-01–03)
 
@@ -482,7 +482,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt ([http://localhost:5000).](ht
 
 Kända gränser och regler i koden (AuctionEndpoints.cs / BidRepository.cs): ingen inloggning krävs. Svaret beräknar `ended` (`DateTimeOffset.UtcNow >= auction.EndTime`), `currentPrice` (högsta budet eller `null` om bud saknas), `winnerId` (högsta budgivarens `buyerId` om `ended` är `true`, annars `null`) och `bids` (sorterade efter `amount DESC, id`). Route constraint `{id:int}` gör att icke-heltal inte matchar endpointen och ger 404.
 
-Gemensamt: **Förutsättning** API:et körs lokalt ([http://localhost:5000)](http://localhost:5000) "‌") utan inloggning (Postman) respektive NSubstitute-mockar för IAuctionRepository och IBidRepository (xUnit i `simple-auctions.Tests/Endpoints/GetActionByIdTest.cs`). **Steg** GET /api/auctions/{id} utan body (Postman) / `AuctionEndpoints.GetActionByIdAsync` (xUnit). Körda på feature-test_auction-bid-result.
+Gemensamt: **Förutsättning** API:et körs lokalt ([http://localhost:5000)](http://localhost:5000) "‌") utan inloggning (Postman) respektive NSubstitute-mockar för IAuctionRepository och IBidRepository (xUnit i `simple-auctions.Tests/Endpoints/AuctionEndpointsTests.cs`). **Steg** GET /api/auctions/{id} utan body (Postman) / `AuctionEndpoints.GetActionByIdAsync` (xUnit). Körda på feature-test_auction-bid-result.
 
 ### TM-AUC-01: Visa avslutad auktion med bud och vinnare
 
@@ -594,7 +594,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt. Testanvändare testlogin@exa
 - **Förväntat:** 401, tom body, ingen cookie sätts
 - **Faktiskt:** 401, tom body, ingen cookie sattes
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit, `TM_AUTH_11_NoUserIdInSession_ReturnsUnauthorized` (enhetstest: status 401, repositoryt anropas inte). Integrationstest, `TM_AUTH_11_NoCookie_ReturnsUnauthorized` (riktig HTTP mot testdatabasen: status 401; PR #20).
+- **Automatiserat som:** xUnit, `TM_AUTH_11_NoUserIdInSession_ReturnsUnauthorized` (enhetstest: status 401, repositoryt anropas inte). Integrationstest, `TM_AUTH_11_NoCookie_ReturnsUnauthorized` (riktig HTTP mot testdatabasen: status 401; PR #20). Postman, "TM-AUTH-11 GET without cookie returns 401" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-12: Efter lyckad inloggning
 
@@ -603,7 +603,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt. Testanvändare testlogin@exa
 - **Förväntat:** 200, authenticated = true, samma id och e-post som inloggningen gav, ingen hash
 - **Faktiskt:** 200, `{ "authenticated": true, "user": { "id": 1, "email": "testlogin@example.test" } }`
 - **Resultat:** PASS
-- **Automatiserat som:** integrationstest, `TM_AUTH_12_AfterLogin_ReturnsAuthenticatedUser` (status 200, authenticated = true, seedat id och e-post, ingen passwordHash). Inget enhetstest, se Testnivåer.
+- **Automatiserat som:** integrationstest, `TM_AUTH_12_AfterLogin_ReturnsAuthenticatedUser` (status 200, authenticated = true, seedat id och e-post, ingen passwordHash). Inget enhetstest, se Testnivåer. Postman, "TM-AUTH-12 GET after login returns the user" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-13: Efter utloggning
 
@@ -648,7 +648,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt. Testanvändare testlogin@exa
 - **Förväntat:** POST ger 401; GET ger 200 eftersom den befintliga sessionen inte rensas (nuvarande beteende)
 - **Faktiskt:** POST gav 401; GET gav 200, fortfarande inloggad
 - **Resultat:** PASS. Anmärkning: en misslyckad inloggning rensar inte en befintlig session (beslut i gruppen 2026-12-16).
-- **Automatiserat som:** xUnit, `TM_AUTH_17_FailedLoginAfterSuccess_KeepsSession` (enhetstest av POST-handlern: status 401, lösenordet prövas, sessionen rensas inte och inget nytt UserId sparas). Integrationstest med samma namn (POST ger 401, GET ger 200 med samma id).
+- **Automatiserat som:** xUnit, `TM_AUTH_17_FailedLoginAfterSuccess_KeepsSession` (enhetstest av POST-handlern: status 401, lösenordet prövas, sessionen rensas inte och inget nytt UserId sparas). Integrationstest med samma namn (POST ger 401, GET ger 200 med samma id). Postman, "TM-AUTH-17 Session is kept after a failed login" (`postman/auth.postman_collection.json`)
 
 ### TM-AUTH-18: Gammal cookie efter utloggning
 
@@ -669,7 +669,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt. Testanvändare testlogin@exa
 - **Faktiskt (2026-12-13):** 401, tom body, ingen Set-Cookie, GET /api/auth/login med samma klient ger 401
 - **Resultat:** PASS. Inte kört manuellt i Postman, bara som integrationstest.
 - **Felkontroll:** e-posten sattes tillfälligt in i SQL-strängen med `+` i `UserRepository.GetByEmail` (lokalt, inte committat): rött, `Expected: Unauthorized, Actual: OK`. Återställt: grönt.
-- **Automatiserat som:** integrationstest, `TM_AUTH_23_SqlInjectionInEmail_ReturnsUnauthorized` i `simple-auctions.IntegrationTests/Endpoints/AuthEndpointsTests.cs` (PR #63, i granskning)
+- **Automatiserat som:** integrationstest, `TM_AUTH_23_SqlInjectionInEmail_ReturnsUnauthorized` i `simple-auctions.IntegrationTests/Endpoints/AuthEndpointsTests.cs` (PR #63). Postman, "TM-AUTH-23 SQL injection in email returns 401" (`postman/auth.postman_collection.json`)
 
 ---
 
@@ -900,7 +900,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt, inloggad som testanvändare 
 - **Förväntat:** 400
 - **Faktiskt 2026-11-29:** 201, budet sparades. FAIL, regeln saknades.
 - **Omkörning 2026-12-04:** 400, "Amount must be greater than zero." PASS
-- **Automatiserat som:** xUnit `TM_BID_07_08` ([Theory] med 0, -1, -10)
+- **Automatiserat som:** xUnit `TM_BID_07_08` ([Theory] med 0, -1, -10). Postman, "TM-BID-07 Bid 0 returns 400" (`postman/post-bids.postman_collection.json`)
 
 ### TM-BID-08: Negativt bud
 
@@ -909,7 +909,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt, inloggad som testanvändare 
 - **Förväntat:** 400
 - **Faktiskt 2026-11-29:** 201, budet sparades. FAIL, regeln saknades.
 - **Omkörning 2026-12-04:** 400, "Amount must be greater than zero." PASS
-- **Automatiserat som:** xUnit `TM_BID_07_08` ([Theory] med 0, -1, -10)
+- **Automatiserat som:** xUnit `TM_BID_07_08` ([Theory] med 0, -1, -10). Postman, "TM-BID-08 Negative bid returns 400" (`postman/post-bids.postman_collection.json`)
 
 ### TM-BID-09: Bud med tre decimaler
 
@@ -918,6 +918,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt, inloggad som testanvändare 
 - **Förväntat:** 400, "Amount must have at most two decimal places."
 - **Faktiskt:** 400, "Amount must have at most two decimal places."
 - **Resultat:** PASS (2026-11-29)
+- **Automatiserat som:** Postman, "TM-BID-09 Bid with three decimals returns 400" (`postman/post-bids.postman_collection.json`)
 
 ### TM-BID-10: Bud på auktion som inte finns
 
@@ -946,7 +947,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt, inloggad som testanvändare 
 - **Faktiskt 2026-11-29:** 500, även utan inloggning. FAIL, samma bugg som Daniel C hittade (500 i stället för 400).
 - **Omkörning 2026-12-15:** 400 Bad Request (ProblemDetails), både inloggad och utan inloggning. PASS. Testad mot dev (commit 9a83496) i miljön Development, där felet fanns förut. Rättad av PR #42 (samma orsak som AV-2).
 - **Resultat:** PASS (2026-12-15)
-- **Automatiserat som:** nej
+- **Automatiserat som:** Postman, "TM-BID-12 Text instead of a number returns 400" (`postman/post-bids.postman_collection.json`)
 
 ### TM-BID-13: Bud utan inloggning
 
@@ -978,7 +979,7 @@ Se Del 9: Köp nu och beskrivning.
 - **Testdata:** högsta bud 190, köp nu-pris 195, bud 195
 - **Förväntat:** budet godkänns (beslut gruppmöte 2026-12-11)
 - **Resultat:** PASS i enhetstester. 0 och negativt belopp nekas fortfarande.
-- **Automatiserat som:** xUnit `TM_BID_22_Validate_BuyNowBelowFivePercent_ReturnsNull` och `TM_BID_22_Validate_BuyNowZeroOrNegative_ReturnsError` (PR #51)
+- **Automatiserat som:** xUnit `TM_BID_22_Validate_BuyNowBelowFivePercent_ReturnsNull` och `TM_BID_22_Validate_BuyNowZeroOrNegative_ReturnsError` (PR #51). Postman, "TM-BID-22 Buy now bid less than 5% above the highest bid returns 201" (`postman/post-bids.postman_collection.json`)
 
 ### TM-BID-23: Första budet under startpriset
 
@@ -1279,7 +1280,7 @@ Postman-testerna finns i postman/create-auction.postman_collection.json och enhe
 - **Förväntat:** 400 och inget sparas
 - **Faktiskt:** 201 innan regeln fanns (rött test, TDD). 400 efter att regeln byggdes
 - **Resultat:** PASS (2026-12-11, PR #54)
-- **Automatiserat som:** xUnit (`CreateAuction_ReturnsBadRequest_WhenEndTimeIsMoreThan7Days`)
+- **Automatiserat som:** xUnit (`CreateAuction_ReturnsBadRequest_WhenEndTimeIsMoreThan7Days`). Postman, "TM-AUC-39-EndTime7DaysAnd1Minute" (`postman/create-auction.postman_collection.json`)
 
 ### TM-AUC-40: Sluttid exakt 7 dagar fram
 
@@ -1347,7 +1348,7 @@ Gemensamt: **Förutsättningar** för test mot API:et: inloggad, plattformen fin
 - **Förväntat:** 201, och 1 sparas i databasen
 - **Faktiskt:** 201 och 1 i databasen
 - **Resultat:** PASS
-- **Automatiserat som:** integrationstest (`TM_AUC_59_PostAuction_WithoutStartAmount_SavesOne`)
+- **Automatiserat som:** integrationstest (`TM_AUC_59_PostAuction_WithoutStartAmount_SavesOne`). Postman, "TM-AUC-59-WithoutStartAmountSavesOne" (`postman/create-auction.postman_collection.json`)
 
 ### TM-AUC-60: Startpris med tre decimaler
 
@@ -1356,7 +1357,7 @@ Gemensamt: **Förutsättningar** för test mot API:et: inloggad, plattformen fin
 - **Förväntat:** "Start amount must have at most two decimal places."
 - **Faktiskt:** rätt felmeddelande för båda
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit (`ValidateStartAmount_MoreThanTwoDecimals_ReturnsError`)
+- **Automatiserat som:** xUnit (`ValidateStartAmount_MoreThanTwoDecimals_ReturnsError`). Postman, "TM-AUC-60-StartAmountThreeDecimals" (`postman/create-auction.postman_collection.json`)
 
 ### TM-AUC-61: Startpris för stort för databasen
 
@@ -1365,7 +1366,7 @@ Gemensamt: **Förutsättningar** för test mot API:et: inloggad, plattformen fin
 - **Förväntat:** "Start amount must be at most 9999999999.99."
 - **Faktiskt:** rätt felmeddelande för båda
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit (`ValidateStartAmount_TooLargeForDatabase_ReturnsError`)
+- **Automatiserat som:** xUnit (`ValidateStartAmount_TooLargeForDatabase_ReturnsError`). Postman, "TM-AUC-61-StartAmountTooLarge" (`postman/create-auction.postman_collection.json`)
 
 ---
 
@@ -1517,7 +1518,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt i Development, 24 auktioner i
 - **Förväntat:** 4–24, inte 1, 2 eller 3
 - **Faktiskt:** 200, först 4 och sist 24
 - **Resultat:** PASS
-- **Automatiserat som:** integrationstest (`TM_AUC_44_ListAuctions_NoStatus_ReturnsOnlyOngoingAuctions`)
+- **Automatiserat som:** integrationstest (`TM_AUC_44_ListAuctions_NoStatus_ReturnsOnlyOngoingAuctions`). Postman, "TM-AUC-44-NoStatusShowsOnlyOngoing" (`postman/list-auctions.postman_collection.json`)
 
 ### TM-AUC-45: Filtrera på avslutade och avbrutna
 
@@ -1526,7 +1527,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt i Development, 24 auktioner i
 - **Förväntat:** 1. bara auktion 3 2. tom lista
 - **Faktiskt:** 1. 200, bara 3 2. 200, tom lista
 - **Resultat:** PASS. Anmärkning: databasen hade ingen avbruten auktion. Att en avbruten auktion visas testas i integrationstestet.
-- **Automatiserat som:** integrationstest (`TM_AUC_45_ListAuctions_StatusEndedOrCancelled_ReturnsOnlyThatStatus`)
+- **Automatiserat som:** integrationstest (`TM_AUC_45_ListAuctions_StatusEndedOrCancelled_ReturnsOnlyThatStatus`). Postman, "TM-AUC-45 Cancelled auction is shown with status=Cancelled" (`postman/cancel-auction.postman_collection.json`)
 
 ### TM-AUC-46: Filtrera på plattform
 
@@ -1569,7 +1570,7 @@ Kända gränser i koden: Köp nu-pris kan sättas via POST /api/auctions sedan P
 - **Förväntat:** budet sparas och auktionen får status Sold
 - **Faktiskt:** budet sparas, status Sold (2026-12-15)
 - **Resultat:** PASS
-- **Automatiserat som:** integrationstest (`TM_BID_15_Create_BuyNowBid_SavesBidAndSetsAuctionSold`)
+- **Automatiserat som:** integrationstest (`TM_BID_15_Create_BuyNowBid_SavesBidAndSetsAuctionSold`). Postman, "TM-BID-15 Bid exactly at the buy now price returns 201" och "TM-BID-15 Auction is Sold after the buy now bid" (`postman/post-bids.postman_collection.json`)
 
 ### TM-BID-16: Bud över Köp nu-priset sparas som Köp nu-priset
 
@@ -1579,7 +1580,7 @@ Kända gränser i koden: Köp nu-pris kan sättas via POST /api/auctions sedan P
 - **Förväntat:** ett bud på 500 sparas och auktionen får status Sold
 - **Faktiskt:** ett bud på 500 sparas, status Sold (2026-12-15)
 - **Resultat:** PASS
-- **Automatiserat som:** integrationstest (`TM_BID_16_Create_BuyNowBidAboveBuyNowPrice_SavesBuyNowPrice`)
+- **Automatiserat som:** integrationstest (`TM_BID_16_Create_BuyNowBidAboveBuyNowPrice_SavesBuyNowPrice`). Postman, "TM-BID-16 Bid above the buy now price is saved as the buy now price" (`postman/post-bids.postman_collection.json`)
 
 ### TM-BID-17: Vanligt bud behåller auktionen Ongoing
 
@@ -1599,7 +1600,7 @@ Kända gränser i koden: Köp nu-pris kan sättas via POST /api/auctions sedan P
 - **Förväntat:** 400 Bad Request, "Auction is not ongoing.", inget bud sparas
 - **Faktiskt:** felmeddelandet för alla tre statusar (enhetstest), inget bud sparas på en Sold-auktion (integrationstest), 2026-12-15
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit (`TM_BID_20_ValidateAuctionStatus_StatusNotOngoing_ReturnsError`, Ended/Cancelled/Sold); integrationstest (`TM_BID_20_Create_AuctionNotOngoing_ReturnsErrorAndSavesNothing`)
+- **Automatiserat som:** xUnit (`TM_BID_20_ValidateAuctionStatus_StatusNotOngoing_ReturnsError`, Ended/Cancelled/Sold); integrationstest (`TM_BID_20_Create_AuctionNotOngoing_ReturnsErrorAndSavesNothing`). Postman, "TM-BID-20 Bid on a sold auction returns 400" (`postman/post-bids.postman_collection.json`)
 - ✅ 400 beslutat i gruppen 2026-12-15 (i stället för 409).
 
 ### TM-BID-21: Säljaren budar på sin egen auktion
@@ -1703,7 +1704,7 @@ Kända gränser i koden: `buyNowAmount` är valfritt, minst startbeloppet, högs
 - **Förväntat:** godkänt, inget fel
 - **Faktiskt:** inget fel (2026-12-16)
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit (`TM_AUC_63_ValidateBuyNowAmount_EqualStartAmount_ReturnsNull`)
+- **Automatiserat som:** xUnit (`TM_AUC_63_ValidateBuyNowAmount_EqualStartAmount_ReturnsNull`). Postman, "TM-AUC-63-BuyNowEqualToStartAmount" (`postman/create-auction.postman_collection.json`)
 
 ### TM-AUC-64: Köp nu-pris med tre decimaler
 
@@ -1713,7 +1714,7 @@ Kända gränser i koden: `buyNowAmount` är valfritt, minst startbeloppet, högs
 - **Förväntat:** fel "Buy now amount must have at most two decimal places."
 - **Faktiskt:** felmeddelandet (2026-12-16)
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit (`TM_AUC_64_ValidateBuyNowAmount_ThreeDecimals_ReturnsError`)
+- **Automatiserat som:** xUnit (`TM_AUC_64_ValidateBuyNowAmount_ThreeDecimals_ReturnsError`). Postman, "TM-AUC-64-BuyNowThreeDecimals" (`postman/create-auction.postman_collection.json`)
 
 ### TM-AUC-65: Köp nu-pris över maxbeloppet
 
@@ -1723,7 +1724,7 @@ Kända gränser i koden: `buyNowAmount` är valfritt, minst startbeloppet, högs
 - **Förväntat:** fel "Buy now amount must be at most 9999999999.99."
 - **Faktiskt:** felmeddelandet (2026-12-16)
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit (`TM_AUC_65_ValidateBuyNowAmount_TooLargeAmount_ReturnsError`)
+- **Automatiserat som:** xUnit (`TM_AUC_65_ValidateBuyNowAmount_TooLargeAmount_ReturnsError`). Postman, "TM-AUC-65-BuyNowTooLarge" (`postman/create-auction.postman_collection.json`)
 
 ### TM-AUC-66: Inget Köp nu-pris
 
@@ -1773,7 +1774,7 @@ Kända gränser i koden: `buyNowAmount` är valfritt, minst startbeloppet, högs
 - **Förväntat:** 201 Created, `buy_now` är NULL i databasen
 - **Faktiskt:** 201 och `buy_now` är NULL (2026-12-16)
 - **Resultat:** PASS
-- **Automatiserat som:** integrationstest (`TM_AUC_70_PostAuction_WithoutBuyNowAmount_SavesNull`)
+- **Automatiserat som:** integrationstest (`TM_AUC_70_PostAuction_WithoutBuyNowAmount_SavesNull`). Postman, "TM-AUC-70-WithoutBuyNowSavesNull" (`postman/create-auction.postman_collection.json`)
 
 ### TM-AUC-71: Vinnaren visas direkt efter Köp nu
 
@@ -1783,7 +1784,7 @@ Kända gränser i koden: `buyNowAmount` är valfritt, minst startbeloppet, högs
 - **Förväntat:** `ended` är true och köparen visas som `winnerId`
 - **Faktiskt:** `ended` true och rätt `winnerId` (2026-12-16)
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit (`TM_AUC_71_SoldAuctionBeforeEndTime_HasWinner`)
+- **Automatiserat som:** xUnit (`TM_AUC_71_SoldAuctionBeforeEndTime_HasWinner`). Postman, "TM-AUC-71-WinnerShownDirectlyAfterBuyNow" (`postman/ShowAuctionWithBidsAndResults.postman_collection.json`)
 
 ## AUC: Visa startbelopp, Köp nu, plattform och status (GET /api/auctions och GET /api/auctions/{id})
 
@@ -1851,7 +1852,7 @@ Kända gränser i koden: värdena sparades redan i databasen, men SELECT-frågor
 - **Förväntat:** plattformen visas, beskrivning och Köp nu-pris är null
 - **Faktiskt:** som förväntat (2026-12-16)
 - **Resultat:** PASS
-- **Automatiserat som:** integrationstest (`TM_MYAUC_08_GetBySeller_WithoutDescriptionAndBuyNow_ReturnsNull`)
+- **Automatiserat som:** integrationstest (`TM_MYAUC_08_GetBySeller_WithoutDescriptionAndBuyNow_ReturnsNull`). Postman, "TM-MYAUC-08 Utan beskrivning och Köp nu visas null" (`postman/my-pages.postman_collection.json`)
 
 ### TM-MYAUC-09: API:et visar fälten
 
@@ -1884,7 +1885,7 @@ Gemensamt: **Förutsättning** API:et körs lokalt, en säljare har skapat en p�
 - **Förväntat:** 401, ingenting ändras
 - **Faktiskt:** 401
 - **Resultat:** PASS
-- **Automatiserat som:** xUnit `TM_ADM_01_NotLoggedIn_ReturnsUnauthorized` (TDD, rött → grönt)
+- **Automatiserat som:** xUnit `TM_ADM_01_NotLoggedIn_ReturnsUnauthorized` (TDD, rött → grönt). Postman, "TM-ADM-01 Not logged in returns 401" (`postman/cancel-auction.postman_collection.json`)
 
 ### TM-ADM-02: Inloggad vanlig användare
 
