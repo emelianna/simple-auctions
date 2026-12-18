@@ -254,6 +254,54 @@
           "response": []
         },
         {
+          "name": "5b. Create auction with buy now",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Setup: auction with buy now created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set(\"soldId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/auctions",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"platformId\": 1,\n    \"name\": \"Postman sold auction\",\n    \"endTime\": \"{{futureEndTime}}\",\n    \"startAmount\": 100,\n    \"buyNowAmount\": 300\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "6. Create buyer",
           "event": [
             {
@@ -424,6 +472,55 @@
                 "{{specialId}}",
                 "bids"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9b. Buy now 300",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"Setup: buy now bid placed, the auction is sold\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/auctions/{{soldId}}/bids",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{soldId}}",
+                "bids"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 300\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []
@@ -837,6 +934,88 @@
               "key": "status",
               "value": "Sold"
             }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-43-SoldAuctionIsInSoldList",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-43: status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"TM-AUC-43: the sold auction is in the list and every auction is Sold\", function () {",
+              "    const auctions = pm.response.json();",
+              "    pm.expect(auctions.map(a => a.id)).to.include(Number(pm.collectionVariables.get(\"soldId\")));",
+              "    auctions.forEach(a => pm.expect(a.status).to.eql(\"Sold\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions?status=Sold",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "Sold"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-44-NoStatusShowsOnlyOngoing",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-44: status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"TM-AUC-44: the sold auction is not shown and every auction is Ongoing\", function () {",
+              "    const auctions = pm.response.json();",
+              "    pm.expect(auctions.map(a => a.id)).to.not.include(Number(pm.collectionVariables.get(\"soldId\")));",
+              "    auctions.forEach(a => pm.expect(a.status).to.eql(\"Ongoing\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
           ]
         }
       },
