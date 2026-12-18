@@ -62,7 +62,7 @@ Gruppbeslut 2026-12-07: den som äger ett kort bestämmer vilka testnivåer som 
 - CI kör säkerhetskontrollerna (Dependency Check, Secret Scan och SAST) och alla tre testnivåerna på varje PR mot `dev`. Alla sex checkar måste vara gröna innan merge.
 - Resultaten sparas som artefakter (TRX och JUnit XML) på varje körning, se `docs/pipeline.md`.
 - Resultat per testfall står i testmanus.
-- Sammanfattning 2026-12-16 (koden på `dev` efter PR #87): 154 enhetstester, 76 integrationstester och 12 Postman-samlingar med 230 kontroller (assertions). Alla gröna.
+- Sammanfattning 2026-12-18 (koden på `dev` efter PR #91): 154 enhetstester, 76 integrationstester och 12 Postman-samlingar med 314 kontroller (assertions). Alla gröna.
 - Täckningsgrad (line coverage) mäts sedan PR #87 och visas i testrapporten på varje körning: 34,3 % för enhetstesterna och 85,3 % för integrationstesterna. Enhetstesterna ger lägre siffra eftersom repositories och `Program.cs` testas av integrationstesterna. Täckningen är bara en rapport och stoppar inte bygget. API-testerna mäts inte, eftersom API:et körs som en egen process.
 
 ## Avvikelser
