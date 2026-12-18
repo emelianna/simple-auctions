@@ -230,6 +230,99 @@
 			"response": []
 		},
 		{
+			"name": "Setup – Skapa auktion utan beskrivning och Köp nu",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							"pm.test(\"Setup: auction created\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"pm.collectionVariables.set(\"plainAuctionId\", pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URL}}/api/auctions",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"auctions"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"platformId\": 2,\n    \"name\": \"Plain auction\",\n    \"endTime\": \"{{futureEndTime}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "TM-MYAUC-08 Utan beskrivning och Köp nu visas null",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							"pm.test(\"TM-MYAUC-08: status is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"TM-MYAUC-08: description and buyNow are null, no bids yet\", function () {",
+							"    const id = Number(pm.collectionVariables.get(\"plainAuctionId\"));",
+							"    const auction = pm.response.json().find(a => a.id === id);",
+							"    pm.expect(auction, \"auction in my list\").to.not.be.undefined;",
+							"    pm.expect(auction.platformId).to.eql(2);",
+							"    pm.expect(auction.description).to.eql(null);",
+							"    pm.expect(auction.buyNow).to.eql(null);",
+							"    pm.expect(auction.bidCount).to.eql(0);",
+							"    pm.expect(auction.currentPrice).to.eql(null);",
+							"    pm.expect(auction.status).to.eql(\"Ongoing\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{BASE_URL}}/api/auctions/my-auctions",
+					"host": [
+						"{{BASE_URL}}"
+					],
+					"path": [
+						"api",
+						"auctions",
+						"my-auctions"
+					]
+				}
+			},
+			"response": []
+		},
+		{
 			"name": "TM-MYBID-04 Inloggad hämtar auktioner jag budat på",
 			"event": [
 				{

@@ -61,6 +61,44 @@
       "response": []
     },
     {
+      "name": "TM-ADM-01 Not logged in returns 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-ADM-01: status is 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/999999/cancel",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "999999",
+            "cancel"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Setup – Logga in",
       "event": [
         {
@@ -300,6 +338,50 @@
             "auctions",
             "{{cancelAuctionId}}",
             "cancel"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-45 Cancelled auction is shown with status=Cancelled",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-45: status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"TM-AUC-45: the cancelled auction is in the list and every auction is Cancelled\", function () {",
+              "    const auctions = pm.response.json();",
+              "    pm.expect(auctions.map(a => a.id)).to.include(Number(pm.collectionVariables.get(\"cancelAuctionId\")));",
+              "    auctions.forEach(a => pm.expect(a.status).to.eql(\"Cancelled\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions?status=Cancelled",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "Cancelled"
+            }
           ]
         }
       },
