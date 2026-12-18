@@ -266,6 +266,183 @@
       "response": []
     },
     {
+      "name": "TM-BID-15 Setup – Auktion med Köp nu 500",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.collectionVariables.set(\"futureEndTime\", new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"Setup: auction with buy now created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set(\"buyNowAuctionId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"Auktion med Köp nu 500\",\n  \"endTime\": \"{{futureEndTime}}\",\n  \"startAmount\": 100,\n  \"buyNowAmount\": 500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-16 Setup – Auktion med Köp nu 500 för bud över priset",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.collectionVariables.set(\"futureEndTime\", new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"Setup: auction with buy now created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set(\"buyNowAboveAuctionId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"Auktion med Köp nu 500 för bud över priset\",\n  \"endTime\": \"{{futureEndTime}}\",\n  \"startAmount\": 100,\n  \"buyNowAmount\": 500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-22 Setup – Auktion med Köp nu 310",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.collectionVariables.set(\"futureEndTime\", new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"Setup: auction with buy now created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set(\"buyNowSmallStepAuctionId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"Auktion med Köp nu 310\",\n  \"endTime\": \"{{futureEndTime}}\",\n  \"startAmount\": 100,\n  \"buyNowAmount\": 310\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Setup – Skapa budgivare",
       "event": [
         {
@@ -763,6 +940,509 @@
               "value": "Ongoing"
             }
           ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-07 Bid 0 returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-BID-07: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-BID-07: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Amount must be greater than zero.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{postAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{postAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 0}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-08 Negative bid returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-BID-08: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-BID-08: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Amount must be greater than zero.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{postAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{postAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": -10}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-09 Bid with three decimals returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-BID-09: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-BID-09: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Amount must have at most two decimal places.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{postAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{postAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 1000.123}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-12 Text instead of a number returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-BID-12: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{postAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{postAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": \"abc\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-15 Bid exactly at the buy now price returns 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-BID-15: status is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"TM-BID-15: the saved bid amount is 500\", function () {",
+              "    pm.expect(pm.response.json().amount).to.eql(500);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{buyNowAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{buyNowAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 500}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-15 Auction is Sold after the buy now bid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-BID-15: status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"TM-BID-15: status is Sold, the auction has ended and the price is 500\", function () {",
+              "    const auction = pm.response.json();",
+              "    pm.expect(auction.status).to.eql(\"Sold\");",
+              "    pm.expect(auction.ended).to.eql(true);",
+              "    pm.expect(auction.currentPrice).to.eql(500);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{buyNowAuctionId}}",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{buyNowAuctionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-20 Bid on a sold auction returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-BID-20: status is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"TM-BID-20: error message is correct\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Auction is not ongoing.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{buyNowAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{buyNowAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 600}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-16 Bid above the buy now price is saved as the buy now price",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-BID-16: status is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"TM-BID-16: the saved bid amount is 500\", function () {",
+              "    pm.expect(pm.response.json().amount).to.eql(500);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{buyNowAboveAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{buyNowAboveAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 650}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-22 Setup – Lägg bud 300",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"Setup: bid 300 placed\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{buyNowSmallStepAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{buyNowSmallStepAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 300}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-BID-22 Buy now bid less than 5% above the highest bid returns 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "// 310 is only 3.3 % above 300, but it is the buy now price, so the 5 % rule does not apply.",
+              "pm.test(\"TM-BID-22: status is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"TM-BID-22: the saved bid amount is 310\", function () {",
+              "    pm.expect(pm.response.json().amount).to.eql(310);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{buyNowSmallStepAuctionId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{buyNowSmallStepAuctionId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 310}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "response": []
