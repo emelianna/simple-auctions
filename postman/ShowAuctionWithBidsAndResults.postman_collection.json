@@ -337,6 +337,54 @@
       "response": []
     },
     {
+      "name": "06b-CreateAuction-BuyNow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"Auction with buy now created (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set(\"aucBuyNowId\", String(pm.response.json().id));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"platformId\": 1,\n  \"name\": \"TM-AUC-71 Buy Now Auction\",\n  \"endTime\": \"{{futureEndTime}}\",\n  \"startAmount\": 100,\n  \"buyNowAmount\": 400\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
       "name": "07-RegisterBuyer",
       "event": [
         {
@@ -620,6 +668,55 @@
             "{{aucOngoingWithBidsId}}",
             "bids"
           ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12b-BuyNowBid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"Buy now bid placed (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{aucBuyNowId}}/bids",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucBuyNowId}}",
+            "bids"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 400\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "response": []
@@ -915,6 +1012,51 @@
             "api",
             "auctions",
             "{{aucEndedNoBidsId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TM-AUC-71-WinnerShownDirectlyAfterBuyNow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "pm.test(\"TM-AUC-71: status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"TM-AUC-71: the auction is Sold and ended before its end time\", function () {",
+              "    const auction = pm.response.json();",
+              "    pm.expect(auction.status).to.eql(\"Sold\");",
+              "    pm.expect(auction.ended).to.eql(true);",
+              "    pm.expect(new Date(auction.endTime).getTime()).to.be.above(Date.now());",
+              "});",
+              "pm.test(\"TM-AUC-71: the buyer is the winner and the price is the buy now price\", function () {",
+              "    const auction = pm.response.json();",
+              "    pm.expect(auction.winnerId).to.eql(Number(pm.collectionVariables.get(\"buyerId\")));",
+              "    pm.expect(auction.currentPrice).to.eql(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/api/auctions/{{aucBuyNowId}}",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "{{aucBuyNowId}}"
           ]
         }
       },
